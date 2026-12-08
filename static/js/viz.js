@@ -2,15 +2,15 @@
 
 const BioViz = (() => {
   const AA_COLORS = {
-    A: "#60a5fa", V: "#60a5fa", I: "#60a5fa", L: "#60a5fa", M: "#60a5fa", F: "#3b82f6", W: "#2563eb", P: "#818cf8",
-    G: "#94a3b8", S: "#34d399", T: "#34d399", C: "#fbbf24", Y: "#2dd4bf", N: "#34d399", Q: "#34d399",
-    D: "#f43f5e", E: "#f43f5e", K: "#38bdf8", R: "#0ea5e9", H: "#a78bfa",
-    "-": "#334155",
+    A: "#2A6F6F", V: "#2A6F6F", I: "#2A6F6F", L: "#2A6F6F", M: "#2A6F6F", F: "#1D4E4E", W: "#1D4E4E", P: "#6A5B8E",
+    G: "#7A827E", S: "#3A8767", T: "#3A8767", C: "#C48A1A", Y: "#2B8A82", N: "#3A8767", Q: "#3A8767",
+    D: "#C1652F", E: "#C1652F", K: "#326B96", R: "#265578", H: "#7D5BA6",
+    "-": "#8B8D89",
   };
-  const NT_COLORS = { A: "#34d399", T: "#f43f5e", U: "#f43f5e", C: "#38bdf8", G: "#fbbf24" };
+  const NT_COLORS = { A: "#2E856E", T: "#C1652F", U: "#C1652F", C: "#2A6F6F", G: "#C48A1A" };
   const ELEM_COLORS = { C: "#94a3b8", N: "#38bdf8", O: "#f43f5e", S: "#fbbf24", P: "#f97316", H: "#e2e8f0" };
   const ELEM_RADII = { C: 0.72, N: 0.68, O: 0.65, S: 0.95, P: 0.95, H: 0.42 };
-  const PALETTE = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#f43f5e", "#06b6d4", "#ec4899"];
+  const PALETTE = ["#2A6F6F", "#C1652F", "#326B96", "#7D5BA6", "#4F7D4A", "#B88424", "#9E4F6C"];
 
   function plddtColor(score) {
     if (score >= 90) return "#0053d6";
@@ -20,11 +20,15 @@ const BioViz = (() => {
   }
 
   function hslColor(t) {
-    return `hsl(${Math.round(t * 270)}, 80%, 56%)`;
+    return `hsl(${Math.round(t * 270)}, 72%, 48%)`;
   }
 
   function clearEl(el) {
     while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  function escSvg(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
   /* 1. Hybrid WebGL (3Dmol.js) + Offline Canvas 3D Molecular Viewer */
@@ -40,7 +44,7 @@ const BioViz = (() => {
       this.pockets = [];
       this.style = "cartoon";
       this.colorMode = "plddt";
-      this.bgColor = "#07090e";
+      this.bgColor = "#0B1011";
       this.rotX = 0.35;
       this.rotY = 0.55;
       this.zoom = 1.0;
@@ -149,8 +153,8 @@ const BioViz = (() => {
           this.glViewer.addSphere({
             center: { x, y, z },
             radius: Math.max(2.2, Math.min(5.0, Math.cbrt(pk.volume_a3) * 0.45)),
-            color: idx === 0 ? "#10b981" : "#f59e0b",
-            opacity: 0.45,
+            color: idx === 0 ? "#2A6F6F" : "#C1652F",
+            opacity: 0.48,
           });
         });
         this.glViewer.render();
@@ -168,9 +172,7 @@ const BioViz = (() => {
 
       let colorSpec = {};
       if (this.colorMode === "plddt") {
-        colorSpec = {
-          colorfunc: (atom) => plddtColor(atom.b ?? 75),
-        };
+        colorSpec = { colorfunc: (atom) => plddtColor(atom.b ?? 75) };
       } else if (this.colorMode === "ss") {
         colorSpec = { colorscheme: "ssPyMol" };
       } else if (this.colorMode === "rainbow") {
@@ -220,7 +222,7 @@ const BioViz = (() => {
     _getColor(item, idx, total) {
       if (this.selectedResidues.has(item.resseq)) return "#ffffff";
       if (this.colorMode === "plddt") return plddtColor(item.bfactor ?? 75);
-      if (this.colorMode === "ss") return item.ss === "H" ? "#f43f5e" : (item.ss === "E" ? "#f59e0b" : "#3b82f6");
+      if (this.colorMode === "ss") return item.ss === "H" ? "#f43f5e" : (item.ss === "E" ? "#f59e0b" : "#38bdf8");
       if (this.colorMode === "chain") {
         const chains = this.structure.chains || ["A"];
         return PALETTE[Math.max(0, chains.indexOf(item.chain)) % PALETTE.length];
@@ -247,7 +249,7 @@ const BioViz = (() => {
             const p = this._project(b.x, b.y, b.z, w, h);
             ctx.beginPath();
             ctx.arc(p.sx, p.sy, Math.max(6, 2.2 * p.scale), 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(59, 130, 246, 0.10)";
+            ctx.fillStyle = "rgba(73, 160, 155, 0.14)";
             ctx.fill();
           }
         }
@@ -304,15 +306,14 @@ const BioViz = (() => {
         }
       }
 
-      // Pocket spheres overlay
       for (const pk of this.pockets.slice(0, 3)) {
         const [x, y, z] = pk.centroid;
         const p = this._project(x, y, z, w, h);
         ctx.beginPath();
         ctx.arc(p.sx, p.sy, Math.max(8, 2.8 * p.scale), 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(16, 185, 129, 0.35)";
+        ctx.fillStyle = "rgba(42, 111, 111, 0.35)";
         ctx.fill();
-        ctx.strokeStyle = "#10b981";
+        ctx.strokeStyle = "#49A09B";
         ctx.lineWidth = 1.5;
         ctx.stroke();
       }
@@ -348,7 +349,7 @@ const BioViz = (() => {
         return `Surface ${this.showSurface ? "ON" : "OFF"}`;
       }
       if (op === "bg" && parts[1]) {
-        this.bgColor = parts[1] === "white" ? "#f8fafc" : (parts[1] === "navy" ? "#0b132b" : "#07090e");
+        this.bgColor = parts[1] === "white" ? "#FAF9F4" : (parts[1] === "navy" ? "#0b132b" : "#0B1011");
         this.render();
         return `Background -> ${parts[1]}`;
       }
@@ -385,11 +386,11 @@ const BioViz = (() => {
     }
   }
 
-  /* 2. Line Chart SVG */
+  /* 2. Line Chart SVG (Editorial Textbook Style) */
   function renderLineChart(container, seriesList, opts = {}) {
     clearEl(container);
-    const w = opts.width || 620, h = opts.height || 220;
-    const pad = { l: 48, r: 16, t: 22, b: 30 };
+    const w = opts.width || 620, h = opts.height || 228;
+    const pad = { l: 50, r: 18, t: 24, b: 32 };
     const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -413,25 +414,25 @@ const BioViz = (() => {
     for (let g = 0; g <= 4; g++) {
       const gy = pad.t + (ih * g) / 4;
       const val = (maxY - ((maxY - minY) * g) / 4).toFixed(2);
-      html += `<line x1="${pad.l}" y1="${gy}" x2="${w - pad.r}" y2="${gy}" stroke="#1e293b" stroke-width="1"/>`;
-      html += `<text x="${pad.l - 6}" y="${gy + 4}" fill="#6b778d" font-size="10" text-anchor="end">${val}</text>`;
+      html += `<line x1="${pad.l}" y1="${gy}" x2="${w - pad.r}" y2="${gy}" stroke="var(--plot-grid)" stroke-width="1"/>`;
+      html += `<text x="${pad.l - 7}" y="${gy + 4}" fill="var(--plot-text)" font-family="var(--mono)" font-size="10" text-anchor="end">${val}</text>`;
     }
     if (opts.refY !== undefined) {
       const ry = sy(opts.refY);
-      html += `<line x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}" stroke="#f59e0b" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+      html += `<line x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}" stroke="#C1652F" stroke-dasharray="4 3" stroke-width="1.3"/>`;
     }
-    html += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="#334155"/>`;
-    html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="#334155"/>`;
+    html += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="var(--plot-axis)"/>`;
+    html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="var(--plot-axis)"/>`;
 
     seriesList.forEach((s, idx) => {
       const col = s.color || PALETTE[idx % PALETTE.length];
       const d = s.points.map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt[0]).toFixed(1)},${sy(pt[1]).toFixed(1)}`).join(" ");
-      html += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`;
-      html += `<rect x="${pad.l + idx * 140}" y="4" width="9" height="9" fill="${col}" rx="2"/>`;
-      html += `<text x="${pad.l + idx * 140 + 13}" y="12" fill="#cbd5e1" font-size="10.5">${s.label}</text>`;
+      html += `<path d="${d}" fill="none" stroke="${col}" stroke-width="2.1" stroke-linejoin="round"/>`;
+      html += `<rect x="${pad.l + idx * 140}" y="5" width="9" height="9" fill="${col}" rx="2"/>`;
+      html += `<text x="${pad.l + idx * 140 + 13}" y="13" fill="var(--ink-soft)" font-family="var(--sans)" font-weight="500" font-size="10.5">${escSvg(s.label)}</text>`;
     });
 
-    if (opts.xLabel) html += `<text x="${w / 2}" y="${h - 6}" fill="#6b778d" font-size="10.5" text-anchor="middle">${opts.xLabel}</text>`;
+    if (opts.xLabel) html += `<text x="${w / 2}" y="${h - 6}" fill="var(--plot-text)" font-family="var(--sans)" font-size="10.5" text-anchor="middle">${escSvg(opts.xLabel)}</text>`;
     html += `</svg>`;
     container.innerHTML = html;
   }
@@ -439,11 +440,11 @@ const BioViz = (() => {
   /* 3. Interactive DP Matrix Inspector */
   function renderDPMatrix(container, matrix, tokens1, tokens2, path, cellDetails, onCellClick) {
     if (!matrix || !matrix.length) {
-      container.innerHTML = `<div style="color:#6b778d;font-size:12px">DP table omitted for sequences > 2,500 cells.</div>`;
+      container.innerHTML = `<div class="viz-empty">DP table omitted for sequences &gt; 2,500 cells.</div>`;
       return;
     }
     const rows = matrix.length, cols = matrix[0].length;
-    const cell = Math.max(18, Math.min(32, Math.floor(490 / Math.max(rows, cols))));
+    const cell = Math.max(22, Math.min(34, Math.floor(540 / Math.max(rows, cols))));
     const w = (cols + 1) * cell, h = (rows + 1) * cell;
     const pathSet = new Set((path || []).map(([r, c]) => `${r},${c}`));
     let minV = Infinity, maxV = -Infinity;
@@ -452,23 +453,24 @@ const BioViz = (() => {
 
     let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
     for (let j = 1; j < cols; j++) {
-      const lbl = String(tokens2[j - 1] || "").slice(0, 4);
-      svg += `<text x="${(j + 1.5) * cell}" y="${cell * 0.7}" fill="#60a5fa" font-size="10" font-family="monospace" text-anchor="middle">${lbl}</text>`;
+      const lbl = escSvg(String(tokens2[j - 1] || "").slice(0, 4));
+      svg += `<text x="${(j + 1.5) * cell}" y="${cell * 0.7}" fill="var(--teal-deep)" font-size="10.5" font-weight="600" font-family="var(--mono)" text-anchor="middle">${lbl}</text>`;
     }
     for (let i = 1; i < rows; i++) {
-      const lbl = String(tokens1[i - 1] || "").slice(0, 4);
-      svg += `<text x="${cell * 0.5}" y="${(i + 1.65) * cell}" fill="#34d399" font-size="10" font-family="monospace" text-anchor="middle">${lbl}</text>`;
+      const lbl = escSvg(String(tokens1[i - 1] || "").slice(0, 4));
+      svg += `<text x="${cell * 0.5}" y="${(i + 1.65) * cell}" fill="var(--rust)" font-size="10.5" font-weight="600" font-family="var(--mono)" text-anchor="middle">${lbl}</text>`;
     }
     for (let i = 0; i < rows; i++) {
       for (let j = 0; j < cols; j++) {
         const val = matrix[i][j];
         const norm = (val - minV) / span;
         const onPath = pathSet.has(`${i},${j}`);
-        const bg = onPath ? "#f59e0b" : `rgba(59, 130, 246, ${(0.08 + 0.58 * norm).toFixed(2)})`;
+        const bg = onPath ? "#C1652F" : `rgba(42, 111, 111, ${(0.08 + 0.42 * norm).toFixed(2)})`;
+        const textFill = onPath ? "#FFFFFF" : "var(--ink)";
         svg += `<g class="dp-cell" data-r="${i}" data-c="${j}" style="cursor:pointer">`;
-        svg += `<rect x="${(j + 1) * cell}" y="${(i + 1) * cell}" width="${cell - 1}" height="${cell - 1}" fill="${bg}" rx="2"/>`;
+        svg += `<rect x="${(j + 1) * cell}" y="${(i + 1) * cell}" width="${cell - 2}" height="${cell - 2}" fill="${bg}" stroke="var(--line)" stroke-width="0.6" rx="3"/>`;
         if (cell >= 18) {
-          svg += `<text x="${(j + 1.5) * cell}" y="${(i + 1.68) * cell}" fill="${onPath ? "#0b0e14" : "#e2e8f0"}" font-size="9.5" font-weight="${onPath ? 700 : 400}" font-family="monospace" text-anchor="middle">${val}</text>`;
+          svg += `<text x="${(j + 1.5) * cell - 0.5}" y="${(i + 1.65) * cell}" fill="${textFill}" font-size="9.5" font-weight="${onPath ? 700 : 500}" font-family="var(--mono)" text-anchor="middle">${val}</text>`;
         }
         svg += `</g>`;
       }
@@ -488,7 +490,7 @@ const BioViz = (() => {
   /* 4. Interactive Heatmap (PAE, Contact Map, DMS) */
   function renderHeatmap(container, matrix, label, reverseColor = false, onClickCell = null) {
     if (!matrix || !matrix.length) {
-      container.innerHTML = `<div style="color:#6b778d;font-size:12px">No matrix available.</div>`;
+      container.innerHTML = `<div class="viz-empty">No matrix available.</div>`;
       return;
     }
     const n = matrix.length, m = matrix[0].length;
@@ -501,22 +503,23 @@ const BioViz = (() => {
 
     const canvas = document.createElement("canvas");
     canvas.width = sizeW; canvas.height = sizeH;
-    canvas.style.cursor = onClickCell ? "crosshair" : "default";
+    canvas.style.cssText = `border-radius:6px;border:1px solid var(--line);cursor:${onClickCell ? "crosshair" : "default"};display:block;`;
     const ctx = canvas.getContext("2d");
     for (let i = 0; i < n; i++) {
       for (let j = 0; j < m; j++) {
         let t = (matrix[i][j] - minV) / span;
         if (reverseColor) t = 1 - t;
-        const r = Math.round(18 + 232 * (1 - t));
-        const g = Math.round(175 * t + 42);
-        const b = Math.round(70 + 145 * (1 - t));
+        // Paper-wash (#E7F0EF) -> Teal (#2A6F6F) -> Deep Forest (#1D4E4E) vs Rust (#C1652F)
+        const r = Math.round(231 + (29 - 231) * t);
+        const g = Math.round(240 + (78 - 240) * t);
+        const b = Math.round(239 + (78 - 239) * t);
         ctx.fillStyle = `rgb(${r},${g},${b})`;
         ctx.fillRect(j * cw, i * ch, Math.ceil(cw), Math.ceil(ch));
       }
     }
     clearEl(container);
     const title = document.createElement("div");
-    title.style.cssText = "font-size:11px;color:#9aa5b8;margin-bottom:6px;font-family:monospace;";
+    title.style.cssText = "font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;font-family:var(--mono);";
     title.textContent = `${label} (${n}x${m}, ${minV.toFixed(2)}–${maxV.toFixed(2)})`;
     container.appendChild(title);
     container.appendChild(canvas);
@@ -535,7 +538,7 @@ const BioViz = (() => {
   function renderScatterPlot(container, points, opts = {}) {
     clearEl(container);
     const w = opts.width || 520, h = opts.height || 300;
-    const pad = { l: 46, r: 18, t: 18, b: 32 };
+    const pad = { l: 48, r: 18, t: 18, b: 34 };
     const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
 
     let minX = opts.minX ?? Infinity, maxX = opts.maxX ?? -Infinity;
@@ -559,33 +562,33 @@ const BioViz = (() => {
     const sy = (y) => pad.t + ih - ((y - minY) / Math.max(maxY - minY, 1e-6)) * ih;
 
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
-    svg += `<rect x="${pad.l}" y="${pad.t}" width="${iw}" height="${ih}" fill="#0c1018" stroke="#252d40"/>`;
+    svg += `<rect x="${pad.l}" y="${pad.t}" width="${iw}" height="${ih}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
     if (opts.circleUnit) {
       const cx = sx(0), cy = sy(0), rx = Math.abs(sx(1) - sx(0)), ry = Math.abs(sy(0) - sy(1));
-      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#3b82f6" stroke-width="1.5"/>`;
+      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2A6F6F" stroke-width="1.6"/>`;
     }
     if (opts.vLines) {
       for (const vx of opts.vLines) {
-        svg += `<line x1="${sx(vx)}" y1="${pad.t}" x2="${sx(vx)}" y2="${h - pad.b}" stroke="#334155" stroke-dasharray="4 3"/>`;
+        svg += `<line x1="${sx(vx)}" y1="${pad.t}" x2="${sx(vx)}" y2="${h - pad.b}" stroke="var(--plot-axis)" stroke-dasharray="4 3"/>`;
       }
     }
     if (opts.hLines) {
       for (const hy of opts.hLines) {
-        svg += `<line x1="${pad.l}" y1="${sy(hy)}" x2="${w - pad.r}" y2="${sy(hy)}" stroke="#334155" stroke-dasharray="4 3"/>`;
+        svg += `<line x1="${pad.l}" y1="${sy(hy)}" x2="${w - pad.r}" y2="${sy(hy)}" stroke="var(--plot-axis)" stroke-dasharray="4 3"/>`;
       }
     }
 
     for (const p of points) {
       const col = p.color || PALETTE[(p.group || 0) % PALETTE.length];
       svg += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${p.r || 3.4}" fill="${col}" opacity="${p.opacity || 0.85}">`;
-      if (p.tip) svg += `<title>${p.tip}</title>`;
+      if (p.tip) svg += `<title>${escSvg(p.tip)}</title>`;
       svg += `</circle>`;
       if (p.textLabel) {
-        svg += `<text x="${(sx(p.x) + 5).toFixed(1)}" y="${(sy(p.y) + 3).toFixed(1)}" fill="#cbd5e1" font-size="9.5" font-family="monospace">${p.textLabel}</text>`;
+        svg += `<text x="${(sx(p.x) + 5).toFixed(1)}" y="${(sy(p.y) + 3).toFixed(1)}" fill="var(--ink)" font-size="9.5" font-family="var(--mono)">${escSvg(p.textLabel)}</text>`;
       }
     }
-    if (opts.xLabel) svg += `<text x="${w / 2}" y="${h - 6}" fill="#6b778d" font-size="10.5" text-anchor="middle">${opts.xLabel}</text>`;
-    if (opts.yLabel) svg += `<text x="14" y="${h / 2}" fill="#6b778d" font-size="10.5" text-anchor="middle" transform="rotate(-90 14 ${h / 2})">${opts.yLabel}</text>`;
+    if (opts.xLabel) svg += `<text x="${w / 2}" y="${h - 7}" fill="var(--plot-text)" font-family="var(--sans)" font-size="10.5" text-anchor="middle">${escSvg(opts.xLabel)}</text>`;
+    if (opts.yLabel) svg += `<text x="14" y="${h / 2}" fill="var(--plot-text)" font-family="var(--sans)" font-size="10.5" text-anchor="middle" transform="rotate(-90 14 ${h / 2})">${escSvg(opts.yLabel)}</text>`;
     svg += `</svg>`;
     container.innerHTML = svg;
   }
@@ -595,15 +598,15 @@ const BioViz = (() => {
     const size = 340;
     const sx = (x) => (x / 100) * (size - 24) + 12;
     const sy = (y) => (y / 100) * (size - 24) + 12;
-    let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor:crosshair;background:#0c1018;border-radius:6px;border:1px solid #252d40">`;
+    let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="cursor:crosshair;background:var(--plot-surface);border-radius:8px;border:1px solid var(--line)">`;
     if (tour && tour.length > 1) {
       for (let i = 0; i < tour.length; i++) {
         const a = cities[tour[i]], b = cities[tour[(i + 1) % tour.length]];
-        svg += `<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="#3b82f6" stroke-width="1.8"/>`;
+        svg += `<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="#2A6F6F" stroke-width="1.9"/>`;
       }
     }
     cities.forEach((c, idx) => {
-      svg += `<circle cx="${sx(c[0]).toFixed(1)}" cy="${sy(c[1]).toFixed(1)}" r="4.5" fill="${idx === 0 ? "#10b981" : "#f59e0b"}"/>`;
+      svg += `<circle cx="${sx(c[0]).toFixed(1)}" cy="${sy(c[1]).toFixed(1)}" r="4.8" fill="${idx === 0 ? "#2A6F6F" : "#C1652F"}" stroke="var(--panel)" stroke-width="1.2"/>`;
     });
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -624,10 +627,11 @@ const BioViz = (() => {
     const size = 260, cell = size / L;
     const canvas = document.createElement("canvas");
     canvas.width = size; canvas.height = size;
+    canvas.style.cssText = "border-radius:6px;border:1px solid var(--line);display:block;";
     const ctx = canvas.getContext("2d");
     for (let i = 0; i < L; i++) {
       for (let j = 0; j < L; j++) {
-        ctx.fillStyle = grid[i][j] === 1 ? "#3b82f6" : "#f43f5e";
+        ctx.fillStyle = grid[i][j] === 1 ? "#2A6F6F" : "#C1652F";
         ctx.fillRect(j * cell, i * cell, Math.ceil(cell), Math.ceil(cell));
       }
     }
@@ -637,23 +641,23 @@ const BioViz = (() => {
 
   /* 8. Sequence Logo */
   function renderSequenceLogo(container, logoCols) {
-    const colW = 34, h = 140, padB = 22;
+    const colW = 34, h = 144, padB = 22;
     const maxBits = 2.1;
-    const w = Math.max(220, logoCols.length * colW + 20);
+    const w = Math.max(240, logoCols.length * colW + 24);
     let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
-    svg += `<line x1="10" y1="${h - padB}" x2="${w - 10}" y2="${h - padB}" stroke="#334155"/>`;
+    svg += `<line x1="10" y1="${h - padB}" x2="${w - 10}" y2="${h - padB}" stroke="var(--plot-axis)"/>`;
     logoCols.forEach((col, ci) => {
       const entries = Object.entries(col).filter(([, bits]) => bits > 0.02).sort((a, b) => a[1] - b[1]);
       let yCur = h - padB;
       const x = 14 + ci * colW;
       for (const [sym, bits] of entries) {
         const pxH = (bits / maxBits) * (h - padB - 12);
-        const colFill = NT_COLORS[sym] || AA_COLORS[sym] || "#60a5fa";
+        const colFill = NT_COLORS[sym] || AA_COLORS[sym] || "#2A6F6F";
         const scaleY = pxH / 20;
-        svg += `<text x="${x + colW / 2 - 2}" y="${yCur}" fill="${colFill}" font-family="monospace" font-weight="900" font-size="24" text-anchor="middle" transform="translate(0,${yCur}) scale(1,${Math.max(0.15, scaleY).toFixed(2)}) translate(0,${-yCur})">${sym}</text>`;
+        svg += `<text x="${x + colW / 2 - 2}" y="${yCur}" fill="${colFill}" font-family="var(--mono)" font-weight="700" font-size="24" text-anchor="middle" transform="translate(0,${yCur}) scale(1,${Math.max(0.15, scaleY).toFixed(2)}) translate(0,${-yCur})">${escSvg(sym)}</text>`;
         yCur -= pxH;
       }
-      svg += `<text x="${x + colW / 2 - 2}" y="${h - 6}" fill="#6b778d" font-size="10" text-anchor="middle">${ci + 1}</text>`;
+      svg += `<text x="${x + colW / 2 - 2}" y="${h - 6}" fill="var(--plot-text)" font-family="var(--mono)" font-size="10" text-anchor="middle">${ci + 1}</text>`;
     });
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -676,15 +680,15 @@ const BioViz = (() => {
 
     let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
     for (const [i, j] of contacts) {
-      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>`;
+      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="#D99B26" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
     for (let i = 0; i < coords.length - 1; i++) {
-      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[i + 1][0])}" y2="${py(coords[i + 1][1])}" stroke="#64748b" stroke-width="3"/>`;
+      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[i + 1][0])}" y2="${py(coords[i + 1][1])}" stroke="var(--muted)" stroke-width="3"/>`;
     }
     for (let i = 0; i < coords.length; i++) {
-      const fill = seq[i] === "H" ? "#f43f5e" : "#3b82f6";
-      svg += `<circle cx="${px(coords[i][0])}" cy="${py(coords[i][1])}" r="${step * 0.34}" fill="${fill}" stroke="#0f172a" stroke-width="2"/>`;
-      svg += `<text x="${px(coords[i][0])}" y="${py(coords[i][1]) + 4}" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">${seq[i]}${i + 1}</text>`;
+      const fill = seq[i] === "H" ? "#C1652F" : "#2A6F6F";
+      svg += `<circle cx="${px(coords[i][0])}" cy="${py(coords[i][1])}" r="${step * 0.34}" fill="${fill}" stroke="var(--panel)" stroke-width="2"/>`;
+      svg += `<text x="${px(coords[i][0])}" y="${py(coords[i][1]) + 4}" fill="#ffffff" font-family="var(--mono)" font-size="9.5" font-weight="700" text-anchor="middle">${seq[i]}${i + 1}</text>`;
     }
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -696,36 +700,36 @@ const BioViz = (() => {
     const sx = (phi) => pad + ((phi + 180) / 360) * inner;
     const sy = (psi) => pad + ((180 - psi) / 360) * inner;
     let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
-    svg += `<rect x="${pad}" y="${pad}" width="${inner}" height="${inner}" fill="#0c1018" stroke="#252d40"/>`;
-    svg += `<rect x="${sx(-100)}" y="${sy(-15)}" width="${sx(-30) - sx(-100)}" height="${sy(-75) - sy(-15)}" fill="rgba(244,63,94,0.16)" rx="6"/>`;
-    svg += `<rect x="${sx(-165)}" y="${sy(170)}" width="${sx(-85) - sx(-165)}" height="${sy(90) - sy(170)}" fill="rgba(245,158,11,0.16)" rx="6"/>`;
-    svg += `<line x1="${sx(0)}" y1="${pad}" x2="${sx(0)}" y2="${size - pad}" stroke="#252d40" stroke-dasharray="3 3"/>`;
-    svg += `<line x1="${pad}" y1="${sy(0)}" x2="${size - pad}" y2="${sy(0)}" stroke="#252d40" stroke-dasharray="3 3"/>`;
+    svg += `<rect x="${pad}" y="${pad}" width="${inner}" height="${inner}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
+    svg += `<rect x="${sx(-100)}" y="${sy(-15)}" width="${sx(-30) - sx(-100)}" height="${sy(-75) - sy(-15)}" fill="rgba(193,101,47,0.16)" rx="6"/>`;
+    svg += `<rect x="${sx(-165)}" y="${sy(170)}" width="${sx(-85) - sx(-165)}" height="${sy(90) - sy(170)}" fill="rgba(217,155,38,0.16)" rx="6"/>`;
+    svg += `<line x1="${sx(0)}" y1="${pad}" x2="${sx(0)}" y2="${size - pad}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    svg += `<line x1="${pad}" y1="${sy(0)}" x2="${size - pad}" y2="${sy(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
     for (const p of points) {
-      const col = p.ss === "H" ? "#f43f5e" : (p.ss === "E" ? "#f59e0b" : "#3b82f6");
-      svg += `<circle cx="${sx(p.phi).toFixed(1)}" cy="${sy(p.psi).toFixed(1)}" r="3.2" fill="${col}"><title>${p.resname}${p.resseq} (${p.phi}, ${p.psi})</title></circle>`;
+      const col = p.ss === "H" ? "#C1652F" : (p.ss === "E" ? "#D99B26" : "#2A6F6F");
+      svg += `<circle cx="${sx(p.phi).toFixed(1)}" cy="${sy(p.psi).toFixed(1)}" r="3.3" fill="${col}"><title>${escSvg(p.resname)}${p.resseq} (${p.phi}, ${p.psi})</title></circle>`;
     }
-    svg += `<text x="${size / 2}" y="${size - 6}" fill="#6b778d" font-size="10" text-anchor="middle">Phi (φ)</text>`;
-    svg += `<text x="11" y="${size / 2}" fill="#6b778d" font-size="10" text-anchor="middle" transform="rotate(-90 11 ${size / 2})">Psi (ψ)</text>`;
+    svg += `<text x="${size / 2}" y="${size - 6}" fill="var(--plot-text)" font-size="10" text-anchor="middle">Phi (&phi;)</text>`;
+    svg += `<text x="11" y="${size / 2}" fill="var(--plot-text)" font-size="10" text-anchor="middle" transform="rotate(-90 11 ${size / 2})">Psi (&psi;)</text>`;
     svg += `</svg>`;
     container.innerHTML = svg;
   }
 
-  /* 11. Virtual Agarose Gel */
+  /* 11. Virtual Agarose Gel (Authentic UV Transilluminator) */
   function renderAgaroseGel(container, fragments) {
     const ladder = [10000, 5000, 3000, 2000, 1500, 1000, 750, 500, 250, 100];
     const w = 320, h = 240;
     const yPos = (bp) => 28 + (1 - Math.log10(Math.max(bp, 50)) / Math.log10(15000)) * (h - 50);
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="0" y="0" width="${w}" height="${h}" fill="#07090e" rx="6"/>`;
-    svg += `<text x="70" y="18" fill="#6b778d" font-size="10.5" text-anchor="middle">Ladder</text>`;
-    svg += `<text x="205" y="18" fill="#60a5fa" font-size="10.5" text-anchor="middle">Digest (${fragments.length} bands)</text>`;
+    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect x="0" y="0" width="${w}" height="${h}" fill="#141A19" rx="6"/>`;
+    svg += `<text x="70" y="18" fill="#8B9691" font-size="10.5" text-anchor="middle">Ladder</text>`;
+    svg += `<text x="205" y="18" fill="#82CFC8" font-size="10.5" text-anchor="middle">Digest (${fragments.length} bands)</text>`;
     for (const bp of ladder) {
       const y = yPos(bp);
-      svg += `<rect x="42" y="${y}" width="56" height="2.8" fill="#475569" rx="1"/><text x="36" y="${y + 3}" fill="#6b778d" font-size="9" text-anchor="end">${bp}</text>`;
+      svg += `<rect x="42" y="${y}" width="56" height="2.8" fill="#52605B" rx="1"/><text x="36" y="${y + 3}" fill="#8B9691" font-size="9" text-anchor="end">${bp}</text>`;
     }
     for (const bp of fragments) {
       const y = yPos(bp);
-      svg += `<rect x="165" y="${y}" width="80" height="4" fill="#10b981" rx="2"/><text x="252" y="${y + 4}" fill="#34d399" font-size="10" font-family="monospace">${bp} bp</text>`;
+      svg += `<rect x="165" y="${y}" width="80" height="4" fill="#5AC29E" rx="2"/><text x="252" y="${y + 4}" fill="#82CFC8" font-size="10" font-family="var(--mono)">${bp} bp</text>`;
     }
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -752,14 +756,14 @@ const BioViz = (() => {
       const nx = parentX + (node.branch_length || 0) * scaleX;
       if (!node.children || !node.children.length) {
         const y = leafY.get(node);
-        svg += `<line x1="${parentX}" y1="${y}" x2="${nx}" y2="${y}" stroke="#3b82f6" stroke-width="2"/><circle cx="${nx}" cy="${y}" r="3.5" fill="#10b981"/>`;
-        svg += `<text x="${nx + 8}" y="${y + 4}" fill="#e2e8f0" font-size="11.5" font-family="monospace">${node.name}</text>`;
+        svg += `<line x1="${parentX}" y1="${y}" x2="${nx}" y2="${y}" stroke="var(--teal)" stroke-width="2"/><circle cx="${nx}" cy="${y}" r="3.6" fill="var(--rust)"/>`;
+        svg += `<text x="${nx + 8}" y="${y + 4}" fill="var(--ink)" font-size="11.5" font-weight="600" font-family="var(--mono)">${escSvg(node.name)}</text>`;
         return y;
       }
       const ys = node.children.map((c) => draw(c, nx));
       const yMid = ys.reduce((a, b) => a + b, 0) / ys.length;
-      svg += `<line x1="${parentX}" y1="${yMid}" x2="${nx}" y2="${yMid}" stroke="#3b82f6" stroke-width="2"/>`;
-      svg += `<line x1="${nx}" y1="${Math.min(...ys)}" x2="${nx}" y2="${Math.max(...ys)}" stroke="#3b82f6" stroke-width="2"/>`;
+      svg += `<line x1="${parentX}" y1="${yMid}" x2="${nx}" y2="${yMid}" stroke="var(--teal)" stroke-width="2"/>`;
+      svg += `<line x1="${nx}" y1="${Math.min(...ys)}" x2="${nx}" y2="${Math.max(...ys)}" stroke="var(--teal)" stroke-width="2"/>`;
       return yMid;
     }
     draw(tree, 22);
@@ -769,16 +773,16 @@ const BioViz = (() => {
 
   /* 13. RNA Arc Diagram */
   function renderRnaArcs(container, seq, pairs) {
-    const n = seq.length, step = Math.max(12, Math.min(22, Math.floor(600 / Math.max(n, 1))));
+    const n = seq.length, step = Math.max(13, Math.min(24, Math.floor(600 / Math.max(n, 1))));
     const w = Math.max(300, n * step + 40), h = Math.min(240, Math.max(140, Math.floor(w * 0.42))), baseY = h - 30;
     let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
     for (const [i, j] of pairs) {
       const x1 = 20 + i * step, x2 = 20 + j * step, rx = (x2 - x1) / 2, ry = Math.min(baseY - 12, rx * 0.85);
-      const col = (seq[i] === "G" && seq[j] === "C") || (seq[i] === "C" && seq[j] === "G") ? "#10b981" : "#3b82f6";
-      svg += `<path d="M ${x1} ${baseY - 8} A ${rx} ${ry} 0 0 1 ${x2} ${baseY - 8}" fill="none" stroke="${col}" stroke-width="1.8" opacity="0.85"/>`;
+      const col = (seq[i] === "G" && seq[j] === "C") || (seq[i] === "C" && seq[j] === "G") ? "#2A6F6F" : "#C1652F";
+      svg += `<path d="M ${x1} ${baseY - 8} A ${rx} ${ry} 0 0 1 ${x2} ${baseY - 8}" fill="none" stroke="${col}" stroke-width="2" opacity="0.88"/>`;
     }
     for (let i = 0; i < n; i++) {
-      svg += `<text x="${20 + i * step}" y="${baseY + 8}" fill="${NT_COLORS[seq[i]] || "#e2e8f0"}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">${seq[i]}</text>`;
+      svg += `<text x="${20 + i * step}" y="${baseY + 8}" fill="${NT_COLORS[seq[i]] || "var(--ink)"}" font-family="var(--mono)" font-size="11.5" font-weight="700" text-anchor="middle">${escSvg(seq[i])}</text>`;
     }
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -793,15 +797,15 @@ const BioViz = (() => {
       const a = (2 * Math.PI * i) / Math.max(n, 1);
       pos.set(nd, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
     });
-    let svg = `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:${h}px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/></marker></defs>`;
+    let svg = `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:${h}px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2A6F6F"/></marker></defs>`;
     for (const e of edges) {
       const p1 = pos.get(e.from), p2 = pos.get(e.to);
       if (!p1 || !p2) continue;
-      svg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="rgba(59,130,246,0.45)" stroke-width="1.4" marker-end="url(#arrow)"/>`;
+      svg += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="rgba(42,111,111,0.55)" stroke-width="1.5" marker-end="url(#arrow)"/>`;
     }
     for (const [nd, p] of pos.entries()) {
-      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="13" fill="#161b28" stroke="#10b981" stroke-width="1.5"/>`;
-      svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3).toFixed(1)}" fill="#e2e8f0" font-size="8.5" font-family="monospace" text-anchor="middle">${nd}</text>`;
+      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="14" fill="var(--teal-wash)" stroke="var(--teal)" stroke-width="1.5"/>`;
+      svg += `<text x="${p.x.toFixed(1)}" y="${(p.y + 3).toFixed(1)}" fill="var(--teal-deep)" font-size="8.5" font-weight="600" font-family="var(--mono)" text-anchor="middle">${escSvg(nd)}</text>`;
     }
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -809,23 +813,23 @@ const BioViz = (() => {
 
   /* 15. Interactive A* / Dijkstra Grid Pathfinding */
   function renderGridPathfinding(container, size, walls, start, goal, visited, path, onToggleWall) {
-    const cell = Math.max(14, Math.min(24, Math.floor(340 / size)));
+    const cell = Math.max(14, Math.min(24, Math.floor(350 / size)));
     const w = size * cell, h = size * cell;
     const wallSet = new Set((walls || []).map(([r, c]) => `${r},${c}`));
     const visSet = new Set((visited || []).map(([r, c]) => `${r},${c}`));
     const pathSet = new Set((path || []).map(([r, c]) => `${r},${c}`));
 
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="cursor:pointer;border:1px solid #252d40;border-radius:6px">`;
+    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="cursor:pointer;border:1px solid var(--line);border-radius:6px;background:var(--plot-surface)">`;
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         const k = `${r},${c}`;
-        let fill = "#0c1018";
-        if (wallSet.has(k)) fill = "#475569";
-        else if (r === start[0] && c === start[1]) fill = "#10b981";
-        else if (r === goal[0] && c === goal[1]) fill = "#f43f5e";
-        else if (pathSet.has(k)) fill = "#f59e0b";
-        else if (visSet.has(k)) fill = "rgba(59,130,246,0.32)";
-        svg += `<rect class="pf-cell" data-r="${r}" data-c="${c}" x="${c * cell}" y="${r * cell}" width="${cell - 1}" height="${cell - 1}" fill="${fill}" rx="2"/>`;
+        let fill = "var(--panel)";
+        if (wallSet.has(k)) fill = "#4B5450";
+        else if (r === start[0] && c === start[1]) fill = "#2A6F6F";
+        else if (r === goal[0] && c === goal[1]) fill = "#C1652F";
+        else if (pathSet.has(k)) fill = "#D99B26";
+        else if (visSet.has(k)) fill = "rgba(42, 111, 111, 0.25)";
+        svg += `<rect class="pf-cell" data-r="${r}" data-c="${c}" x="${c * cell}" y="${r * cell}" width="${cell - 1}" height="${cell - 1}" fill="${fill}" stroke="var(--line)" stroke-width="0.5" rx="2"/>`;
       }
     }
     svg += `</svg>`;
@@ -841,12 +845,12 @@ const BioViz = (() => {
   function renderPolymerMD(container, coords, boxSize) {
     const size = 280;
     const sc = (v) => 12 + (v / Math.max(boxSize, 1)) * (size - 24);
-    let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="background:#0c1018;border:1px solid #252d40;border-radius:6px">`;
+    let svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="background:var(--plot-surface);border:1px solid var(--line);border-radius:8px">`;
     for (let i = 0; i < coords.length - 1; i++) {
-      svg += `<line x1="${sc(coords[i][0]).toFixed(1)}" y1="${sc(coords[i][1]).toFixed(1)}" x2="${sc(coords[i + 1][0]).toFixed(1)}" y2="${sc(coords[i + 1][1]).toFixed(1)}" stroke="#64748b" stroke-width="2.5"/>`;
+      svg += `<line x1="${sc(coords[i][0]).toFixed(1)}" y1="${sc(coords[i][1]).toFixed(1)}" x2="${sc(coords[i + 1][0]).toFixed(1)}" y2="${sc(coords[i + 1][1]).toFixed(1)}" stroke="var(--muted)" stroke-width="2.5"/>`;
     }
     coords.forEach((p, idx) => {
-      svg += `<circle cx="${sc(p[0]).toFixed(1)}" cy="${sc(p[1]).toFixed(1)}" r="6" fill="${idx === 0 ? "#10b981" : "#3b82f6"}" stroke="#0b0e14" stroke-width="1.5"/>`;
+      svg += `<circle cx="${sc(p[0]).toFixed(1)}" cy="${sc(p[1]).toFixed(1)}" r="6" fill="${idx === 0 ? "#C1652F" : "#2A6F6F"}" stroke="var(--panel)" stroke-width="1.5"/>`;
     });
     svg += `</svg>`;
     container.innerHTML = svg;
@@ -857,7 +861,7 @@ const BioViz = (() => {
     const pts = snps.map((s) => ({
       x: s.index,
       y: s.neg_log10_p,
-      color: s.neg_log10_p >= gwThresh ? "#f43f5e" : (s.chr % 2 === 0 ? "#3b82f6" : "#06b6d4"),
+      color: s.neg_log10_p >= gwThresh ? "#C1652F" : (s.chr % 2 === 0 ? "#2A6F6F" : "#6B9B9B"),
       r: s.neg_log10_p >= gwThresh ? 4.2 : 2.3,
       textLabel: s.rsid.includes("(") ? s.rsid : "",
       tip: `${s.rsid} (chr${s.chr}:${s.pos}) p=${s.p_value}`,
