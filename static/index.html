@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HelixForge — Bioinformatics &amp; Computational Algorithm Workbench</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">HF</div>
+      <div>
+        <div class="brand-title">HelixForge</div>
+        <div class="brand-sub">Bioinformatics &amp; Algorithm Studio</div>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Sequences &amp; Algorithms</div>
+      <button class="nav-btn active" data-mod="mod-align">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg>
+        Alignment &amp; DP Inspector <span class="nav-tag">NW/SW</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-blast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        BLAST &amp; K-mer Clustering <span class="nav-tag">HSP</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-genomics">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 3v18h18"/><circle cx="9" cy="14" r="2"/><circle cx="15" cy="8" r="2"/><circle cx="17" cy="15" r="2"/></svg>
+        Genomics, scRNA &amp; Volcano <span class="nav-tag">PCA/DE</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Probabilistic &amp; Stochastic</div>
+      <button class="nav-btn" data-mod="mod-hmm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.7 10.7 15.3 7.3M8.7 13.3l6.6 3.4"/></svg>
+        Hidden Markov Models <span class="nav-tag">Viterbi</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-motif">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 20V10M10 20V4M16 20v-8M22 20v-4"/></svg>
+        Gibbs Sampler &amp; EM <span class="nav-tag">Step</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-mc">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+        Monte Carlo &amp; MCMC Lab <span class="nav-tag">TSP/Ising</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">3D Structure &amp; AlphaFold 3</div>
+      <button class="nav-btn" data-mod="mod-alphafold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        AlphaFold 3 &amp; Variant DMS <span class="nav-tag">ipTM</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-chimerax">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        ChimeraX 3D &amp; Docking <span class="nav-tag">WebGL</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Evolution, RNA &amp; Graphs</div>
+      <button class="nav-btn" data-mod="mod-phylo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 3v18M6 9h7v-4h5M6 15h7v4h5"/></svg>
+        Phylogenetics &amp; dN/dS <span class="nav-tag">NJ</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-rna-asm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><path d="M7 12h10M12 7v10"/></svg>
+        RNA Fold, De Bruijn, BWT <span class="nav-tag">MFE</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-pop-chem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"/></svg>
+        PopGen &amp; Cheminformatics <span class="nav-tag">SMILES</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">NGS, Systems &amp; CS Lab</div>
+      <button class="nav-btn" data-mod="mod-ngs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 18h18M6 14v-4M10 14V6M14 14v-7M18 14v-2"/></svg>
+        NGS, GWAS &amp; ChIP-seq <span class="nav-tag">VCF</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-systems">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/></svg>
+        Systems Bio: FBA &amp; ODEs <span class="nav-tag">RK4</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-algolab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6h4v11h-4"/></svg>
+        CS &amp; Graph Algo Lab <span class="nav-tag">A*/AC</span>
+      </button>
+      <button class="nav-btn" data-mod="mod-docs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Docs &amp; Examples Guide <span class="nav-tag">Manual</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title" id="topbar-title">Dynamic Programming &amp; Sequence Alignment</span>
+        <span class="topbar-sub" id="topbar-sub">Needleman-Wunsch, Smith-Waterman, Levenshtein Edit Distance, Text Diff &amp; Progressive MSA</span>
+      </div>
+      <div class="topbar-right">
+        <span class="status-pill" id="viewer-backend-pill">3D: Checking...</span>
+        <span class="status-pill" id="server-status">Engine Ready</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div id="global-err" class="err-banner" style="display:none"></div>
+
+      <!-- 1. ALIGNMENT & DP INSPECTOR -->
+      <section class="module-view active" id="mod-align">
+        <div class="toolbar-bar">
+          <div class="subtabs" data-group="align">
+            <button class="subtab active" data-tab="align-pair">Pairwise DP &amp; Cell Inspector</button>
+            <button class="subtab" data-tab="align-msa">Progressive MSA &amp; Conservation</button>
+          </div>
+          <div class="domain-toggle">
+            <button class="domain-btn active" data-domain="bio" id="aln-mode-bio">Bio: Protein / DNA</button>
+            <button class="domain-btn" data-domain="sandbox" id="aln-mode-word">Non-Bio: Edit Distance / Text Diff</button>
+          </div>
+        </div>
+
+        <div class="tab-pane active" id="align-pair">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Sequence / Text A</label><textarea id="aln-s1">HEAGAWGHEE</textarea></div>
+              <div><label>Sequence / Text B</label><textarea id="aln-s2">PAWHEAE</textarea></div>
+            </div>
+            <div class="grid-4" style="margin-top:10px">
+              <div>
+                <label>Substitution Model</label>
+                <select id="aln-matrix">
+                  <option value="blosum62" selected>BLOSUM62</option>
+                  <option value="pam250">PAM250</option>
+                  <option value="identity">Identity / Exact Token</option>
+                </select>
+              </div>
+              <div>
+                <label>Tokenization Mode</label>
+                <select id="aln-token-mode">
+                  <option value="char">Characters (Bio / Strings)</option>
+                  <option value="word">Words (Sentence / Code Diff)</option>
+                </select>
+              </div>
+              <div><label>Gap Open / Linear Gap</label><input type="number" id="aln-gap-open" value="-5" /></div>
+              <div><label>Affine Gap Extend</label><input type="number" id="aln-gap-ext" value="-1" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-nw">Global NW (Linear / Inspectable)</button>
+              <button class="btn btn-secondary" id="btn-nw-affine">Global Gotoh Affine</button>
+              <button class="btn btn-emerald" id="btn-sw">Local (Smith-Waterman)</button>
+              <button class="btn btn-violet" id="btn-lev">Levenshtein Edit Distance</button>
+              <button class="btn btn-secondary" id="btn-dot">Dot Plot</button>
+              <button class="btn btn-secondary btn-sm" id="btn-aln-word-preset">Load Word-Diff Preset</button>
+            </div>
+          </div>
+
+          <div class="split-40-60">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Alignment Result</span></div>
+              <div id="aln-stats" class="grid-3" style="margin-bottom:10px"></div>
+              <div id="aln-output" class="mono-box">Run an alignment to inspect the traceback and cell recurrences.</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Interactive DP Matrix</span>
+                <span class="card-hint">Click any cell to inspect recurrence arithmetic</span>
+              </div>
+              <div id="aln-cell-formula" class="algo-explain">Click any cell in the DP table below to view <code>Diag</code>, <code>Up</code>, and <code>Left</code> candidate scores.</div>
+              <div id="aln-viz" class="viz-wrap"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="align-msa" style="display:none">
+          <div class="card">
+            <label>Multi-FASTA Sequences</label>
+            <textarea id="msa-input" style="min-height:125px">>Human_HBA
+MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLL
+>Chimp_HBA
+MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLL
+>Mouse_HBA
+MVLSGEDKSNIKAAWGKIGGHGAEYGAEALERMFASFPTTKTYFPHFDVSHGSAQVKGHGKKVADALASAAGHLDDLPGALSALSDLHAHKLRVDPVNFKLL
+>Zebrafish_HBA
+MSLSDKDKAAVKALWAKIGPKADEIGADALSRMLTVYPQTKTYFSHWADLSPGSGPVKKHGGTIMGAVGDAVSKIDDLVGGLASLSELHAFKLRVDPANFKIL</textarea>
+            <div class="btn-row"><button class="btn" id="btn-msa">Run Progressive MSA</button></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">MSA Track &amp; Shannon Conservation</span></div>
+            <div id="msa-out" class="mono-box"></div>
+            <div id="msa-cons-viz" class="viz-wrap" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BLAST & K-MER CLUSTERING -->
+      <section class="module-view" id="mod-blast">
+        <div class="subtabs" data-group="blast">
+          <button class="subtab active" data-tab="blast-search-tab">BLAST Heuristic Search</button>
+          <button class="subtab" data-tab="blast-cluster-tab">MMseqs2-Style K-mer Clustering</button>
+        </div>
+
+        <div class="tab-pane active" id="blast-search-tab">
+          <div class="card">
+            <div class="grid-3">
+              <div style="grid-column:span 2">
+                <label>Query Sequence</label>
+                <textarea id="blast-query">MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGPDEAPRMPEAAPPVAPAPAAPTPAAPAPAPSWPLSSSVPSQKTYQGSYGFRLGFLHSGTAKSVTCTYSPALNKMFCQLAKTCPVQLWVDSTPPPGTRVRAMAIYKQSQHMTEVVRRCPHHERCS</textarea>
+              </div>
+              <div>
+                <label>Program</label>
+                <select id="blast-prog">
+                  <option value="blastp">blastp (Protein vs Protein DB)</option>
+                  <option value="blastn">blastn (Nucleotide vs DNA DB)</option>
+                </select>
+                <label style="margin-top:8px">E-value Cutoff</label>
+                <input type="number" id="blast-eval" value="10" step="0.1" />
+              </div>
+            </div>
+            <label style="margin-top:10px">Optional Custom Subject FASTA Database</label>
+            <textarea id="blast-db" placeholder=">seq1&#10;ACGT..."></textarea>
+            <div class="btn-row">
+              <button class="btn" id="btn-blast">Run BLAST Search</button>
+              <button class="btn btn-secondary" id="btn-blast-dna">Load SARS-CoV-2 Spike RBD Query</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">High-Scoring Segment Pairs (HSP)</span></div>
+            <div id="blast-table-wrap"></div>
+            <div id="blast-aln-detail" class="mono-box" style="margin-top:10px">Run BLAST to inspect seed hits, Bit Score, E-value, and gapped alignment.</div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="blast-cluster-tab" style="display:none">
+          <div class="card">
+            <label>Multi-FASTA Sequences to Cluster (or Non-Bio Strings)</label>
+            <textarea id="kclust-seqs" style="min-height:120px">>HBA_Human
+MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLL
+>HBA_Chimp
+MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSHGSAQVKGHGKKVADALTNAVAHVDDMPNALSALSDLHAHKLRVDPVNFKLL
+>HBA_Mouse
+MVLSGEDKSNIKAAWGKIGGHGAEYGAEALERMFASFPTTKTYFPHFDVSHGSAQVKGHGKKVADALASAAGHLDDLPGALSALSDLHAHKLRVDPVNFKLL
+>Ubiquitin
+MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG
+>Ubiquitin_Variant
+MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRAA</textarea>
+            <div class="grid-2" style="margin-top:8px">
+              <div><label>k-mer Length</label><input type="number" id="kclust-k" value="4" min="2" max="10" /></div>
+              <div><label>Min Jaccard Similarity</label><input type="number" id="kclust-jac" value="0.25" step="0.05" min="0.05" max="1" /></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-kclust">Run Greedy K-mer Clustering</button></div>
+          </div>
+          <div class="card"><div id="kclust-out" class="mono-box"></div></div>
+        </div>
+      </section>
+
+      <!-- 3. HMM -->
+      <section class="module-view" id="mod-hmm">
+        <div class="subtabs" data-group="hmm">
+          <button class="subtab active" data-tab="hmm-decode">Viterbi, Trellis &amp; Posterior</button>
+          <button class="subtab" data-tab="hmm-train">Baum-Welch EM Learning</button>
+          <button class="subtab" data-tab="hmm-profile">Profile HMM</button>
+        </div>
+
+        <div class="tab-pane active" id="hmm-decode">
+          <div class="card">
+            <div class="algo-explain">Switch between <b>Bioinformatics</b> (CpG Islands, Exon/Intron, Transmembrane Helices) and <b>Non-Bio</b> models (Dishonest Casino Die, Weather Inference, Bull/Bear Market Regimes).</div>
+            <div class="grid-2">
+              <div>
+                <label>HMM Domain Preset</label>
+                <select id="hmm-preset">
+                  <option value="cpg_island">Bio: CpG Island Detector (DNA)</option>
+                  <option value="gene_exon_intron">Bio: Eukaryotic Exon / 5'-Splice / Intron HMM</option>
+                  <option value="transmembrane">Bio: Transmembrane Helix Topology HMM</option>
+                  <option value="dishonest_casino">Non-Bio: Dishonest Casino (Fair vs Loaded Die)</option>
+                  <option value="weather_mood">Non-Bio: Weather Inference (Sunny/Rainy)</option>
+                  <option value="market_regime">Non-Bio: Bull / Bear Market Regime Detector</option>
+                </select>
+              </div>
+              <div>
+                <label>Observation Sequence (characters or space-separated tokens)</label>
+                <input type="text" id="hmm-seq" value="AATTATTATATATAAATCGCGCGCGCGCGCCGCGGCCGCGCGCGTATATAAATTATTGCGCGCGGCGCGCGC" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-hmm-decode">Run Viterbi + Forward-Backward</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div id="hmm-stats" class="grid-3" style="margin-bottom:10px"></div>
+              <div id="hmm-segments" class="mono-box"></div>
+              <div id="hmm-trellis" class="mono-box" style="margin-top:10px;max-height:175px;overflow-y:auto"></div>
+            </div>
+            <div class="card">
+              <div class="card-title">Posterior State Probabilities P(state | observations)</div>
+              <div id="hmm-posterior-viz" class="viz-wrap" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="hmm-train" style="display:none">
+          <div class="card">
+            <label>Unlabeled Training Sequences (Bio or Space-Separated Non-Bio Tokens)</label>
+            <textarea id="hmm-train-seqs">AAATTTAAATCGCGCGCGCGCGAAATTT
+TTTAAATTTTGCGCGCGCGCCGTTAAAT
+ATATATATCGCGCGCGCGGCCATATTAT</textarea>
+            <div class="grid-2" style="margin-top:8px">
+              <div><label>Hidden State Names</label><input type="text" id="hmm-train-states" value="AT_Rich,GC_Rich" /></div>
+              <div><label>Max EM Iterations</label><input type="number" id="hmm-train-iter" value="25" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-hmm-train">Train HMM via Baum-Welch</button>
+              <button class="btn btn-secondary btn-sm" id="btn-hmm-casino-train">Load Casino Roll Training Data</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">Log-Likelihood Convergence</div><div id="hmm-train-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Learned Parameters</div><div id="hmm-train-out" class="mono-box" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="hmm-profile" style="display:none">
+          <div class="card">
+            <label>Aligned Family Sequences</label>
+            <textarea id="hmm-prof-msa">ACGT-TGCA
+ACGTATGCA
+ACGT-TGCT
+AGGT-TGCA</textarea>
+            <label style="margin-top:8px">Query Sequence to Score</label>
+            <input type="text" id="hmm-prof-q" value="ACGTATGCA" />
+            <div class="btn-row"><button class="btn" id="btn-hmm-prof">Build &amp; Score Profile HMM</button></div>
+          </div>
+          <div class="card"><div id="hmm-prof-out" class="mono-box"></div></div>
+        </div>
+      </section>
+
+      <!-- 4. GIBBS & MOTIF -->
+      <section class="module-view" id="mod-motif">
+        <div class="toolbar-bar">
+          <div class="card-title">De Novo Motif Discovery &amp; Gibbs Step-by-Step Inspector</div>
+          <div class="domain-toggle">
+            <button class="domain-btn active" data-domain="bio" id="motif-mode-bio">Bio: Regulatory Motifs</button>
+            <button class="domain-btn" data-domain="sandbox" id="motif-mode-text">Non-Bio: Noisy Text / Log Pattern</button>
+          </div>
+        </div>
+        <div class="card">
+          <label>Unaligned Sequences / Noisy Text Lines</label>
+          <textarea id="motif-seqs" style="min-height:115px">ATGCTATAAAAGCTTAGCTAGCTAG
+CGATCGATCATATAAAAGGCTAGCA
+TTTTGGGGCTATAAAATCCCGATCG
+ACGTACGTACGTTATAAAAGACTGA
+GGGAAATTTCCCCTATAAAAGAGAT</textarea>
+          <div class="grid-3" style="margin-top:10px">
+            <div>
+              <label>Algorithm</label>
+              <select id="motif-method">
+                <option value="gibbs">Gibbs Sampling (Predictive Update)</option>
+                <option value="em">Expectation Maximization (MEME-style)</option>
+              </select>
+            </div>
+            <div><label>Motif Width (k)</label><input type="number" id="motif-width" value="8" min="3" max="20" /></div>
+            <div><label>Iterations</label><input type="number" id="motif-iter" value="200" min="20" max="1000" /></div>
+          </div>
+          <div class="btn-row"><button class="btn" id="btn-motif">Discover Motif &amp; Trace Steps</button></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Sequence Logo &amp; Discovered Sites</span></div>
+            <div id="motif-stats" class="grid-3" style="margin-bottom:10px"></div>
+            <div id="motif-logo-viz" class="viz-wrap"></div>
+            <div id="motif-sites" class="mono-box" style="margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Gibbs Iteration Playback &amp; IC Convergence</span></div>
+            <div class="slider-row" id="gibbs-step-controls" style="display:none;margin-bottom:8px">
+              <label style="margin:0;white-space:nowrap">Step</label>
+              <input type="range" id="gibbs-step-slider" min="0" max="0" value="0" />
+              <span id="gibbs-step-lbl" style="font-family:monospace;font-size:11px">1</span>
+            </div>
+            <div id="gibbs-step-detail" class="algo-explain">Run Gibbs Sampling to step through hold-out masking, PWM scoring, and probabilistic draws.</div>
+            <div id="motif-conv-viz" class="viz-wrap"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. MONTE CARLO & NON-BIO SANDBOX -->
+      <section class="module-view" id="mod-mc">
+        <div class="subtabs" data-group="mc">
+          <button class="subtab active" data-tab="mc-hp">Bio: HP Protein Folding</button>
+          <button class="subtab" data-tab="mc-ssa">Bio: Gillespie SSA</button>
+          <button class="subtab" data-tab="mc-tsp">Non-Bio: TSP Annealing</button>
+          <button class="subtab" data-tab="mc-ising">Non-Bio: 2D Ising Phase</button>
+          <button class="subtab" data-tab="mc-pi">Non-Bio: Monte Carlo Pi</button>
+          <button class="subtab" data-tab="mc-mcmc2d">Non-Bio: 2D MCMC Sampler</button>
+        </div>
+
+        <div class="tab-pane active" id="mc-hp">
+          <div class="card">
+            <div class="grid-3">
+              <div><label>HP or Amino Acid Sequence</label><input type="text" id="mc-hp-seq" value="HPHPPHHPHPPHPHHPPHPH" /></div>
+              <div><label>MC Steps</label><input type="number" id="mc-hp-steps" value="1500" /></div>
+              <div><label>Temp Start, End</label><input type="text" id="mc-hp-temps" value="2.5,0.2" /></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-mc-fold">Run Metropolis-Hastings Folding</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="mc-hp-stats" class="grid-3" style="margin-bottom:8px"></div><div id="mc-hp-viz" class="viz-wrap"></div></div>
+            <div class="card"><div class="card-title">Energy Annealing Trajectory</div><div id="mc-hp-trace" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="mc-ssa" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div>
+                <label>Stochastic Network Model</label>
+                <select id="mc-ssa-model">
+                  <option value="gene_expression">Gene Expression Bursting (mRNA + Protein)</option>
+                  <option value="toggle_switch">Genetic Toggle Switch (Mutual Repression)</option>
+                  <option value="sir">SIR Stochastic Epidemic Dynamics</option>
+                </select>
+              </div>
+              <div><label>Simulation Time (t_max)</label><input type="number" id="mc-ssa-tmax" value="50" /></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-mc-ssa">Run Gillespie SSA</button></div>
+          </div>
+          <div class="card"><div id="mc-ssa-viz" class="viz-wrap"></div></div>
+        </div>
+
+        <div class="tab-pane" id="mc-tsp" style="display:none">
+          <div class="card">
+            <div class="algo-explain">Click directly on the 2D city map to add custom cities, then run <b>2-opt Simulated Annealing</b> to watch the tour untangle as temperature cools.</div>
+            <div class="grid-3">
+              <div><label>Random Cities (or click map)</label><input type="number" id="tsp-n" value="20" min="5" max="60" /></div>
+              <div><label>Annealing Steps</label><input type="number" id="tsp-steps" value="2500" /></div>
+              <div><label>Temp Start, End</label><input type="text" id="tsp-temps" value="120,0.2" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-violet" id="btn-tsp-run">Solve TSP via Simulated Annealing</button>
+              <button class="btn btn-secondary" id="btn-tsp-clear">Reset Custom Cities</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="tsp-stats" class="grid-3" style="margin-bottom:8px"></div><div id="tsp-viz" class="viz-wrap"></div></div>
+            <div class="card"><div class="card-title">Tour Length Convergence</div><div id="tsp-trace" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="mc-ising" style="display:none">
+          <div class="card">
+            <div class="algo-explain">2D Ising Ferromagnet Metropolis Monte Carlo. Critical phase transition occurs at <code>Tc = 2.269</code>: below Tc spins align into domains; above Tc thermal noise destroys magnetization.</div>
+            <div class="grid-3">
+              <div><label>Temperature T (Tc = 2.269)</label><input type="number" id="ising-temp" value="2.10" step="0.1" min="0.2" max="5.5" /></div>
+              <div><label>Lattice Size (LxL)</label><input type="number" id="ising-size" value="24" min="8" max="40" /></div>
+              <div><label>MC Sweeps</label><input type="number" id="ising-sweeps" value="80" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-violet" id="btn-ising-run">Simulate Spin Lattice</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="ising-stats" class="grid-3" style="margin-bottom:8px"></div><div id="ising-grid" class="viz-wrap"></div></div>
+            <div class="card"><div class="card-title">|Magnetization| &amp; Energy per Spin</div><div id="ising-trace" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="mc-pi" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Random Samples (N)</label><input type="number" id="pi-samples" value="1500" min="50" max="5000" /></div>
+              <div class="btn-row" style="margin-top:18px"><button class="btn btn-violet" id="btn-pi-run">Estimate Pi via Monte Carlo</button></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="pi-stats" class="grid-3" style="margin-bottom:8px"></div><div id="pi-darts" class="viz-wrap"></div></div>
+            <div class="card"><div class="card-title">Convergence to Pi = 3.14159...</div><div id="pi-trace" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="mc-mcmc2d" style="display:none">
+          <div class="card">
+            <div class="grid-3">
+              <div>
+                <label>2D Target Density</label>
+                <select id="mcmc2d-target">
+                  <option value="banana">Rosenbrock Banana Distribution</option>
+                  <option value="bimodal">Bimodal Gaussian Mixture</option>
+                  <option value="ring">Annular Ring Distribution</option>
+                </select>
+              </div>
+              <div><label>Proposal Step Size (sigma)</label><input type="number" id="mcmc2d-step" value="0.65" step="0.1" /></div>
+              <div><label>MCMC Steps</label><input type="number" id="mcmc2d-n" value="1400" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-violet" id="btn-mcmc2d-run">Run 2D Metropolis-Hastings</button></div>
+          </div>
+          <div class="card"><div id="mcmc2d-stats" class="grid-3" style="margin-bottom:8px"></div><div id="mcmc2d-viz" class="viz-wrap"></div></div>
+        </div>
+      </section>
+
+      <!-- 6. ALPHAFOLD 3 & VARIANT DMS -->
+      <section class="module-view" id="mod-alphafold">
+        <div class="subtabs" data-group="af3">
+          <button class="subtab active" data-tab="af3-fold-tab">Structure Prediction, pTM &amp; ipTM</button>
+          <button class="subtab" data-tab="af3-dms-tab">In-Silico Deep Mutational Scanning (DMS)</button>
+          <button class="subtab" data-tab="af3-design-tab">Inverse Folding Design (ProteinMPNN-style)</button>
+          <button class="subtab" data-tab="af3-md-tab">Verlet Molecular Dynamics (MD)</button>
+        </div>
+
+        <div class="tab-pane active" id="af3-fold-tab">
+          <div class="card">
+            <div class="grid-2">
+              <div>
+                <label>Fold Sequence (ESMFold Live API / Local NeRF 3D)</label>
+                <textarea id="af-seq">MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG</textarea>
+                <div class="btn-row">
+                  <button class="btn" id="btn-af-fold">Predict 3D + pLDDT / pTM</button>
+                  <button class="btn btn-emerald" id="btn-af-send3d">Send to ChimeraX 3D Studio</button>
+                </div>
+              </div>
+              <div>
+                <label>Live AlphaFold DB Lookup (UniProt ID: P01308, P04637, P69905)</label>
+                <input type="text" id="af-uniprot" value="P01308" />
+                <div class="btn-row">
+                  <button class="btn btn-violet" id="btn-af-fetch">Fetch AlphaFold DB + PAE</button>
+                  <button class="btn btn-secondary" id="btn-af3-complex">Analyze Multi-Chain Complex (Insulin A/B)</button>
+                </div>
+                <div id="af-stats" class="grid-3" style="margin-top:10px"></div>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title">Per-Residue pLDDT Confidence &amp; Secondary Structure</div>
+              <div id="af-plddt-viz" class="viz-wrap" style="margin-top:8px"></div>
+              <div id="af-ss-out" class="mono-box" style="margin-top:8px"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">PAE Matrix &amp; Complex Interface Contacts</span>
+                <span class="card-hint" id="af-pae-click-info">Click PAE heatmap to inspect residue pair error</span>
+              </div>
+              <div id="af-pae-viz" class="viz-wrap"></div>
+              <div id="af-iface-out" class="mono-box" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="af3-dms-tab" style="display:none">
+          <div class="card">
+            <label>Protein Sequence for 20 x L Saturation Mutagenesis Scan (AlphaMissense-style)</label>
+            <textarea id="dms-seq">MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG</textarea>
+            <div class="btn-row"><button class="btn" id="btn-dms-run">Run Deep Mutational Scan</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">20 Amino Acids x Position Pathogenicity Heatmap</div><div id="dms-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Top Predicted Pathogenic Variants</div><div id="dms-out" class="mono-box" style="margin-top:8px;max-height:300px;overflow-y:auto"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="af3-design-tab" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Target Secondary Structure (H=Helix, E=Sheet, C=Coil)</label><input type="text" id="inv-ss" value="CCHHHHHHHHHCCCCEEEEECCCCEEEEECCCC" /></div>
+              <div><label>Annealing Steps</label><input type="number" id="inv-steps" value="1000" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-emerald" id="btn-inv-run">Design De Novo Sequence for Target Fold</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="inv-stats" class="grid-3" style="margin-bottom:8px"></div><div id="inv-out" class="mono-box"></div></div>
+            <div class="card"><div class="card-title">Design Score Trajectory</div><div id="inv-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="af3-md-tab" style="display:none">
+          <div class="card">
+            <div class="grid-3">
+              <div><label>Polymer Residues (N)</label><input type="number" id="md-n" value="16" min="6" max="32" /></div>
+              <div><label>Temperature (kT)</label><input type="number" id="md-temp" value="1.0" step="0.2" /></div>
+              <div><label>Verlet Steps</label><input type="number" id="md-steps" value="200" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-violet" id="btn-md-run">Run Velocity-Verlet Lennard-Jones MD</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">Final Polymer Conformation</div><div id="md-pos-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Kinetic, Potential &amp; Total Energy Conservation</div><div id="md-en-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. CHIMERAX 3D & DOCKING -->
+      <section class="module-view" id="mod-chimerax">
+        <div class="subtabs" data-group="chimerax">
+          <button class="subtab active" data-tab="cx-viewport-tab">3D Viewport &amp; Pocket Finder</button>
+          <button class="subtab" data-tab="cx-matchmaker-tab">MatchMaker 3D Superposition (Kabsch RMSD)</button>
+          <button class="subtab" data-tab="cx-docking-tab">Ligand Docking &amp; Affinity Scorer</button>
+        </div>
+
+        <div class="tab-pane active" id="cx-viewport-tab">
+          <div class="card">
+            <div class="grid-4">
+              <div>
+                <label>Built-in Structure Library</label>
+                <select id="cx-sample">
+                  <option value="1UBQ_AF">1UBQ_AF — Ubiquitin (AlphaFold pLDDT)</option>
+                  <option value="1L2Y_TC">1L2Y_TC — Trp-Cage Miniprotein</option>
+                  <option value="TIM_BARREL">TIM_BARREL — Alpha/Beta Fold</option>
+                  <option value="INSULIN_AB">INSULIN_AB — Insulin Chains A &amp; B</option>
+                  <option value="1BNA_DNA">1BNA_DNA — B-DNA Double Helix</option>
+                </select>
+              </div>
+              <div><label>Live RCSB PDB ID</label><input type="text" id="cx-rcsb" placeholder="e.g. 1UBQ, 4HHB" /></div>
+              <div>
+                <label>Representation</label>
+                <select id="cx-style">
+                  <option value="cartoon">Cartoon / Ribbon</option>
+                  <option value="ballstick">Ball &amp; Stick</option>
+                  <option value="spacefill">Spacefill (CPK)</option>
+                  <option value="wireframe">Wireframe</option>
+                </select>
+              </div>
+              <div>
+                <label>Color Scheme</label>
+                <select id="cx-color">
+                  <option value="plddt">AlphaFold pLDDT / B-factor</option>
+                  <option value="ss">Secondary Structure (H/E/C)</option>
+                  <option value="rainbow">Rainbow (N -> C)</option>
+                  <option value="chain">By Chain</option>
+                  <option value="element">Element (CPK)</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-cx-load-sample">Load Sample</button>
+              <button class="btn btn-violet" id="btn-cx-fetch-rcsb">Fetch RCSB PDB</button>
+              <button class="btn btn-emerald" id="btn-cx-pockets">Detect Cavities (KVFinder)</button>
+              <button class="btn btn-secondary" id="btn-cx-spin">Spin</button>
+              <button class="btn btn-secondary" id="btn-cx-surface">Surface</button>
+              <button class="btn btn-secondary" id="btn-cx-png">Export PNG</button>
+              <label style="margin:0;cursor:pointer" class="btn btn-secondary">Upload .PDB<input type="file" id="cx-upload" accept=".pdb,.ent" style="display:none" /></label>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">3D Molecular Viewport</span>
+                <span id="cx-struct-meta" class="card-hint"></span>
+              </div>
+              <div id="cx-viewport" class="viewport-3d"></div>
+              <div class="chimerax-console">
+                <span class="chimerax-prompt">ChimeraX&gt;</span>
+                <input type="text" id="cx-cmd" placeholder="style ballstick | color ss | spin on | surface on | kvfinder | select :10,15 | reset | help" />
+                <button class="btn" id="btn-cx-cmd">Exec</button>
+              </div>
+              <div id="cx-log" class="console-log">ChimeraX CLI ready. Type 'help' for supported commands.</div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Ramachandran Plot, Contact Map &amp; Pockets</div>
+              <div class="grid-2" style="margin-top:8px">
+                <div id="cx-rama-viz" class="viz-wrap"></div>
+                <div id="cx-cmap-viz" class="viz-wrap"></div>
+              </div>
+              <div id="cx-pockets-out" class="mono-box" style="margin-top:8px;max-height:110px">Click "Detect Cavities (KVFinder)" to scan druggable pockets.</div>
+              <div id="cx-seq-strip" class="mono-box" style="margin-top:8px;white-space:normal"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="cx-matchmaker-tab" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Reference Structure ID (or PDB text)</label><input type="text" id="mm-pdb1" value="1UBQ_AF" /></div>
+              <div><label>Mobile Structure ID (or PDB text)</label><input type="text" id="mm-pdb2" value="TIM_BARREL" /></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-mm-run">Run Kabsch 3D Superposition (RMSD &amp; TM-score)</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="mm-stats" class="grid-3" style="margin-bottom:8px"></div><div id="mm-out" class="mono-box"></div></div>
+            <div class="card"><div class="card-title">Per-Residue CA Displacement (Angstroms)</div><div id="mm-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="cx-docking-tab" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Receptor PDB ID</label><input type="text" id="dock-pdb" value="1UBQ_AF" /></div>
+              <div><label>Ligand SMILES</label><input type="text" id="dock-smiles" value="CC(=O)OC1=CC=CC=C1C(=O)O" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-emerald" id="btn-dock-run">Detect Pocket &amp; Score Docking Affinity</button></div>
+          </div>
+          <div class="card"><div id="dock-stats" class="grid-4" style="margin-bottom:8px"></div><div id="dock-out" class="mono-box"></div></div>
+        </div>
+      </section>
+
+      <!-- 8. GENOMICS, scRNA-seq PCA & VOLCANO -->
+      <section class="module-view" id="mod-genomics">
+        <div class="subtabs" data-group="genomics">
+          <button class="subtab active" data-tab="gen-dna">DNA, ORFs &amp; GC Skew</button>
+          <button class="subtab" data-tab="gen-prot">Protein Properties</button>
+          <button class="subtab" data-tab="gen-gel">Restriction &amp; Gel</button>
+          <button class="subtab" data-tab="gen-crispr">CRISPR gRNA</button>
+          <button class="subtab" data-tab="gen-fastq">FASTQ QC</button>
+          <button class="subtab" data-tab="gen-pca">scRNA-seq / Tabular PCA</button>
+          <button class="subtab" data-tab="gen-volcano">Volcano DE &amp; Pathways</button>
+        </div>
+
+        <div class="tab-pane active" id="gen-dna">
+          <div class="card">
+            <label>DNA Sequence</label>
+            <textarea id="gen-dna-seq">ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGATGAAGCTCCCAGAATGCCAGAGGCTGCTCCCCCCGTGGCCTGA</textarea>
+            <div class="btn-row"><button class="btn" id="btn-gen-dna">Analyze DNA, ORFs &amp; GC Skew</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="gen-dna-stats" class="grid-4"></div><div id="gen-dna-orfs" class="mono-box" style="margin-top:10px"></div></div>
+            <div class="card"><div class="card-title">GC% &amp; GC Skew Sliding Window</div><div id="gen-dna-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="gen-prot" style="display:none">
+          <div class="card">
+            <label>Protein Sequence</label>
+            <textarea id="gen-prot-seq">MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG</textarea>
+            <div class="btn-row"><button class="btn" id="btn-gen-prot">Compute Mw, pI, GRAVY &amp; Extinction</button></div>
+          </div>
+          <div class="card"><div id="gen-prot-stats" class="grid-4"></div><div id="gen-prot-out" class="mono-box" style="margin-top:10px"></div></div>
+        </div>
+
+        <div class="tab-pane" id="gen-gel" style="display:none">
+          <div class="card">
+            <label>DNA Sequence for Restriction Digest</label>
+            <textarea id="gen-gel-seq">ATGGAATTCGTAGCGATCGATCGATGCGGATCCATGCGATCGATCGATAAGCTTGCTAGCTAGCATCATGCGGCCGCATATCGATATCGATCGTACTCGAGCTAGCTAGGAATTC</textarea>
+            <div class="btn-row"><button class="btn" id="btn-gen-gel">Run Restriction Digest &amp; Virtual Gel</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">Virtual Agarose Gel</div><div id="gen-gel-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Cut Sites</div><div id="gen-gel-out" class="mono-box" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="gen-crispr" style="display:none">
+          <div class="card">
+            <div class="grid-3">
+              <div style="grid-column:span 2"><label>Target Gene DNA</label><textarea id="gen-crispr-seq">ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAAAACAACGTTCTGTCCCCCTTGCCGTCCCAAGCAATGGATGATTTGATGCTGTCCCCGGACGATATTGAACAATGGTTCACTGAAGACCCAGGTCCAGAT</textarea></div>
+              <div>
+                <label>Nuclease</label>
+                <select id="gen-crispr-nuc">
+                  <option value="SpCas9">SpCas9 (3'-NGG PAM, 20nt)</option>
+                  <option value="Cas12a">Cas12a / Cpf1 (5'-TTTV PAM, 23nt)</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-gen-crispr">Scan PAMs &amp; Rank gRNAs</button></div>
+          </div>
+          <div class="card"><div id="gen-crispr-out"></div></div>
+        </div>
+
+        <div class="tab-pane" id="gen-fastq" style="display:none">
+          <div class="card">
+            <label>FASTQ Reads (Phred+33)</label>
+            <textarea id="gen-fastq-in" style="min-height:110px">@READ_1
+GATTTGGGGTTCAAAGCAGTATCGATCAAATAGTAAATCCATTTGTTCAACTCACAGTTT
++
+!''*((((***+))%%%++)(%%%%).1***-+*''))**55CCF>>>>>>CCCCCCC65
+@READ_2
+ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA
++
+IIIIIIIIIIIIIIIIIIIIHHHHHHHHHHHHGGGGGGGGFFFFFFFFEEEEEEEEDDDD</textarea>
+            <div class="btn-row"><button class="btn" id="btn-gen-fastq">Run FASTQ Quality Control</button></div>
+          </div>
+          <div class="card"><div id="gen-fastq-stats" class="grid-4" style="margin-bottom:10px"></div><div id="gen-fastq-viz" class="viz-wrap"></div></div>
+        </div>
+
+        <div class="tab-pane" id="gen-pca" style="display:none">
+          <div class="card">
+            <div class="grid-3">
+              <div>
+                <label>Dataset (Bio or Non-Bio)</label>
+                <select id="pca-preset">
+                  <option value="scrna_pbmc">Bio: Single-Cell PBMC RNA-seq (72 cells, 8 markers)</option>
+                  <option value="iris_nonbio">Non-Bio: Multivariate Iris Tabular Clustering</option>
+                </select>
+              </div>
+              <div><label>k-Means Clusters</label><input type="number" id="pca-k" value="4" min="2" max="8" /></div>
+              <div class="btn-row" style="margin-top:18px"><button class="btn" id="btn-pca-run">Run Exact PCA + k-Means</button></div>
+            </div>
+            <label style="margin-top:8px">Optional Custom CSV (header row + numeric columns + optional label column)</label>
+            <textarea id="pca-csv" placeholder="feat1,feat2,feat3,label&#10;1.2,3.4,0.5,GroupA"></textarea>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">2D PCA Projection Colored by Cluster</div><div id="pca-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Cluster Marker Profiles &amp; Variance Explained</div><div id="pca-out" class="mono-box" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="gen-volcano" style="display:none">
+          <div class="card">
+            <div class="btn-row"><button class="btn" id="btn-volcano-run">Run Tumor vs Control Differential Expression (Welch t + BH FDR)</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">Volcano Plot (log2FC vs -log10 p-value)</div><div id="volcano-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Pathway Overrepresentation &amp; Top DEGs</div><div id="volcano-out" class="mono-box" style="margin-top:8px;max-height:300px;overflow-y:auto"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. PHYLOGENETICS -->
+      <section class="module-view" id="mod-phylo">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Phylogenetic Tree (UPGMA / Neighbor-Joining)</span>
+              <button class="btn btn-secondary btn-sm" id="btn-phylo-lang">Load Non-Bio Language Cognates</button>
+            </div>
+            <label>Multi-FASTA Taxa or Encoded Cognate Strings</label>
+            <textarea id="phylo-seqs" style="min-height:115px">>Human
+ACGTACGTACGTACGTACGTACGTACGTACGT
+>Chimp
+ACGTACGTACGTACGTACGTACGTACGTACGA
+>Gorilla
+ACGTACGTACGTAGGTACGTACGTACGTACGA
+>Mouse
+ACATACGTACGGAGGTACGTACCTTCGTACGA
+>Zebrafish
+TCATAGGGACGGAGGTAGGTACCTTCGTTCCT</textarea>
+            <div class="grid-2" style="margin-top:8px">
+              <div><label>Tree Method</label><select id="phylo-method"><option value="nj">Neighbor-Joining</option><option value="upgma">UPGMA</option></select></div>
+              <div><label>Distance Model</label><select id="phylo-model"><option value="jukes_cantor">Jukes-Cantor</option><option value="kimura_2p">Kimura 2-Parameter</option><option value="p_distance">p-distance</option></select></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-phylo">Build Tree</button></div>
+            <div id="phylo-tree-viz" class="viz-wrap" style="margin-top:10px"></div>
+            <div id="phylo-newick" class="mono-box" style="margin-top:8px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Selection Pressure: Nei-Gojobori dN/dS (Ka/Ks)</div>
+            <label style="margin-top:8px">Coding DNA Sequence 1 (CDS 1)</label>
+            <textarea id="dnds-s1">ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA</textarea>
+            <label style="margin-top:8px">Coding DNA Sequence 2 (CDS 2)</label>
+            <textarea id="dnds-s2">ATGGAGGAGCCGCAATCAGATCCTAGCGTTGAACCCCCTCTGAGTCAGGAAACATTTTCA</textarea>
+            <div class="btn-row"><button class="btn btn-emerald" id="btn-dnds">Compute dN/dS Ratio</button></div>
+            <div id="dnds-out" class="mono-box" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. RNA FOLD, DE BRUIJN, BWT -->
+      <section class="module-view" id="mod-rna-asm">
+        <div class="subtabs" data-group="rnaasm">
+          <button class="subtab active" data-tab="rna-fold-tab">RNA Secondary Structure (MFE)</button>
+          <button class="subtab" data-tab="asm-debruijn-tab">De Bruijn Graph Assembler</button>
+          <button class="subtab" data-tab="asm-bwt-tab">BWT &amp; FM-Index Inspector</button>
+        </div>
+
+        <div class="tab-pane active" id="rna-fold-tab">
+          <div class="card">
+            <label>RNA Sequence</label>
+            <input type="text" id="rna-seq" value="GGGAAACCCUUUGGGAAACCC" />
+            <div class="btn-row"><button class="btn" id="btn-rna-fold">Fold RNA (Zuker/Nussinov MFE)</button></div>
+          </div>
+          <div class="card">
+            <div id="rna-out" class="mono-box" style="margin-bottom:10px"></div>
+            <div id="rna-arc-viz" class="viz-wrap"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="asm-debruijn-tab" style="display:none">
+          <div class="card">
+            <div class="grid-3">
+              <div style="grid-column:span 2">
+                <label>Reads or Text Fragments</label>
+                <textarea id="dbg-reads">ATGGCA
+TGGCAT
+GGCATT
+GCATTC
+CATTCA
+ATTCAG</textarea>
+              </div>
+              <div>
+                <label>k-mer Size</label><input type="number" id="dbg-k" value="4" min="3" max="15" />
+                <label style="margin-top:8px">Input Mode</label>
+                <select id="dbg-raw"><option value="false">Bio DNA Reads</option><option value="true">Non-Bio Text Reconstruction</option></select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-dbg">Assemble Contigs &amp; Graph</button>
+              <button class="btn btn-secondary btn-sm" id="btn-dbg-text-preset">Load English Phrase Fragments</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="dbg-out" class="mono-box"></div></div>
+            <div class="card"><div class="card-title">De Bruijn Graph Topology</div><div id="dbg-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="asm-bwt-tab" style="display:none">
+          <div class="card">
+            <div class="grid-3">
+              <div><label>Reference Genome / String</label><input type="text" id="bwt-text" value="BANANA" /></div>
+              <div><label>Pattern to Search</label><input type="text" id="bwt-pat" value="ANA" /></div>
+              <div><label>Mode</label><select id="bwt-raw"><option value="true">General Text / Compression</option><option value="false">Bio Alpha-Only</option></select></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-bwt">Run BWT Matrix &amp; FM-Index Backward Search</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div class="card-title">FM-Index Search &amp; Run-Length Compression</div><div id="bwt-out" class="mono-box" style="margin-top:8px"></div></div>
+            <div class="card"><div class="card-title">Sorted Cyclic Rotations Matrix (F ... L=BWT)</div><div id="bwt-mat-out" class="mono-box" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. POPGEN & CHEMINFORMATICS -->
+      <section class="module-view" id="mod-pop-chem">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Population Genetics (HWE &amp; Wright-Fisher Drift)</div>
+            <div class="grid-3" style="margin-top:8px">
+              <div><label>Obs AA</label><input type="number" id="pop-aa" value="45" /></div>
+              <div><label>Obs AB</label><input type="number" id="pop-ab" value="40" /></div>
+              <div><label>Obs BB</label><input type="number" id="pop-bb" value="15" /></div>
+              <div><label>Pop Size (N)</label><input type="number" id="pop-n" value="80" /></div>
+              <div><label>Generations</label><input type="number" id="pop-gen" value="60" /></div>
+              <div><label>Initial p</label><input type="number" id="pop-p" value="0.5" step="0.05" /></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-popgen">Simulate HWE &amp; Drift</button></div>
+            <div id="pop-out" class="mono-box" style="margin-top:10px"></div>
+            <div id="pop-viz" class="viz-wrap" style="margin-top:10px"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">Cheminformatics: SMILES &amp; Lipinski Rule of 5</div>
+            <label style="margin-top:8px">Ligand / Drug SMILES</label>
+            <input type="text" id="chem-smiles" value="CC(=O)OC1=CC=CC=C1C(=O)O" />
+            <div class="btn-row">
+              <button class="btn btn-violet" id="btn-chem">Analyze Drug-Likeness</button>
+              <button class="btn btn-secondary btn-sm" id="btn-chem-caf">Caffeine</button>
+              <button class="btn btn-secondary btn-sm" id="btn-chem-pen">Penicillin G</button>
+            </div>
+            <div id="chem-stats" class="grid-3" style="margin-top:12px"></div>
+            <div id="chem-out" class="mono-box" style="margin-top:10px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. NGS, GWAS & EPIGENOMICS -->
+      <section class="module-view" id="mod-ngs">
+        <div class="subtabs" data-group="ngs">
+          <button class="subtab active" data-tab="ngs-vcf-tab">Variant Caller (Pileup &amp; VCF)</button>
+          <button class="subtab" data-tab="ngs-gwas-tab">GWAS Manhattan &amp; Q-Q Plot</button>
+          <button class="subtab" data-tab="ngs-chip-tab">ChIP-seq Peak Caller</button>
+        </div>
+
+        <div class="tab-pane active" id="ngs-vcf-tab">
+          <div class="card">
+            <label>Reference DNA</label>
+            <input type="text" id="ngs-ref" value="ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA" />
+            <label style="margin-top:8px">Short NGS Reads (one per line)</label>
+            <textarea id="ngs-reads" style="min-height:110px">ATGGAGGAGCCGCAATCAGATCCTAG
+GAGGAGCCGCAATCAGATCCTAGCGT
+GCCGCAATCAGATCCTAGCGTCGAGC
+AGTCAGATCCTAGCGTTGAACCCCCT
+ATCCTAGCGTTGAACCCCCTCTGAGT
+CGTTGAACCCCCTCTGAGTCAGGAAA</textarea>
+            <div class="btn-row"><button class="btn" id="btn-ngs-vcf">Call Variants &amp; Generate VCF</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="ngs-vcf-stats" class="grid-3" style="margin-bottom:8px"></div><div id="ngs-vcf-out" class="mono-box"></div></div>
+            <div class="card"><div class="card-title">Sequencing Coverage Depth</div><div id="ngs-cov-viz" class="viz-wrap" style="margin-top:8px"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="ngs-gwas-tab" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Number of SNPs across 12 Chromosomes</label><input type="number" id="gwas-n" value="360" min="120" max="720" /></div>
+              <div class="btn-row" style="margin-top:18px"><button class="btn" id="btn-gwas-run">Compute GWAS Manhattan &amp; Q-Q</button></div>
+            </div>
+          </div>
+          <div class="card">
+            <div id="gwas-stats" class="grid-3" style="margin-bottom:8px"></div>
+            <div id="gwas-manhattan-viz" class="viz-wrap"></div>
+            <div class="grid-2" style="margin-top:10px">
+              <div id="gwas-qq-viz" class="viz-wrap"></div>
+              <div id="gwas-hits-out" class="mono-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="ngs-chip-tab" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Genomic Track Length (bins)</label><input type="number" id="chip-len" value="160" /></div>
+              <div><label>Z-Score Peak Threshold</label><input type="number" id="chip-z" value="2.5" step="0.2" /></div>
+            </div>
+            <div class="btn-row"><button class="btn" id="btn-chip-run">Call ChIP-seq Binding Peaks</button></div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="chip-viz" class="viz-wrap"></div></div>
+            <div class="card"><div id="chip-out" class="mono-box"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. SYSTEMS BIOLOGY: FBA & ODEs -->
+      <section class="module-view" id="mod-systems">
+        <div class="subtabs" data-group="sys">
+          <button class="subtab active" data-tab="sys-fba-tab">Metabolic Flux Balance Analysis (FBA)</button>
+          <button class="subtab" data-tab="sys-ode-tab">RK4 ODE Simulator (Repressilator / Kinetics / Lotka-Volterra)</button>
+        </div>
+
+        <div class="tab-pane active" id="sys-fba-tab">
+          <div class="card">
+            <div class="algo-explain">Solves steady-state stoichiometry <code>S · v = 0</code> maximizing ATP/Biomass yield. Lower Oxygen uptake to <code>0</code> to observe the anaerobic Pasteur shift (32 ATP vs 2 ATP per glucose).</div>
+            <div class="grid-2">
+              <div><label>Max Glucose Uptake (mmol/gDW/h)</label><input type="number" id="fba-glc" value="10" step="1" /></div>
+              <div><label>Max Oxygen Uptake (mmol/gDW/h)</label><input type="number" id="fba-o2" value="20" step="2" /></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-fba-run">Solve Metabolic FBA</button>
+              <button class="btn btn-secondary btn-sm" id="btn-fba-anaerobic">Test Anaerobic (O2 = 0)</button>
+            </div>
+          </div>
+          <div class="card">
+            <div id="fba-stats" class="grid-4" style="margin-bottom:10px"></div>
+            <div id="fba-out" class="mono-box"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="sys-ode-tab" style="display:none">
+          <div class="card">
+            <div class="grid-2">
+              <div>
+                <label>ODE Dynamical System</label>
+                <select id="ode-model">
+                  <option value="repressilator">Bio: Synthetic Repressilator (3-Gene Oscillator)</option>
+                  <option value="michaelis_menten">Bio: Michaelis-Menten Enzyme Kinetics</option>
+                  <option value="lotka_volterra">Non-Bio: Lotka-Volterra Predator-Prey</option>
+                </select>
+              </div>
+              <div><label>Integration Time (t_max)</label><input type="number" id="ode-tmax" value="40" /></div>
+            </div>
+            <div class="btn-row"><button class="btn btn-emerald" id="btn-ode-run">Integrate ODEs (RK4)</button></div>
+          </div>
+          <div class="card"><div id="ode-viz" class="viz-wrap"></div><div id="ode-out" class="mono-box" style="margin-top:8px"></div></div>
+        </div>
+      </section>
+
+      <!-- 14. CS & GRAPH ALGORITHMS LAB -->
+      <section class="module-view" id="mod-algolab">
+        <div class="subtabs" data-group="algolab">
+          <button class="subtab active" data-tab="algo-ac-tab">Aho-Corasick Multi-Pattern Automaton</button>
+          <button class="subtab" data-tab="algo-pf-tab">A* vs Dijkstra Shortest-Path Grid</button>
+        </div>
+
+        <div class="tab-pane active" id="algo-ac-tab">
+          <div class="card">
+            <div class="grid-2">
+              <div><label>Input Text / Sequencing Read / Log</label><textarea id="ac-text">AGATCGGAAGAGCACACGTCTGAACTCCAGTCACGAATTCGGATCCAGATCGGAAGAGC</textarea></div>
+              <div><label>Patterns to Match Simultaneously (one per line or comma)</label><textarea id="ac-pats">AGATCGGAAGAGC
+GAATTC
+GGATCC
+CTGAA</textarea></div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btn-ac-run">Build Automaton &amp; Match All</button>
+              <button class="btn btn-secondary btn-sm" id="btn-ac-nonbio">Load Non-Bio Security Log Scanner</button>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="ac-stats" class="grid-3" style="margin-bottom:8px"></div><div id="ac-out" class="mono-box"></div></div>
+            <div class="card"><div class="card-title">Trie States &amp; Failure Links</div><div id="ac-states-out" class="mono-box" style="margin-top:8px;max-height:280px;overflow-y:auto"></div></div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="algo-pf-tab" style="display:none">
+          <div class="card">
+            <div class="algo-explain">Click any grid cell to toggle obstacle walls, then compare how many nodes <b>A* (Manhattan heuristic)</b> explores vs <b>Dijkstra (uniform cost)</b> to reach the same shortest path.</div>
+            <div class="grid-2">
+              <div>
+                <label>Pathfinding Algorithm</label>
+                <select id="pf-algo">
+                  <option value="astar">A* Search (f = g + h)</option>
+                  <option value="dijkstra">Dijkstra (f = g)</option>
+                </select>
+              </div>
+              <div class="btn-row" style="margin-top:18px">
+                <button class="btn" id="btn-pf-run">Find Shortest Path</button>
+                <button class="btn btn-secondary" id="btn-pf-clear">Clear Walls</button>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card"><div id="pf-viz" class="viz-wrap"></div></div>
+            <div class="card"><div id="pf-stats" class="grid-3" style="margin-bottom:8px"></div><div class="mono-box" id="pf-legend">Green = Start | Rose = Goal | Slate = Wall | Blue = Explored | Amber = Optimal Path</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 15. INTERACTIVE DOCS & EXAMPLES COOKBOOK -->
+      <section class="module-view" id="mod-docs">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">HelixForge Documentation &amp; Interactive Cookbook</span>
+            <input type="text" id="docs-search" placeholder="Filter docs (e.g., Viterbi, AlphaFold, TSP, Gibbs, FBA, A*, VCF)..." style="max-width:340px" />
+          </div>
+          <div class="algo-explain">Every guide below explains <b>what the algorithm does</b>, <b>the core math</b>, and gives you <b>1-click Bio &amp; Non-Bio examples</b> that jump directly into the module and run live. Full Markdown documentation is also saved in <code>DOCS.md</code> and <code>README.md</code>.</div>
+        </div>
+        <div id="docs-cards" class="grid-2"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="/static/js/viz.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
