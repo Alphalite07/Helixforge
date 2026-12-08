@@ -144,7 +144,7 @@ class HealthHandler(BaseApiHandler):
     def get(self) -> None:
         self.send_ok({
             "service": "HelixForge — Bioinformatics & Algorithm Workbench",
-            "version": "3.0.0",
+            "version": "1.2",
             "modules": [
                 "alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc",
                 "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms",

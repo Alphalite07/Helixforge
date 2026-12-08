@@ -523,7 +523,7 @@ def fetch_rcsb_pdb(pdb_id: str, timeout: float = 8.0) -> dict[str, Any]:
         return parsed
 
     url = f"https://files.rcsb.org/download/{pid}.pdb"
-    req = urllib.request.Request(url, headers={"User-Agent": "HelixForge/3.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "HelixForge/1.2"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             text = resp.read().decode("utf-8", errors="replace")
@@ -539,7 +539,7 @@ def fetch_alphafold_db(uniprot_id: str, timeout: float = 10.0) -> dict[str, Any]
     """Fetch AlphaFold DB structure + PAE matrix by UniProt ID, with offline sample fallback."""
     uid = uniprot_id.strip().upper()
     api_url = f"https://alphafold.ebi.ac.uk/api/prediction/{uid}"
-    req = urllib.request.Request(api_url, headers={"User-Agent": "HelixForge/3.0"})
+    req = urllib.request.Request(api_url, headers={"User-Agent": "HelixForge/1.2"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             meta_list = json.loads(resp.read().decode("utf-8"))
@@ -548,13 +548,13 @@ def fetch_alphafold_db(uniprot_id: str, timeout: float = 10.0) -> dict[str, Any]
         entry = meta_list[0]
         pdb_url = entry.get("pdbUrl")
         pae_url = entry.get("paeDocUrl")
-        with urllib.request.urlopen(urllib.request.Request(pdb_url, headers={"User-Agent": "HelixForge/3.0"}), timeout=timeout) as r2:
+        with urllib.request.urlopen(urllib.request.Request(pdb_url, headers={"User-Agent": "HelixForge/1.2"}), timeout=timeout) as r2:
             pdb_text = r2.read().decode("utf-8", errors="replace")
         parsed = parse_pdb_structure(pdb_text)
         pae_matrix = None
         if pae_url:
             try:
-                with urllib.request.urlopen(urllib.request.Request(pae_url, headers={"User-Agent": "HelixForge/3.0"}), timeout=timeout) as r3:
+                with urllib.request.urlopen(urllib.request.Request(pae_url, headers={"User-Agent": "HelixForge/1.2"}), timeout=timeout) as r3:
                     pae_raw = json.loads(r3.read().decode("utf-8"))
                     if isinstance(pae_raw, list) and pae_raw and "predicted_aligned_error" in pae_raw[0]:
                         mat = pae_raw[0]["predicted_aligned_error"]
@@ -585,7 +585,7 @@ def fold_with_esmfold_or_local(sequence: str, timeout: float = 12.0) -> dict[str
             req = urllib.request.Request(
                 "https://api.esmatlas.com/foldSequence/v1/pdb/",
                 data=s.encode("utf-8"),
-                headers={"User-Agent": "HelixForge/3.0", "Content-Type": "text/plain"},
+                headers={"User-Agent": "HelixForge/1.2", "Content-Type": "text/plain"},
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:

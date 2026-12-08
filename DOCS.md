@@ -1,6 +1,6 @@
 # HelixForge User Manual & Algorithm Cookbook
 
-Welcome to **HelixForge (`v3.0.0`)** — an interactive bioinformatics, computational biology, and general algorithms workbench designed so you can both **run real scientific analyses** and **understand & experiment with the underlying algorithms** in biological and non-biological domains.
+Welcome to **HelixForge (`v1.2`)** — an interactive bioinformatics, computational biology, and general algorithms workbench designed so you can both **run real scientific analyses** and **understand & experiment with the underlying algorithms** in biological and non-biological domains.
 
 You can also browse an interactive version of this cookbook directly inside the app under **Docs & Examples Guide** (`1-click` example launchers included).
 

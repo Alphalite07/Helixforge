@@ -74,7 +74,7 @@
       refs: [
         { cite: "Rabiner, L. R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. Proc. IEEE, 77(2), 257–286.", doi: "https://doi.org/10.1109/5.18626" },
         { cite: "Durbin, R., Eddy, S., Krogh, A., & Mitchison, G. (1998). Biological Sequence Analysis: Probabilistic Models of Proteins and Nucleic Acids. Cambridge University Press.", doi: "https://doi.org/10.1017/CBO9780511790492" },
-        { cite: "Hidden Markov Modeling with HMMTeacher (2022). PLOS Computational Biology.", doi: "https://doi.org/10.1371/journal.pcbi.1009703" },
+        { cite: "Fuentes-Beals, C., Valdés-Jiménez, A., & Riadi, G. (2022). Hidden Markov Modeling with HMMTeacher. PLOS Comput. Biol., 18(2), e1009703.", doi: "https://doi.org/10.1371/journal.pcbi.1009703" },
       ],
     },
     "mod-motif": {
@@ -258,7 +258,7 @@
         "Use the top 'References' link for the full bibliography or 'Help' for keyboard shortcuts and interactive tips.",
       ],
       refs: [
-        { cite: "HelixForge Technical Manual & REST API Reference (DOCS.md & README.md included in repository).", doi: "https://github.com" },
+        { cite: "HelixForge Technical Manual & REST API Reference (DOCS.md & README.md).", doi: "https://github.com/Alphalite07/Helixforge" },
       ],
     },
   };

@@ -1,4 +1,4 @@
-# HelixForge (`v3.0.0`)
+# HelixForge (`v1.2`)
 
 **HelixForge** is an all-in-one bioinformatics, structural biology, systems biology, and computational algorithms workbench. Every core algorithm includes interactive visualizers, step-by-step inspectors, and **both biological and non-biological playgrounds**.
 
