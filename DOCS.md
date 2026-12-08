@@ -36,7 +36,7 @@ pip install -r requirements.txt
 python server.py
 ```
 
-Open `http://127.0.0.1:8765` in your browser. Press `Ctrl+K` (or `Cmd+K`) anywhere for **Jump to tool**, use the top-bar **Help** and **References** modals, toggle **Editorial Paper / Studio Dark**, or use **Print view** for clean white-paper reports.
+Open `http://127.0.0.1:8765` in your browser. Press `Ctrl+B` (or click the top-left sidebar button) to hide/show the navigation sidebar for extra horizontal room, press `Ctrl+K` (or `Cmd+K`) anywhere for **Jump to tool**, use the top-bar **Help** and **References** modals, toggle **Editorial Paper / Studio Dark**, or use **Print view** for clean white-paper reports.
 
 If port `8765` is in use, override it:
 

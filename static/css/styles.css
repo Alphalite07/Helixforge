@@ -139,6 +139,10 @@ html, body {
   grid-template-columns: 262px 1fr;
   height: 100vh;
   overflow: hidden;
+  transition: grid-template-columns 0.2s ease;
+}
+.app-shell.sidebar-collapsed {
+  grid-template-columns: 0px 1fr;
 }
 
 /* ---------- Sidebar ---------- */
@@ -148,7 +152,14 @@ html, body {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
+  overflow-x: hidden;
   user-select: none;
+  transition: opacity 0.16s ease;
+}
+.app-shell.sidebar-collapsed .sidebar {
+  opacity: 0;
+  border-right: none;
+  pointer-events: none;
 }
 
 .brand {
@@ -219,12 +230,18 @@ html, body {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   flex-shrink: 0;
 }
-.topbar-left { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
-.mobile-nav-btn {
-  display: none;
-  background: var(--paper); border: 1px solid var(--line); color: var(--ink);
-  border-radius: 6px; padding: 5px 9px; font-size: 13px; cursor: pointer;
+.topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
+.sidebar-toggle-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  background: var(--paper); border: 1px solid var(--line); color: var(--ink-soft);
+  border-radius: 7px; padding: 6px 8px; cursor: pointer;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+  flex-shrink: 0;
 }
+.sidebar-toggle-btn:hover {
+  border-color: var(--teal); color: var(--teal-deep); background: var(--teal-wash);
+}
+.sidebar-toggle-btn svg { width: 15px; height: 15px; display: block; }
 .crumb-root { font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .crumb-sep { color: var(--line-strong); font-size: 12.5px; }
 .topbar-title {
@@ -286,8 +303,12 @@ html, body {
   padding: 28px 34px 64px;
 }
 .workspace-inner {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
+  transition: max-width 0.2s ease;
+}
+.app-shell.sidebar-collapsed .workspace-inner {
+  max-width: 1380px;
 }
 .module-view { display: none; }
 .module-view.active { display: block; }
@@ -409,13 +430,13 @@ html, body {
   .split-studio { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
-  .app-shell { grid-template-columns: 1fr; }
-  .sidebar {
+  .app-shell, .app-shell.sidebar-collapsed { grid-template-columns: 1fr; }
+  .sidebar, .app-shell.sidebar-collapsed .sidebar {
     position: fixed; left: -280px; top: 0; bottom: 0; width: 262px; z-index: 60;
+    opacity: 1; pointer-events: auto; border-right: 1px solid var(--line);
     transition: left 0.2s ease; box-shadow: var(--shadow-lg);
   }
   .sidebar.mobile-open { left: 0; }
-  .mobile-nav-btn { display: inline-flex; align-items: center; gap: 6px; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .workspace { padding: 20px 18px 50px; }
   .topbar { padding: 10px 16px; }

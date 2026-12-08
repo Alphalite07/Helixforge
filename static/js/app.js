@@ -363,6 +363,7 @@
       helpBody.innerHTML = `
         <h4>Navigating HelixForge</h4>
         <ul>
+          <li><b>Hide / Show Sidebar (Ctrl+B / Cmd+B):</b> Collapse the left navigation panel via the top-left sidebar button to expand matrices, trellis graphs, heatmaps, and 3D viewports.</li>
           <li><b>Quick Jump (Ctrl+K / Cmd+K):</b> Open the command palette from anywhere to jump to any of the 15 scientific workspaces.</li>
           <li><b>Module Guide Bar:</b> Every workspace header includes <em>How it works &amp; math</em>, <em>Help &amp; tips</em>, <em>References</em>, and <em>Print view</em> pills.</li>
           <li><b>Theme Toggle:</b> Switch between warm <b>Editorial Paper</b> (default) and <b>Studio Dark</b> in the top bar.</li>
@@ -446,11 +447,31 @@
     applyTheme(cur === "light" ? "dark" : "light");
   });
 
-  // Mobile sidebar drawer
-  if ($("btn-mobile-nav")) {
-    $("btn-mobile-nav").addEventListener("click", () => {
+  // Collapsible Sidebar (Desktop & Mobile, Ctrl+B)
+  function setSidebarCollapsed(collapsed) {
+    const shell = $("app-shell");
+    const btn = $("btn-sidebar-toggle");
+    if (!shell) return;
+    shell.classList.toggle("sidebar-collapsed", collapsed);
+    if (btn) {
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      btn.title = collapsed ? "Show sidebar (Ctrl+B)" : "Hide sidebar (Ctrl+B)";
+    }
+    localStorage.setItem("helixforge-sidebar-collapsed", collapsed ? "1" : "0");
+    if (viewer3d && viewer3d.use3Dmol && viewer3d.glViewer) {
+      setTimeout(() => viewer3d.glViewer.resize(), 220);
+    }
+  }
+  function toggleSidebar() {
+    if (window.innerWidth <= 900) {
       $("sidebar").classList.toggle("mobile-open");
-    });
+    } else {
+      const shell = $("app-shell");
+      setSidebarCollapsed(!shell.classList.contains("sidebar-collapsed"));
+    }
+  }
+  if ($("btn-sidebar-toggle")) {
+    $("btn-sidebar-toggle").addEventListener("click", toggleSidebar);
   }
 
   // Modals (Command Palette, References, Help)
@@ -493,6 +514,7 @@
 
   window.addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmdPalette(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") { e.preventDefault(); toggleSidebar(); }
     if (e.key === "Escape") closeAllModals();
   });
 
@@ -1291,6 +1313,9 @@
   window.addEventListener("DOMContentLoaded", () => {
     const savedTheme = localStorage.getItem("helixforge-theme") || "light";
     applyTheme(savedTheme);
+    if (localStorage.getItem("helixforge-sidebar-collapsed") === "1" && window.innerWidth > 900) {
+      setSidebarCollapsed(true);
+    }
     renderModuleIntros();
     renderModalsContent();
     initViewer();
