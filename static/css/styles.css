@@ -852,10 +852,44 @@ footer.site a:hover { border-bottom-color: var(--teal); }
 
 /* ---------- Print Styles ---------- */
 @media print {
-  .sidebar, .topbar, .mod-guide-actions, .toolbar-bar, .nav-row, .result-actions, footer.site, .btn-row { display: none !important; }
+  .sidebar, .topbar, .mod-guide-actions, .toolbar-bar, .inner-tabs, .nav-row, .result-actions, footer.site, .btn-row { display: none !important; }
   .app-shell { display: block; height: auto; overflow: visible; }
   .workspace { overflow: visible; padding: 0; }
   .card, .wb-panel { border: 1px solid #ccc; box-shadow: none; }
   body { background: #fff; color: #111; }
   .log-box, .mono-box { max-height: none; background: #f6f6f2; color: #111; border: 1px solid #ccc; }
 }
+
+/* ---------- Inner View Switcher & Collapsible Options ---------- */
+.inner-tabs {
+  display: inline-flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 16px;
+  padding: 4px;
+  background: var(--bg-rail);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.inner-tab {
+  background: transparent; color: var(--ink-soft);
+  border: 1px solid transparent; border-radius: 6px;
+  padding: 7px 13px; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: all 0.14s;
+}
+.inner-tab:hover { color: var(--ink); background: var(--bg-elevated); }
+.inner-tab.active {
+  background: var(--panel); color: var(--teal-deep);
+  border-color: var(--line); box-shadow: var(--shadow-sm);
+}
+
+details.advanced-box {
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--paper); padding: 9px 13px; margin: 12px 0;
+}
+details.advanced-box summary {
+  cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--teal-deep);
+  user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;
+}
+details.advanced-box summary::-webkit-details-marker { display: none; }
+details.advanced-box summary::after { content: "+"; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+details.advanced-box[open] summary::after { content: "−"; }
+details.advanced-box[open] summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }

@@ -462,15 +462,18 @@ GGGAAATTTCCCCTATAAAAGAGAT</textarea>
                 <div class="field"><label for="motif-width">Motif Width</label><input type="number" id="motif-width" value="8" min="3" max="20" /></div>
                 <div class="field"><label for="motif-iter">Iterations</label><input type="number" id="motif-iter" value="200" min="20" max="1000" /></div>
               </div>
-              <div class="grid-3">
-                <div class="field"><label for="motif-restarts">Restarts</label><input type="number" id="motif-restarts" value="5" min="1" max="30" /></div>
-                <div class="field"><label for="motif-patience">Patience</label><input type="number" id="motif-patience" value="50" min="10" max="200" /></div>
-                <div class="field"><label for="motif-alpha">Pseudocount</label><input type="number" id="motif-alpha" value="0.5" step="0.5" min="0.1" max="5" /></div>
-              </div>
-              <div class="grid-2">
-                <div class="field"><label for="motif-target">Target Motif (optional % match)</label><input type="text" id="motif-target" placeholder="e.g. GATTACA" /></div>
-                <div class="field"><label for="motif-anneal">Sampling Schedule</label><select id="motif-anneal"><option value="false">Standard Roulette (Q/P)</option><option value="true">Annealed β + ±1 Phase-Shift</option></select></div>
-              </div>
+              <details class="advanced-box">
+                <summary>Sampling Schedule, Patience &amp; Target Options</summary>
+                <div class="grid-3">
+                  <div class="field"><label for="motif-restarts">Restarts</label><input type="number" id="motif-restarts" value="5" min="1" max="30" /></div>
+                  <div class="field"><label for="motif-patience">Patience</label><input type="number" id="motif-patience" value="50" min="10" max="200" /></div>
+                  <div class="field"><label for="motif-alpha">Pseudocount</label><input type="number" id="motif-alpha" value="0.5" step="0.5" min="0.1" max="5" /></div>
+                </div>
+                <div class="grid-2">
+                  <div class="field"><label for="motif-target">Target Motif (% match)</label><input type="text" id="motif-target" placeholder="e.g. GATTACA" /></div>
+                  <div class="field"><label for="motif-anneal">Sampling Schedule</label><select id="motif-anneal"><option value="false">Standard Roulette (Q/P)</option><option value="true">Annealed β + ±1 Phase-Shift</option></select></div>
+                </div>
+              </details>
               <div class="btn-row">
                 <button class="btn" id="btn-motif">Discover Motif</button>
                 <button class="btn btn-secondary btn-sm" id="btn-motif-lecture">4-Seq Lecture Demo</button>
@@ -478,27 +481,41 @@ GGGAAATTTCCCCTATAAAAGAGAT</textarea>
               </div>
             </div>
 
-            <div>
-              <div class="card">
-                <div id="motif-stats" class="grid-3"></div>
-                <div class="card-header"><span class="card-title">Sequence Logo (Information Content in Bits)</span></div>
-                <div id="motif-logo-viz" class="viz-wrap"><div class="viz-empty">Discover a motif to generate the Shannon bit-height sequence logo.</div></div>
-                <div id="motif-sites" style="margin-top:14px"></div>
-                <div id="motif-logodds-out" style="margin-top:14px"></div>
+            <div class="inner-scope">
+              <div id="motif-stats" class="grid-3"></div>
+              <div class="inner-tabs" data-inner="motif">
+                <button class="inner-tab active" data-pane="motif-pane-logo">Logo, Sites &amp; Log-Odds</button>
+                <button class="inner-tab" data-pane="motif-pane-steps">Step Playback &amp; Convergence</button>
+                <button class="inner-tab" data-pane="motif-pane-math">Iteration 1 Math Proof</button>
               </div>
-              <div class="card">
-                <div class="card-header"><span class="card-title">Gibbs Step Playback &amp; IC Convergence</span></div>
-                <div class="slider-row" id="gibbs-step-controls" style="display:none;margin-bottom:10px">
-                  <label for="gibbs-step-slider" style="margin:0">Step</label>
-                  <input type="range" id="gibbs-step-slider" min="0" max="0" value="0" />
-                  <span id="gibbs-step-lbl" class="badge badge-neutral">1</span>
+
+              <div class="inner-pane" id="motif-pane-logo">
+                <div class="card">
+                  <div class="card-header"><span class="card-title">Sequence Logo (Information Content in Bits)</span></div>
+                  <div id="motif-logo-viz" class="viz-wrap"><div class="viz-empty">Discover a motif to generate the Shannon bit-height sequence logo.</div></div>
+                  <div id="motif-sites" style="margin-top:14px"></div>
+                  <div id="motif-logodds-out" style="margin-top:16px"></div>
                 </div>
-                <div id="gibbs-step-detail" class="algo-explain">Run Gibbs Sampling to step through hold-out masking and probabilistic draws.</div>
-                <div id="motif-conv-viz" class="viz-wrap"><div class="viz-empty">Information content trajectory across sampling steps.</div></div>
               </div>
-              <div class="card">
-                <div class="card-header"><span class="card-title">Step-by-Step Math Derivation (Iteration 1 Proof)</span></div>
-                <div id="motif-math-out" class="algo-explain">Run Gibbs Sampling to inspect held-out exclusion, raw count matrix, Laplace (+&alpha;) probability formulas, and candidate window Q(w)/P(w) substitutions.</div>
+
+              <div class="inner-pane" id="motif-pane-steps" style="display:none">
+                <div class="card">
+                  <div class="card-header"><span class="card-title">Gibbs Step Playback &amp; IC Convergence</span></div>
+                  <div class="slider-row" id="gibbs-step-controls" style="display:none;margin-bottom:10px">
+                    <label for="gibbs-step-slider" style="margin:0">Step</label>
+                    <input type="range" id="gibbs-step-slider" min="0" max="0" value="0" />
+                    <span id="gibbs-step-lbl" class="badge badge-neutral">1</span>
+                  </div>
+                  <div id="gibbs-step-detail" class="algo-explain">Run Gibbs Sampling to step through hold-out masking and probabilistic draws.</div>
+                  <div id="motif-conv-viz" class="viz-wrap"><div class="viz-empty">Information content trajectory across sampling steps.</div></div>
+                </div>
+              </div>
+
+              <div class="inner-pane" id="motif-pane-math" style="display:none">
+                <div class="card">
+                  <div class="card-header"><span class="card-title">Step-by-Step Math Derivation (Iteration 1 Proof)</span></div>
+                  <div id="motif-math-out" class="algo-explain">Run Gibbs Sampling to inspect held-out exclusion, raw count matrix, Laplace (+&alpha;) probability formulas, and candidate window Q(w)/P(w) substitutions.</div>
+                </div>
               </div>
             </div>
           </div>
@@ -537,13 +554,21 @@ GGGAAATTTCCCCTATAAAAGAGAT</textarea>
                 </div>
                 <div class="btn-row"><button class="btn" id="btn-mc-fold">Run Folding Simulation</button></div>
               </div>
-              <div>
+              <div class="inner-scope">
                 <div id="mc-hp-stats" class="grid-3"></div>
-                <div class="grid-2">
-                  <div class="card"><div class="card-header"><span class="card-title" id="mc-hp-viz-title">2D / 3D Conformation</span></div><div id="mc-hp-viz" class="viz-wrap"><div class="viz-empty">Lowest-energy self-avoiding or 3D off-lattice conformation.</div></div></div>
-                  <div class="card"><div class="card-header"><span class="card-title" id="mc-hp-trace-title">Energy &amp; Heat Capacity</span></div><div id="mc-hp-trace" class="viz-wrap"><div class="viz-empty">Annealing / parallel tempering energy curve.</div></div></div>
+                <div class="inner-tabs" data-inner="mchp">
+                  <button class="inner-tab active" data-pane="mchp-pane-main">Conformation &amp; Energy</button>
+                  <button class="inner-tab" data-pane="mchp-pane-cv">Heat Capacity C_v(T) &amp; Thermodynamics</button>
                 </div>
-                <div id="mc-hp-extra" class="card" style="display:none"><div class="card-header"><span class="card-title">Parallel Tempering Heat Capacity C_v(T) &amp; R_g</span></div><div id="mc-hp-cv-viz" class="viz-wrap"></div></div>
+                <div class="inner-pane" id="mchp-pane-main">
+                  <div class="grid-2">
+                    <div class="card"><div class="card-header"><span class="card-title" id="mc-hp-viz-title">2D / 3D Conformation</span></div><div id="mc-hp-viz" class="viz-wrap"><div class="viz-empty">Lowest-energy self-avoiding or 3D off-lattice conformation.</div></div></div>
+                    <div class="card"><div class="card-header"><span class="card-title" id="mc-hp-trace-title">Energy &amp; Mixing Trace</span></div><div id="mc-hp-trace" class="viz-wrap"><div class="viz-empty">Annealing / parallel tempering energy curve.</div></div></div>
+                  </div>
+                </div>
+                <div class="inner-pane" id="mchp-pane-cv" style="display:none">
+                  <div id="mc-hp-extra" class="card"><div class="card-header"><span class="card-title">Parallel Tempering Heat Capacity C_v(T) &amp; R_g</span></div><div id="mc-hp-cv-viz" class="viz-wrap"><div class="viz-empty">Run 3D Off-Lattice REMC to plot Heat Capacity C_v(T) across replica temperatures and Shrake-Rupley SASA / MC Volume.</div></div></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1040,7 +1065,10 @@ GCCGCAATCAGATCCTAGCGTCGAGC
 AGTCAGATCCTAGCGTTGAACCCCCT
 ATCCTAGCGTTGAACCCCCTCTGAGT
 CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
-                <div class="btn-row"><button class="btn" id="btn-ngs-vcf">Call Variants</button></div>
+                <div class="btn-row">
+                  <button class="btn" id="btn-ngs-vcf">Call Variants</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-ngs-brca-preset">BRCA1 Exon Preset</button>
+                </div>
               </div>
               <div>
                 <div id="ngs-vcf-stats" class="grid-3"></div>
@@ -1077,6 +1105,7 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
                 <div class="btn-row"><button class="btn" id="btn-chip-run">Call Peaks</button></div>
               </div>
               <div>
+                <div id="chip-stats" class="grid-3"></div>
                 <div class="card"><div class="card-header"><span class="card-title">ChIP Coverage Signal</span></div><div id="chip-viz" class="viz-wrap"><div class="viz-empty">Enrichment signal across genomic bins.</div></div></div>
                 <div class="card"><div class="card-header"><span class="card-title">Called Peaks</span></div><div id="chip-out"><div class="viz-empty">Peak summits and Z-scores.</div></div></div>
               </div>
@@ -1128,10 +1157,13 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
                 <div class="field"><label for="ode-tmax">t_max</label><input type="number" id="ode-tmax" value="40" /></div>
                 <div class="btn-row"><button class="btn" id="btn-ode-run">Integrate (RK4)</button></div>
               </div>
-              <div class="card">
-                <div class="card-header"><span class="card-title">Time-Course Trajectories</span></div>
-                <div id="ode-viz" class="viz-wrap"><div class="viz-empty">4th-order Runge-Kutta numerical integration.</div></div>
-                <div id="ode-out" class="mono-box" style="margin-top:12px">Model parameters will display here.</div>
+              <div>
+                <div id="ode-stats" class="grid-3"></div>
+                <div class="card">
+                  <div class="card-header"><span class="card-title">Time-Course Trajectories</span></div>
+                  <div id="ode-viz" class="viz-wrap"><div class="viz-empty">4th-order Runge-Kutta numerical integration.</div></div>
+                  <div id="ode-out" class="mono-box" style="margin-top:12px">Model parameters will display here.</div>
+                </div>
               </div>
             </div>
           </div>
@@ -1140,15 +1172,24 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
         <!-- 11. PHYLOGENETICS -->
         <section class="module-view" id="mod-phylo">
           <div class="mod-intro" data-guide="mod-phylo"></div>
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Phylogenetic Tree (UPGMA / NJ)</span>
-                <button class="btn btn-secondary btn-sm" id="btn-phylo-lang">Language Cognates</button>
-              </div>
-              <div class="field">
-                <label for="phylo-seqs">Multi-FASTA Taxa</label>
-                <textarea id="phylo-seqs" style="min-height:125px">>Human
+          <div class="toolbar-bar">
+            <div class="subtabs" data-group="phylo">
+              <button class="subtab active" data-tab="phylo-tree-tab">Phylogenetic Trees (UPGMA / NJ)</button>
+              <button class="subtab" data-tab="phylo-dnds-tab">Selection Pressure (dN/dS)</button>
+              <button class="subtab" data-tab="phylo-k2p-tab">Bayesian K2P MCMC (R-hat &amp; ESS)</button>
+            </div>
+          </div>
+
+          <div class="tab-pane active" id="phylo-tree-tab">
+            <div class="split-studio">
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">Tree Parameters</span>
+                  <button class="btn btn-secondary btn-sm" id="btn-phylo-lang">Language Cognates</button>
+                </div>
+                <div class="field">
+                  <label for="phylo-seqs">Multi-FASTA Taxa</label>
+                  <textarea id="phylo-seqs" style="min-height:145px">>Human
 ACGTACGTACGTACGTACGTACGTACGTACGT
 >Chimp
 ACGTACGTACGTACGTACGTACGTACGTACGA
@@ -1158,40 +1199,61 @@ ACGTACGTACGTAGGTACGTACGTACGTACGA
 ACATACGTACGGAGGTACGTACCTTCGTACGA
 >Zebrafish
 TCATAGGGACGGAGGTAGGTACCTTCGTTCCT</textarea>
+                </div>
+                <div class="grid-2">
+                  <div class="field"><label for="phylo-method">Method</label><select id="phylo-method"><option value="nj">Neighbor-Joining</option><option value="upgma">UPGMA</option></select></div>
+                  <div class="field"><label for="phylo-model">Model</label><select id="phylo-model"><option value="jukes_cantor">Jukes-Cantor</option><option value="kimura_2p">Kimura 2P</option><option value="p_distance">p-distance</option></select></div>
+                </div>
+                <div class="btn-row"><button class="btn" id="btn-phylo">Build Tree</button></div>
               </div>
-              <div class="grid-2">
-                <div class="field"><label for="phylo-method">Method</label><select id="phylo-method"><option value="nj">Neighbor-Joining</option><option value="upgma">UPGMA</option></select></div>
-                <div class="field"><label for="phylo-model">Model</label><select id="phylo-model"><option value="jukes_cantor">Jukes-Cantor</option><option value="kimura_2p">Kimura 2P</option><option value="p_distance">p-distance</option></select></div>
+              <div class="card">
+                <div class="card-header"><span class="card-title">Reconstructed Phylogeny &amp; Newick</span></div>
+                <div id="phylo-tree-viz" class="viz-wrap"><div class="viz-empty">Cladogram / phylogram rendering.</div></div>
+                <div id="phylo-newick" class="mono-box" style="margin-top:14px">Newick string will appear here.</div>
               </div>
-              <div class="btn-row"><button class="btn" id="btn-phylo">Build Tree</button></div>
-              <div id="phylo-tree-viz" class="viz-wrap" style="margin-top:14px"><div class="viz-empty">Cladogram / phylogram rendering.</div></div>
-              <div id="phylo-newick" class="mono-box" style="margin-top:12px">Newick string will appear here.</div>
-            </div>
-
-            <div class="card">
-              <div class="card-header"><span class="card-title">Selection Pressure: Nei-Gojobori dN/dS</span></div>
-              <div class="field"><label for="dnds-s1">CDS 1</label><textarea id="dnds-s1">ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA</textarea></div>
-              <div class="field"><label for="dnds-s2">CDS 2</label><textarea id="dnds-s2">ATGGAGGAGCCGCAATCAGATCCTAGCGTTGAACCCCCTCTGAGTCAGGAAACATTTTCA</textarea></div>
-              <div class="btn-row"><button class="btn" id="btn-dnds">Compute dN/dS</button></div>
-              <div id="dnds-out" style="margin-top:14px"><div class="viz-empty">Purifying, neutral, or positive selection ratio.</div></div>
             </div>
           </div>
 
-          <div class="card" style="margin-top:14px">
-            <div class="card-header">
-              <span class="card-title">Bayesian K2P Phylogenetic MCMC (4-Chain R-hat, Geyer ESS &amp; HPD)</span>
-              <span class="badge badge-neutral">Log-Scale Random Walk + Hastings Jacobian</span>
+          <div class="tab-pane" id="phylo-dnds-tab" style="display:none">
+            <div class="split-studio">
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">Nei-Gojobori Coding Pairs</span>
+                  <div>
+                    <button class="btn btn-secondary btn-sm" id="btn-dnds-purifying">Purifying</button>
+                    <button class="btn btn-secondary btn-sm" id="btn-dnds-positive">Positive</button>
+                  </div>
+                </div>
+                <div class="field"><label for="dnds-s1">CDS 1</label><textarea id="dnds-s1">ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA</textarea></div>
+                <div class="field"><label for="dnds-s2">CDS 2</label><textarea id="dnds-s2">ATGGAGGAGCCGCAATCAGATCCTAGCGTTGAACCCCCTCTGAGTCAGGAAACATTTTCA</textarea></div>
+                <div class="btn-row"><button class="btn" id="btn-dnds">Compute dN/dS</button></div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title">Synonymous vs Non-Synonymous Rates</span></div>
+                <div id="dnds-out"><div class="viz-empty">Purifying (&omega; &lt; 0.8), neutral, or positive (&omega; &gt; 1.2) selection ratio.</div></div>
+              </div>
             </div>
-            <div class="grid-3">
-              <div class="field"><label for="k2p-mode">Input Source</label><select id="k2p-mode"><option value="simulate">Simulate K2P Homologous Pair (d, &kappa;)</option><option value="aligned">Use Aligned CDS Pairs Above</option></select></div>
-              <div class="field"><label for="k2p-true-d">Simulated True d</label><input type="number" id="k2p-true-d" value="0.38" step="0.05" min="0.05" max="2.0" /></div>
-              <div class="field"><label for="k2p-true-k">Simulated True &kappa; (Ts/Tv)</label><input type="number" id="k2p-true-k" value="3.40" step="0.2" min="0.5" max="15.0" /></div>
-            </div>
-            <div class="btn-row"><button class="btn" id="btn-k2p-mcmc">Run 4-Chain K2P Posterior MCMC</button></div>
-            <div id="k2p-stats" class="grid-3" style="margin-top:12px"></div>
-            <div class="grid-2" style="margin-top:12px">
-              <div class="card"><div class="card-header"><span class="card-title">Joint Posterior P(d, &kappa; | Data)</span></div><div id="k2p-joint-viz" class="viz-wrap"><div class="viz-empty">Joint posterior scatter across 4 chains.</div></div></div>
-              <div class="card"><div class="card-header"><span class="card-title">Chain Autocorrelation &rho;(k) Decay</span></div><div id="k2p-acf-viz" class="viz-wrap"><div class="viz-empty">Multi-chain lag autocorrelation &amp; Split R-hat convergence.</div></div></div>
+          </div>
+
+          <div class="tab-pane" id="phylo-k2p-tab" style="display:none">
+            <div class="split-studio">
+              <div class="card">
+                <div class="card-header"><span class="card-title">K2P MCMC Controls</span></div>
+                <div class="field"><label for="k2p-mode">Input Source</label><select id="k2p-mode"><option value="simulate">Simulate K2P Homologous Pair (d, &kappa;)</option><option value="aligned">Use Aligned CDS Pairs</option></select></div>
+                <div class="grid-2">
+                  <div class="field"><label for="k2p-true-d">Simulated True d</label><input type="number" id="k2p-true-d" value="0.38" step="0.05" min="0.05" max="2.0" /></div>
+                  <div class="field"><label for="k2p-true-k">Simulated True &kappa; (Ts/Tv)</label><input type="number" id="k2p-true-k" value="3.40" step="0.2" min="0.5" max="15.0" /></div>
+                </div>
+                <div class="algo-explain">Uses log-scale proposals <code>&theta;* = &theta;e^&epsilon;</code> with Hastings Jacobian <code>ln(&theta;*/&theta;)</code> across 4 independent chains.</div>
+                <div class="btn-row"><button class="btn" id="btn-k2p-mcmc">Run 4-Chain K2P Posterior MCMC</button></div>
+              </div>
+              <div>
+                <div id="k2p-stats" class="grid-3"></div>
+                <div class="grid-2">
+                  <div class="card"><div class="card-header"><span class="card-title">Joint Posterior P(d, &kappa; | Data)</span></div><div id="k2p-joint-viz" class="viz-wrap"><div class="viz-empty">Joint posterior scatter across 4 chains.</div></div></div>
+                  <div class="card"><div class="card-header"><span class="card-title">Chain Autocorrelation &rho;(k) Decay</span></div><div id="k2p-acf-viz" class="viz-wrap"><div class="viz-empty">Multi-chain lag autocorrelation &amp; Split R-hat convergence.</div></div></div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1249,37 +1311,50 @@ ATTCAG</textarea></div>
 
           <div class="tab-pane" id="asm-bwt-tab" style="display:none">
             <div class="split-studio">
-              <div>
-                <div class="card">
-                  <div class="card-header"><span class="card-title">Forward BWT, FM-Index &amp; Bio RLE</span></div>
-                  <div class="field"><label for="bwt-text">Reference Sequence / String</label><input type="text" id="bwt-text" value="BANANA" /></div>
-                  <div class="grid-2">
-                    <div class="field"><label for="bwt-pat">Pattern Query</label><input type="text" id="bwt-pat" value="ANA" /></div>
-                    <div class="field"><label for="bwt-raw">Sequence Type</label><select id="bwt-raw"><option value="AUTO">AUTO Detect</option><option value="DNA">DNA (A,T,G,C,N)</option><option value="RNA">RNA (A,U,G,C,N)</option><option value="PROTEIN">Protein (20+ AA)</option><option value="TEXT">General Text</option></select></div>
-                  </div>
-                  <div class="btn-row">
-                    <button class="btn" id="btn-bwt">Compute BWT, LF-Map &amp; Search</button>
-                    <button class="btn btn-secondary btn-sm" id="btn-bwt-bench">Run 6-Case Suite</button>
-                  </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title">BWT &amp; FM-Index Controls</span></div>
+                <div class="field"><label for="bwt-text">Reference Sequence / String</label><input type="text" id="bwt-text" value="BANANA" /></div>
+                <div class="grid-2">
+                  <div class="field"><label for="bwt-pat">Pattern Query</label><input type="text" id="bwt-pat" value="ANA" /></div>
+                  <div class="field"><label for="bwt-raw">Sequence Type</label><select id="bwt-raw"><option value="AUTO">AUTO Detect</option><option value="DNA">DNA (A,T,G,C,N)</option><option value="RNA">RNA (A,U,G,C,N)</option><option value="PROTEIN">Protein (20+ AA)</option><option value="TEXT">General Text</option></select></div>
                 </div>
-                <div class="card">
-                  <div class="card-header"><span class="card-title">Inverse BWT Decoder (From L + Primary Index)</span></div>
+                <div class="btn-row">
+                  <button class="btn" id="btn-bwt">Compute BWT &amp; Search</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-bwt-bench">Run 6-Case Suite</button>
+                </div>
+                <details class="advanced-box">
+                  <summary>Inverse BWT Decoder (From L + Primary Index)</summary>
                   <div class="grid-2">
                     <div class="field"><label for="bwt-dec-str">BWT String (with $)</label><input type="text" id="bwt-dec-str" value="ANNB$AA" /></div>
-                    <div class="field"><label for="bwt-dec-pidx">0-Based Primary Index (blank = auto)</label><input type="number" id="bwt-dec-pidx" value="4" min="0" /></div>
+                    <div class="field"><label for="bwt-dec-pidx">0-Based Primary Index</label><input type="number" id="bwt-dec-pidx" value="4" min="0" /></div>
                   </div>
-                  <div class="btn-row"><button class="btn btn-secondary" id="btn-bwt-decode">Decode (IBWT)</button></div>
-                  <div id="bwt-dec-out" class="mono-box" style="margin-top:10px">Decoded original sequence &amp; backward walk trace will appear here.</div>
-                </div>
+                  <div class="btn-row"><button class="btn btn-secondary btn-sm" id="btn-bwt-decode">Decode (IBWT)</button></div>
+                </details>
               </div>
-              <div>
+
+              <div class="inner-scope">
                 <div id="bwt-stats" class="grid-3"></div>
-                <div class="grid-2">
-                  <div class="card"><div class="card-header"><span class="card-title">FM-Index Backward Search &amp; Occ Steps</span></div><div id="bwt-out" class="mono-box">BWT(L), First(F), C-table, Occ checkpoints, and [top, bottom) backward search steps.</div></div>
-                  <div class="card"><div class="card-header"><span class="card-title">Unsorted &amp; Sorted Cyclic Rotations</span></div><div id="bwt-mat-out" class="mono-box">Unsorted rotations (Step 1) and sorted BWT matrix + Suffix Array (Step 2).</div></div>
+                <div class="inner-tabs" data-inner="bwt">
+                  <button class="inner-tab active" data-pane="bwt-pane-rot">FM-Index &amp; Rotations</button>
+                  <button class="inner-tab" data-pane="bwt-pane-lf">C-Table, LF-Map &amp; IBWT</button>
+                  <button class="inner-tab" data-pane="bwt-pane-bio">Bio RLE &amp; 6-Case Suite</button>
                 </div>
-                <div class="card"><div class="card-header"><span class="card-title">C-Table, LF-Mapping (LF[i] = C[L[i]] + rank) &amp; IBWT Trace</span></div><div id="bwt-lf-out" class="mono-box">Run BWT or IBWT to inspect C-table, F/L ranks, LF jumps, and backward reconstruction steps.</div></div>
-                <div class="card"><div class="card-header"><span class="card-title">Bioinformatics Composition, Repeats &amp; RLE Clustering</span></div><div id="bwt-bio-out" class="mono-box">GC/AT or AA composition, homopolymers, repeated 2/3/4-mers, and Original vs BWT Run-Length Encoding.</div></div>
+
+                <div class="inner-pane" id="bwt-pane-rot">
+                  <div class="grid-2">
+                    <div class="card"><div class="card-header"><span class="card-title">FM-Index Search &amp; Occ Steps</span></div><div id="bwt-out" class="mono-box">BWT(L), First(F), Occ checkpoints, and [top, bottom) backward search steps.</div></div>
+                    <div class="card"><div class="card-header"><span class="card-title">Unsorted &amp; Sorted Cyclic Rotations</span></div><div id="bwt-mat-out" class="mono-box">Step 1 unsorted shifts &amp; Step 2 sorted BWT matrix + Suffix Array.</div></div>
+                  </div>
+                </div>
+
+                <div class="inner-pane" id="bwt-pane-lf" style="display:none">
+                  <div class="card"><div class="card-header"><span class="card-title">C-Table, LF-Mapping (LF[i] = C[L[i]] + rank) &amp; IBWT Trace</span></div><div id="bwt-lf-out" class="mono-box">Run BWT to inspect C-table, F/L ranks, and LF jumps.</div></div>
+                  <div class="card"><div class="card-header"><span class="card-title">Standalone IBWT Decoder Output</span></div><div id="bwt-dec-out" class="mono-box">Open Inverse BWT Decoder in the left panel or auto-populate from Forward BWT.</div></div>
+                </div>
+
+                <div class="inner-pane" id="bwt-pane-bio" style="display:none">
+                  <div class="card"><div class="card-header"><span class="card-title">Composition, Repeats, RLE Clustering &amp; 6-Case Suite</span></div><div id="bwt-bio-out" class="mono-box">GC/AT or AA composition, homopolymers, repeated 2/3/4-mers, and Original vs BWT Run-Length Encoding.</div></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1341,38 +1416,59 @@ CTGAA</textarea></div>
         <!-- 14. POPGEN & CHEM -->
         <section class="module-view" id="mod-pop-chem">
           <div class="mod-intro" data-guide="mod-pop-chem"></div>
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header"><span class="card-title">Population Genetics (HWE &amp; Wright-Fisher)</span></div>
-              <div class="grid-3">
-                <div class="field"><label for="pop-aa">Obs AA</label><input type="number" id="pop-aa" value="45" /></div>
-                <div class="field"><label for="pop-ab">Obs AB</label><input type="number" id="pop-ab" value="40" /></div>
-                <div class="field"><label for="pop-bb">Obs BB</label><input type="number" id="pop-bb" value="15" /></div>
-                <div class="field"><label for="pop-n">Pop N</label><input type="number" id="pop-n" value="80" /></div>
-                <div class="field"><label for="pop-gen">Gens</label><input type="number" id="pop-gen" value="60" /></div>
-                <div class="field"><label for="pop-p">Init p</label><input type="number" id="pop-p" value="0.5" step="0.05" /></div>
-              </div>
-              <div class="btn-row"><button class="btn" id="btn-popgen">Simulate HWE &amp; Drift</button></div>
-              <div id="pop-out" style="margin-top:14px"></div>
-              <div id="pop-viz" class="viz-wrap" style="margin-top:14px"><div class="viz-empty">Wright-Fisher allele frequency drift trajectories.</div></div>
+          <div class="toolbar-bar">
+            <div class="subtabs" data-group="popchem">
+              <button class="subtab active" data-tab="pc-pop-tab">Population Genetics (HWE &amp; Drift)</button>
+              <button class="subtab" data-tab="pc-chem-tab">SMILES Cheminformatics &amp; Lipinski Ro5</button>
             </div>
+          </div>
 
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">SMILES Cheminformatics &amp; Lipinski Ro5</span>
-                <div>
+          <div class="tab-pane active" id="pc-pop-tab">
+            <div class="split-studio">
+              <div class="card">
+                <div class="card-header"><span class="card-title">HWE &amp; Wright-Fisher Inputs</span></div>
+                <div class="grid-3">
+                  <div class="field"><label for="pop-aa">Obs AA</label><input type="number" id="pop-aa" value="45" /></div>
+                  <div class="field"><label for="pop-ab">Obs AB</label><input type="number" id="pop-ab" value="40" /></div>
+                  <div class="field"><label for="pop-bb">Obs BB</label><input type="number" id="pop-bb" value="15" /></div>
+                  <div class="field"><label for="pop-n">Pop N</label><input type="number" id="pop-n" value="80" /></div>
+                  <div class="field"><label for="pop-gen">Gens</label><input type="number" id="pop-gen" value="60" /></div>
+                  <div class="field"><label for="pop-p">Init p</label><input type="number" id="pop-p" value="0.5" step="0.05" /></div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn" id="btn-popgen">Simulate HWE &amp; Drift</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-pop-hwe-preset">Exact 1:2:1 HWE</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-pop-bottleneck">Bottleneck (N=15)</button>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header"><span class="card-title">Chi-Square Equilibrium &amp; Drift Trajectories</span></div>
+                <div id="pop-out" style="margin-bottom:14px"></div>
+                <div id="pop-viz" class="viz-wrap"><div class="viz-empty">Wright-Fisher allele frequency drift trajectories.</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" id="pc-chem-tab" style="display:none">
+            <div class="split-studio">
+              <div class="card">
+                <div class="card-header"><span class="card-title">SMILES Input &amp; Presets</span></div>
+                <div class="field">
+                  <label for="chem-smiles">SMILES</label>
+                  <input type="text" id="chem-smiles" value="CC(=O)OC1=CC=CC=C1C(=O)O" />
+                  <div class="help">Default is Aspirin. Enter any valid SMILES string or pick a preset drug below.</div>
+                </div>
+                <div class="btn-row">
+                  <button class="btn" id="btn-chem">Analyze Molecule</button>
                   <button class="btn btn-secondary btn-sm" id="btn-chem-caf">Caffeine</button>
+                  <button class="btn btn-secondary btn-sm" id="btn-chem-ibu">Ibuprofen</button>
                   <button class="btn btn-secondary btn-sm" id="btn-chem-pen">Penicillin G</button>
                 </div>
               </div>
-              <div class="field">
-                <label for="chem-smiles">SMILES</label>
-                <input type="text" id="chem-smiles" value="CC(=O)OC1=CC=CC=C1C(=O)O" />
-                <div class="help">Default is Aspirin. Enter any valid SMILES string.</div>
+              <div>
+                <div id="chem-stats" class="grid-3"></div>
+                <div class="card"><div class="card-header"><span class="card-title">Physicochemical Profile &amp; Rule of 5</span></div><div id="chem-out"><div class="viz-empty">Molecular descriptors and Rule of 5 evaluation.</div></div></div>
               </div>
-              <div class="btn-row"><button class="btn" id="btn-chem">Analyze Molecule</button></div>
-              <div id="chem-stats" class="grid-3" style="margin-top:14px"></div>
-              <div id="chem-out"><div class="viz-empty">Molecular descriptors and Rule of 5 evaluation.</div></div>
             </div>
           </div>
         </section>

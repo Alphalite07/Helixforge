@@ -588,6 +588,18 @@
     });
   });
 
+  function switchInnerTab(tabBtn) {
+    if (!tabBtn) return;
+    const scope = tabBtn.closest(".inner-scope");
+    if (!scope) return;
+    scope.querySelectorAll(":scope > .inner-tabs .inner-tab").forEach((t) => t.classList.toggle("active", t === tabBtn));
+    const paneId = tabBtn.dataset.pane;
+    scope.querySelectorAll(":scope > .inner-pane").forEach((p) => { p.style.display = p.id === paneId ? "block" : "none"; });
+  }
+  document.querySelectorAll(".inner-tabs .inner-tab").forEach((tab) => {
+    tab.addEventListener("click", () => switchInnerTab(tab));
+  });
+
   // 1. ALIGNMENT & DP INSPECTOR
   $("aln-mode-bio").addEventListener("click", () => {
     $("aln-mode-bio").classList.add("active"); $("aln-mode-word").classList.remove("active");
@@ -1291,6 +1303,10 @@
   });
 
   // 9. NGS, GWAS & CHIP
+  $("btn-ngs-brca-preset").addEventListener("click", () => {
+    $("ngs-ref").value = "ATGGAAGTTGTCATTTTGTGTTTCCCTGATTTTGGTGTTTCATGATTGAAGGAA";
+    $("ngs-reads").value = "ATGGAAGTTGTCATCTTGTGTTTCCCT\nGAAGTTGTCATCTTGTGTTTCCCTGAT\nGTGTTTCCCTGATTTTGGTGTTTCA\nCCTGATTTTGGTGCTTCAATGATTG";
+  });
   $("btn-ngs-vcf").addEventListener("click", async () => {
     try {
       const d = await apiPost("/api/ngs/variants", { reference: $("ngs-ref").value, reads: $("ngs-reads").value });
@@ -1316,6 +1332,8 @@
   $("btn-chip-run").addEventListener("click", async () => {
     try {
       const d = await apiPost("/api/ngs/chipseq", { length: parseInt($("chip-len").value, 10), z_thresh: parseFloat($("chip-z").value) });
+      const maxZ = d.peaks.length ? Math.max(...d.peaks.map((p) => p.z_score)) : 0;
+      renderStats($("chip-stats"), [["Peaks Called", d.peaks.length], ["Bg Mean", d.background_mean], ["Max Z-Score", maxZ]]);
       BioViz.renderLineChart($("chip-viz"), [{ label: "ChIP Coverage", color: "#2A6F6F", points: d.signal.map((s) => [s.pos, s.coverage]) }], { xLabel: "Genomic Bin" });
       $("chip-out").innerHTML = renderTable(["Peak #", "Span", "Summit", "Max Signal", "Z-Score"], d.peaks.map((pk) => [pk.peak_id, `${pk.start}..${pk.end}`, pk.summit, pk.max_signal, `<span class="badge badge-ok">${pk.z_score}</span>`]));
     } catch (e) { showErr(e.message); }
@@ -1336,6 +1354,12 @@
   $("btn-ode-run").addEventListener("click", async () => {
     try {
       const d = await apiPost("/api/systems/ode", { model: $("ode-model").value, t_max: parseFloat($("ode-tmax").value) });
+      const last = d.trajectory[d.trajectory.length - 1] || {};
+      renderStats($("ode-stats"), [
+        ["System", $("ode-model").options[$("ode-model").selectedIndex].text.replace(/^[^:]+:\s*/, "")],
+        ["Horizon", `t = ${d.t_max}`],
+        [d.species[0], last[d.species[0]] ?? "?"],
+      ]);
       BioViz.renderLineChart($("ode-viz"), d.species.map((sp) => ({ label: sp, points: d.trajectory.map((pt) => [pt.t, pt[sp]]) })), { xLabel: "Time t", height: 270 });
       $("ode-out").textContent = `RK4 Parameters: ${JSON.stringify(d.extra)}`;
     } catch (e) { showErr(e.message); }
@@ -1345,6 +1369,14 @@
   $("btn-phylo-lang").addEventListener("click", () => {
     $("phylo-seqs").value = ">English\nFATHERMOTHERWATERONE\n>German\nVATTERMOTHERWASSERONE\n>Latin\nPATER_MATER_AQUA_UNUS\n>Spanish\nPADRE_MADRE_AGUA_UNO_\n>French\nPERE__MERE__EAU__UN__";
     $("phylo-model").value = "p_distance";
+  });
+  $("btn-dnds-purifying").addEventListener("click", () => {
+    $("dnds-s1").value = "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA";
+    $("dnds-s2").value = "ATGGAAGAGCCGCAATCAGACCCCAGCGTCGAACCCCCTCTAAGTCAGGAAACCTTTTCA";
+  });
+  $("btn-dnds-positive").addEventListener("click", () => {
+    $("dnds-s1").value = "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCA";
+    $("dnds-s2").value = "ATGTGGAGGCCGGCGTTTCGTTCTAACGCGAAGACCGCGAATGAGTCATCACACTTTGCA";
   });
   $("btn-phylo").addEventListener("click", async () => {
     try {
@@ -1480,6 +1512,7 @@
       const seqType = $("bwt-raw").value;
       const d = await apiPost("/api/assembly/bwt", { text: $("bwt-text").value, pattern: $("bwt-pat").value, seq_type: seqType, raw_text: seqType === "TEXT", run_benchmarks: true });
       renderBwtFullResult(d);
+      switchInnerTab(document.querySelector('.inner-tab[data-pane="bwt-pane-bio"]'));
     } catch (e) { showErr(e.message); }
   });
 
@@ -1492,6 +1525,7 @@
         `<div style="margin-top:8px">` + renderTable(["Step", "Row", "F_Rank", "L_Rank", "Next LF", "Suffix Recovered"], d.decode_trace.slice(0, 16).map((t) => [
           t.step, t.row, t.f_token, t.l_token, t.next_lf, `<code>${esc(t.suffix_fwd)}</code>`,
         ])) + `</div>`;
+      switchInnerTab(document.querySelector('.inner-tab[data-pane="bwt-pane-lf"]'));
     } catch (e) { showErr(e.message); }
   });
 
@@ -1536,7 +1570,14 @@
       BioViz.renderLineChart($("pop-viz"), d.wright_fisher.trajectories.map((tr, i) => ({ label: `Rep ${i + 1}`, points: tr.map((v, g) => [g, v]) })), { minY: 0, maxY: 1, xLabel: "Generation" });
     } catch (e) { showErr(e.message); }
   });
+  $("btn-pop-hwe-preset").addEventListener("click", () => {
+    $("pop-aa").value = "25"; $("pop-ab").value = "50"; $("pop-bb").value = "25"; $("pop-n").value = "150"; $("pop-gen").value = "60"; $("pop-p").value = "0.5";
+  });
+  $("btn-pop-bottleneck").addEventListener("click", () => {
+    $("pop-aa").value = "10"; $("pop-ab").value = "4"; $("pop-bb").value = "16"; $("pop-n").value = "15"; $("pop-gen").value = "80"; $("pop-p").value = "0.4";
+  });
   $("btn-chem-caf").addEventListener("click", () => { $("chem-smiles").value = "CN1C=NC2=C1C(=O)N(C(=O)N2C)C"; });
+  $("btn-chem-ibu").addEventListener("click", () => { $("chem-smiles").value = "CC(C)CC1=CC=C(C=C1)C(C)C(=O)O"; });
   $("btn-chem-pen").addEventListener("click", () => { $("chem-smiles").value = "CC1(C(N2C(S1)C(C2=O)NC(=O)CC3=CC=CC=C3)C(=O)O)C"; });
   $("btn-chem").addEventListener("click", async () => {
     try {
@@ -1660,9 +1701,9 @@
       formula: "d_JC = −¾ ln(1 − ⁴⁄₃ p)  |  log-scale θ* = θe^ε  |  R̂ < 1.05",
       ref: "Saitou & Nei (1987); Kimura (1980); Gelman & Rubin (1992)",
       summary: "NJ/UPGMA trees, Nei-Gojobori dN/dS, and 4-chain Bayesian K2P MCMC estimating joint posterior (d, κ) with Split R-hat, Geyer ESS, 95% HPD & ACF decay.",
-      bioAction: () => { switchModule("mod-phylo"); $("btn-k2p-mcmc").click(); },
+      bioAction: () => { switchModule("mod-phylo"); document.querySelector('#mod-phylo .subtab[data-tab="phylo-k2p-tab"]').click(); $("btn-k2p-mcmc").click(); },
       sandboxLabel: "Language Cognate NJ",
-      sandboxAction: () => { switchModule("mod-phylo"); $("btn-phylo-lang").click(); $("btn-phylo").click(); },
+      sandboxAction: () => { switchModule("mod-phylo"); document.querySelector('#mod-phylo .subtab[data-tab="phylo-tree-tab"]').click(); $("btn-phylo-lang").click(); $("btn-phylo").click(); },
     },
   ];
 
