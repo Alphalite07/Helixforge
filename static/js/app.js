@@ -911,20 +911,19 @@
           { label: "Hot Replica", color: "#8B8D89", points: d.cold_hot_trace.map((p) => [p.step, p.hot_energy]) },
           { label: "Best E*", color: "#C1652F", points: d.cold_hot_trace.map((p) => [p.step, p.best_energy]) },
         ], { xLabel: "REMC Sweep" });
-        $("mc-hp-extra").style.display = "block";
         BioViz.renderLineChart($("mc-hp-cv-viz"), [
           { label: "Heat Capacity C_v(T)", color: "#7D5BA6", points: d.heat_capacity.map((c) => [c.temp, c.cv]) },
         ], { xLabel: "Temperature T (log-spaced replicas)", height: 220 });
       } else {
         $("mc-hp-viz-title").textContent = "2D Lattice Conformation";
         $("mc-hp-trace-title").textContent = "Energy Trajectory";
-        $("mc-hp-extra").style.display = "none";
         renderStats($("mc-hp-stats"), [["Best Energy", d.best_energy], ["H-H Contacts", d.hh_contacts], ["Accept Rate", `${(d.acceptance_rate * 100).toFixed(1)}%`]]);
         BioViz.renderLatticeFold($("mc-hp-viz"), d);
         BioViz.renderLineChart($("mc-hp-trace"), [
           { label: "Current E", color: "#2A6F6F", points: d.energy_trace.map((p) => [p.step, p.energy]) },
           { label: "Best E", color: "#C1652F", points: d.energy_trace.map((p) => [p.step, p.best_energy]) },
         ], { xLabel: "MC Step" });
+        $("mc-hp-cv-viz").innerHTML = `<div class="viz-empty">Heat Capacity C_v(T), SASA &amp; MC Volume are computed when Folding Engine is set to 3D Off-Lattice REMC.</div>`;
       }
     } catch (e) { showErr(e.message); }
   });

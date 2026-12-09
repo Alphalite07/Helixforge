@@ -178,6 +178,12 @@ class SamplesHandler(BaseApiHandler):
         })
 
 
+class NoCacheStaticHandler(tornado.web.StaticFileHandler):
+    def set_extra_headers(self, path: str) -> None:
+        self.set_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+        self.set_header("Pragma", "no-cache")
+
+
 class IndexHandler(tornado.web.RequestHandler):
     def get(self) -> None:
         self.set_header("Cache-Control", "no-store")
@@ -621,7 +627,7 @@ def make_app() -> tornado.web.Application:
         (r"/api/design/md", make_post_handler(_ep_design_md)),
         (r"/api/algo/aho_corasick", make_post_handler(_ep_algo_ac)),
         (r"/api/algo/pathfind", make_post_handler(_ep_algo_path)),
-        (r"/static/(.*)", tornado.web.StaticFileHandler, {"path": static_path}),
+        (r"/static/(.*)", NoCacheStaticHandler, {"path": static_path}),
     ]
     return tornado.web.Application(routes)
 

@@ -862,34 +862,37 @@ footer.site a:hover { border-bottom-color: var(--teal); }
 
 /* ---------- Inner View Switcher & Collapsible Options ---------- */
 .inner-tabs {
-  display: inline-flex; flex-wrap: wrap; gap: 6px;
-  margin-bottom: 16px;
+  display: inline-flex; flex-wrap: wrap; gap: 4px;
+  margin-bottom: 18px;
   padding: 4px;
-  background: var(--bg-rail);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 9px;
+  box-shadow: var(--shadow-sm);
 }
 .inner-tab {
+  appearance: none; -webkit-appearance: none;
   background: transparent; color: var(--ink-soft);
   border: 1px solid transparent; border-radius: 6px;
-  padding: 7px 13px; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
-  cursor: pointer; transition: all 0.14s;
+  padding: 7px 14px; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 .inner-tab:hover { color: var(--ink); background: var(--bg-elevated); }
 .inner-tab.active {
-  background: var(--panel); color: var(--teal-deep);
-  border-color: var(--line); box-shadow: var(--shadow-sm);
+  background: var(--teal-wash); color: var(--teal-deep);
+  border-color: var(--teal);
 }
 
 details.advanced-box {
   border: 1px solid var(--line); border-radius: 8px;
-  background: var(--paper); padding: 9px 13px; margin: 12px 0;
+  background: var(--paper); padding: 10px 14px; margin: 16px 0 4px;
 }
-details.advanced-box summary {
+details.advanced-box > summary {
   cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--teal-deep);
   user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;
 }
-details.advanced-box summary::-webkit-details-marker { display: none; }
-details.advanced-box summary::after { content: "+"; font-family: var(--mono); font-size: 14px; color: var(--muted); }
-details.advanced-box[open] summary::after { content: "−"; }
-details.advanced-box[open] summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+details.advanced-box > summary::-webkit-details-marker { display: none; }
+details.advanced-box > summary::marker { content: ""; display: none; }
+details.advanced-box > summary::after { content: "+"; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+details.advanced-box[open] > summary::after { content: "−"; }
+details.advanced-box[open] > summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }

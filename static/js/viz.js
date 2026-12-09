@@ -678,7 +678,7 @@ const BioViz = (() => {
     const px = (x) => (x - minX + 1.2) * step;
     const py = (y) => (y - minY + 1.2) * step;
 
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     for (const [i, j] of contacts) {
       svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="#D99B26" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
@@ -775,7 +775,7 @@ const BioViz = (() => {
   function renderRnaArcs(container, seq, pairs) {
     const n = seq.length, step = Math.max(13, Math.min(24, Math.floor(600 / Math.max(n, 1))));
     const w = Math.max(300, n * step + 40), h = Math.min(240, Math.max(140, Math.floor(w * 0.42))), baseY = h - 30;
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     for (const [i, j] of pairs) {
       const x1 = 20 + i * step, x2 = 20 + j * step, rx = (x2 - x1) / 2, ry = Math.min(baseY - 12, rx * 0.85);
       const col = (seq[i] === "G" && seq[j] === "C") || (seq[i] === "C" && seq[j] === "G") ? "#2A6F6F" : "#C1652F";
@@ -889,7 +889,7 @@ const BioViz = (() => {
         const scale = 100 / maxR;
         return { sx: w / 2 + x1 * scale, sy: h / 2 - y2 * scale, z: z2, idx, res: hpSeq[idx] || "P" };
       });
-      let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="cursor:grab;user-select:none">`;
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px;cursor:grab;user-select:none">`;
       svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="var(--plot-surface)" rx="6"/>`;
       for (let i = 0; i < proj.length - 1; i++) {
         svg += `<line x1="${proj[i].sx.toFixed(1)}" y1="${proj[i].sy.toFixed(1)}" x2="${proj[i + 1].sx.toFixed(1)}" y2="${proj[i + 1].sy.toFixed(1)}" stroke="var(--muted)" stroke-width="2.5" opacity="0.8"/>`;
@@ -924,7 +924,7 @@ const BioViz = (() => {
     const xs = bins.map((b) => b.bin_center);
     const minX = Math.min(...xs), maxX = Math.max(...xs), spanX = Math.max(maxX - minX, 1e-4);
     const barW = Math.max(6, (innerW / bins.length) - 2);
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     svg += `<rect x="${padL}" y="${padT}" width="${innerW}" height="${innerH}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
     bins.forEach((b, i) => {
       const bh = (b.count / maxC) * (innerH - 8);

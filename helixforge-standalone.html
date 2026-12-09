@@ -872,37 +872,40 @@ footer.site a:hover { border-bottom-color: var(--teal); }
 
 /* ---------- Inner View Switcher & Collapsible Options ---------- */
 .inner-tabs {
-  display: inline-flex; flex-wrap: wrap; gap: 6px;
-  margin-bottom: 16px;
+  display: inline-flex; flex-wrap: wrap; gap: 4px;
+  margin-bottom: 18px;
   padding: 4px;
-  background: var(--bg-rail);
+  background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 9px;
+  box-shadow: var(--shadow-sm);
 }
 .inner-tab {
+  appearance: none; -webkit-appearance: none;
   background: transparent; color: var(--ink-soft);
   border: 1px solid transparent; border-radius: 6px;
-  padding: 7px 13px; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
-  cursor: pointer; transition: all 0.14s;
+  padding: 7px 14px; font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+  cursor: pointer; transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 .inner-tab:hover { color: var(--ink); background: var(--bg-elevated); }
 .inner-tab.active {
-  background: var(--panel); color: var(--teal-deep);
-  border-color: var(--line); box-shadow: var(--shadow-sm);
+  background: var(--teal-wash); color: var(--teal-deep);
+  border-color: var(--teal);
 }
 
 details.advanced-box {
   border: 1px solid var(--line); border-radius: 8px;
-  background: var(--paper); padding: 9px 13px; margin: 12px 0;
+  background: var(--paper); padding: 10px 14px; margin: 16px 0 4px;
 }
-details.advanced-box summary {
+details.advanced-box > summary {
   cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--teal-deep);
   user-select: none; list-style: none; display: flex; align-items: center; justify-content: space-between;
 }
-details.advanced-box summary::-webkit-details-marker { display: none; }
-details.advanced-box summary::after { content: "+"; font-family: var(--mono); font-size: 14px; color: var(--muted); }
-details.advanced-box[open] summary::after { content: "−"; }
-details.advanced-box[open] summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+details.advanced-box > summary::-webkit-details-marker { display: none; }
+details.advanced-box > summary::marker { content: ""; display: none; }
+details.advanced-box > summary::after { content: "+"; font-family: var(--mono); font-size: 14px; color: var(--muted); }
+details.advanced-box[open] > summary::after { content: "−"; }
+details.advanced-box[open] > summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 
 </style>
   <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
@@ -6578,7 +6581,7 @@ const BioViz = (() => {
     const px = (x) => (x - minX + 1.2) * step;
     const py = (y) => (y - minY + 1.2) * step;
 
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     for (const [i, j] of contacts) {
       svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="#D99B26" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
@@ -6675,7 +6678,7 @@ const BioViz = (() => {
   function renderRnaArcs(container, seq, pairs) {
     const n = seq.length, step = Math.max(13, Math.min(24, Math.floor(600 / Math.max(n, 1))));
     const w = Math.max(300, n * step + 40), h = Math.min(240, Math.max(140, Math.floor(w * 0.42))), baseY = h - 30;
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     for (const [i, j] of pairs) {
       const x1 = 20 + i * step, x2 = 20 + j * step, rx = (x2 - x1) / 2, ry = Math.min(baseY - 12, rx * 0.85);
       const col = (seq[i] === "G" && seq[j] === "C") || (seq[i] === "C" && seq[j] === "G") ? "#2A6F6F" : "#C1652F";
@@ -6789,7 +6792,7 @@ const BioViz = (() => {
         const scale = 100 / maxR;
         return { sx: w / 2 + x1 * scale, sy: h / 2 - y2 * scale, z: z2, idx, res: hpSeq[idx] || "P" };
       });
-      let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="cursor:grab;user-select:none">`;
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px;cursor:grab;user-select:none">`;
       svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="var(--plot-surface)" rx="6"/>`;
       for (let i = 0; i < proj.length - 1; i++) {
         svg += `<line x1="${proj[i].sx.toFixed(1)}" y1="${proj[i].sy.toFixed(1)}" x2="${proj[i + 1].sx.toFixed(1)}" y2="${proj[i + 1].sy.toFixed(1)}" stroke="var(--muted)" stroke-width="2.5" opacity="0.8"/>`;
@@ -6824,7 +6827,7 @@ const BioViz = (() => {
     const xs = bins.map((b) => b.bin_center);
     const minX = Math.min(...xs), maxX = Math.max(...xs), spanX = Math.max(maxX - minX, 1e-4);
     const barW = Math.max(6, (innerW / bins.length) - 2);
-    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     svg += `<rect x="${padL}" y="${padT}" width="${innerW}" height="${innerH}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
     bins.forEach((b, i) => {
       const bh = (b.count / maxC) * (innerH - 8);
@@ -9050,20 +9053,19 @@ const BioViz = (() => {
           { label: "Hot Replica", color: "#8B8D89", points: d.cold_hot_trace.map((p) => [p.step, p.hot_energy]) },
           { label: "Best E*", color: "#C1652F", points: d.cold_hot_trace.map((p) => [p.step, p.best_energy]) },
         ], { xLabel: "REMC Sweep" });
-        $("mc-hp-extra").style.display = "block";
         BioViz.renderLineChart($("mc-hp-cv-viz"), [
           { label: "Heat Capacity C_v(T)", color: "#7D5BA6", points: d.heat_capacity.map((c) => [c.temp, c.cv]) },
         ], { xLabel: "Temperature T (log-spaced replicas)", height: 220 });
       } else {
         $("mc-hp-viz-title").textContent = "2D Lattice Conformation";
         $("mc-hp-trace-title").textContent = "Energy Trajectory";
-        $("mc-hp-extra").style.display = "none";
         renderStats($("mc-hp-stats"), [["Best Energy", d.best_energy], ["H-H Contacts", d.hh_contacts], ["Accept Rate", `${(d.acceptance_rate * 100).toFixed(1)}%`]]);
         BioViz.renderLatticeFold($("mc-hp-viz"), d);
         BioViz.renderLineChart($("mc-hp-trace"), [
           { label: "Current E", color: "#2A6F6F", points: d.energy_trace.map((p) => [p.step, p.energy]) },
           { label: "Best E", color: "#C1652F", points: d.energy_trace.map((p) => [p.step, p.best_energy]) },
         ], { xLabel: "MC Step" });
+        $("mc-hp-cv-viz").innerHTML = `<div class="viz-empty">Heat Capacity C_v(T), SASA &amp; MC Volume are computed when Folding Engine is set to 3D Off-Lattice REMC.</div>`;
       }
     } catch (e) { showErr(e.message); }
   });

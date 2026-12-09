@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,21 +32,27 @@ def build_standalone() -> Path:
         for p in js_files
     )
 
-    css_tag = '<link rel="stylesheet" href="/static/css/styles.css" />'
-    if css_tag not in html:
-        raise RuntimeError(f"Expected stylesheet tag {css_tag!r} in static/index.html")
-    html = html.replace(css_tag, f"<style>\n{css}\n</style>", 1)
-
-    script_block = (
-        '<script src="/static/js/viz.js"></script>\n'
-        '<script src="/static/js/hmm_workbench.js"></script>\n'
-        '<script src="/static/js/app.js"></script>'
+    html_new, n_css = re.subn(
+        r'<link\s+rel="stylesheet"\s+href="/static/css/styles\.css[^"]*"\s*/>',
+        lambda _: f"<style>\n{css}\n</style>",
+        html,
+        count=1,
     )
-    if script_block not in html:
-        raise RuntimeError("Expected script block in static/index.html")
-    html = html.replace(script_block, inlined_scripts, 1)
+    if n_css != 1:
+        raise RuntimeError("Expected stylesheet link /static/css/styles.css in static/index.html")
 
-    OUT_HTML.write_text(html, encoding="utf-8")
+    html_new, n_js = re.subn(
+        r'<script\s+src="/static/js/viz\.js[^"]*"></script>\s*'
+        r'<script\s+src="/static/js/hmm_workbench\.js[^"]*"></script>\s*'
+        r'<script\s+src="/static/js/app\.js[^"]*"></script>',
+        lambda _: inlined_scripts,
+        html_new,
+        count=1,
+    )
+    if n_js != 1:
+        raise RuntimeError("Expected viz/hmm_workbench/app script tags in static/index.html")
+
+    OUT_HTML.write_text(html_new, encoding="utf-8")
     return OUT_HTML
 
 
