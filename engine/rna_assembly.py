@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import random
 import re
+from collections import Counter
 from typing import Any
 
 RNA_PAIR_ENERGIES = {
@@ -181,68 +182,387 @@ def de_bruijn_assemble(reads: list[str], k: int = 4, raw_text: bool = False) -> 
     }
 
 
-def bwt_fm_search(text: str, pattern: str, raw_text: bool = False) -> dict[str, Any]:
-    """Burrows-Wheeler Transform & FM-Index backward search with step trace & rotation matrix."""
-    if raw_text:
-        t = text.strip().replace("$", "_")
-        p = pattern.strip()
+_SENTINEL = "$"
+_DNA_VALID = set("ATGCN")
+_RNA_VALID = set("AUGCN")
+_PROTEIN_STANDARD = set("ACDEFGHIKLMNPQRSTVWY")
+_PROTEIN_VALID = _PROTEIN_STANDARD | set("BZXUO")
+_AA_NAMES = {
+    "A": "Alanine", "C": "Cysteine", "D": "Aspartate", "E": "Glutamate",
+    "F": "Phenylalanine", "G": "Glycine", "H": "Histidine", "I": "Isoleucine",
+    "K": "Lysine", "L": "Leucine", "M": "Methionine", "N": "Asparagine",
+    "P": "Proline", "Q": "Glutamine", "R": "Arginine", "S": "Serine",
+    "T": "Threonine", "V": "Valine", "W": "Tryptophan", "Y": "Tyrosine",
+    "B": "Asx (D/N)", "Z": "Glx (E/Q)", "X": "Unknown", "U": "Selenocysteine", "O": "Pyrrolysine",
+}
+
+
+def _sentinel_sort_key(text: str) -> tuple[tuple[int, str], ...]:
+    """Force sentinel '$' to sort before every ASCII character (including space)."""
+    return tuple((0, "") if ch == _SENTINEL else (1, ch) for ch in text)
+
+
+def validate_bwt_sequence(sequence: str, seq_type: str = "AUTO") -> tuple[str, str]:
+    """Clean input string and auto-detect or validate DNA, RNA, PROTEIN, or TEXT."""
+    cleaned = (sequence or "").strip()
+    if not cleaned:
+        raise ValueError("Reference sequence cannot be empty.")
+    if _SENTINEL in cleaned:
+        raise ValueError(f"Sequence cannot contain '{_SENTINEL}' (reserved for end-of-string sentinel).")
+
+    st = (seq_type or "AUTO").strip().upper()
+    upper_seq = cleaned.upper()
+    chars = set(upper_seq)
+
+    if st == "AUTO":
+        if chars.issubset(_DNA_VALID) and ("T" in chars or chars.issubset(set("AGCN"))):
+            return upper_seq, "DNA"
+        if chars.issubset(_RNA_VALID) and "U" in chars:
+            return upper_seq, "RNA"
+        if chars.issubset(_PROTEIN_STANDARD) and cleaned.isalpha():
+            return upper_seq, "PROTEIN"
+        return cleaned, "TEXT"
+
+    valid_sets = {"DNA": _DNA_VALID, "RNA": _RNA_VALID, "PROTEIN": _PROTEIN_VALID}
+    if st in valid_sets:
+        invalid = sorted(chars - valid_sets[st])
+        if invalid:
+            raise ValueError(f"Invalid {st} letters found: {invalid}")
+        return upper_seq, st
+    if st == "TEXT":
+        return cleaned, "TEXT"
+    raise ValueError(f"Unknown sequence type: '{seq_type}'.")
+
+
+def _count_runs_rle(text: str) -> tuple[int, list[dict[str, Any]]]:
+    """Count consecutive identical character runs and return RLE tokens."""
+    if not text:
+        return 0, []
+    runs: list[list[Any]] = [[text[0], 1]]
+    for ch in text[1:]:
+        if ch == runs[-1][0]:
+            runs[-1][1] += 1
+        else:
+            runs.append([ch, 1])
+    return len(runs), [{"char": c, "count": k} for c, k in runs]
+
+
+def _analyze_bwt_bio_stats(seq: str, dtype: str, bwt_str: str) -> dict[str, Any]:
+    """Compute nucleotide/AA/text composition, homopolymers, repeated k-mers (2..4), and RLE clustering."""
+    n = len(seq)
+    counts = Counter(seq)
+    composition: list[dict[str, Any]] = []
+    gc_pct = None
+    at_au_pct = None
+
+    if dtype in ("DNA", "RNA"):
+        t_or_u = "T" if dtype == "DNA" else "U"
+        names = {"A": "Adenine", "T": "Thymine", "U": "Uracil", "G": "Guanine", "C": "Cytosine", "N": "Ambiguous"}
+        for b in ("A", t_or_u, "G", "C", "N"):
+            if b in counts or b != "N":
+                c = counts.get(b, 0)
+                composition.append({"symbol": b, "label": names[b], "count": c, "pct": round(100.0 * c / n, 2)})
+        gc_pct = round(100.0 * (counts.get("G", 0) + counts.get("C", 0)) / n, 2)
+        at_au_pct = round(100.0 * (counts.get("A", 0) + counts.get(t_or_u, 0)) / n, 2)
+    elif dtype == "PROTEIN":
+        for aa, c in sorted(counts.items()):
+            composition.append({"symbol": aa, "label": _AA_NAMES.get(aa, "Unknown"), "count": c, "pct": round(100.0 * c / n, 2)})
     else:
-        t = "".join(ch for ch in text.strip().upper() if ch.isalpha())
-        p = "".join(ch for ch in pattern.strip().upper() if ch.isalpha())
-    if not t:
-        raise ValueError("Reference text cannot be empty.")
-    t_term = t + "$"
+        for ch, c in sorted(counts.items()):
+            composition.append({"symbol": ch, "label": f"ASCII {ord(ch)}", "count": c, "pct": round(100.0 * c / n, 2)})
+
+    orig_run_count, orig_rle = _count_runs_rle(seq)
+    bwt_run_count, bwt_rle = _count_runs_rle(bwt_str)
+
+    homopolymers = []
+    pos = 0
+    for item in orig_rle:
+        if item["count"] >= 2:
+            homopolymers.append({"motif": item["char"] * item["count"], "length": item["count"], "pos_0based": pos, "pos_1based": pos + 1})
+        pos += item["count"]
+
+    repeated_kmers: dict[str, list[dict[str, Any]]] = {}
+    for k in (2, 3, 4):
+        if len(seq) >= k:
+            kc = Counter(seq[i : i + k] for i in range(len(seq) - k + 1))
+            reps = [{"kmer": km, "count": cnt} for km, cnt in sorted(kc.items(), key=lambda x: (-x[1], x[0])) if cnt >= 2]
+            if reps:
+                repeated_kmers[str(k)] = reps[:12]
+
+    return {
+        "detected_type": dtype,
+        "length": n,
+        "composition": composition,
+        "gc_pct": gc_pct,
+        "at_au_pct": at_au_pct,
+        "orig_runs": orig_run_count,
+        "orig_rle": orig_rle,
+        "bwt_runs": bwt_run_count,
+        "bwt_rle": bwt_rle,
+        "run_delta": orig_run_count - bwt_run_count,
+        "homopolymers": homopolymers,
+        "repeated_kmers": repeated_kmers,
+    }
+
+
+def _build_lf_structures(bwt_string: str) -> dict[str, Any]:
+    """Construct F column, C-table, 0/1-based F/L ranks, LF-mapping vector, and Occ checkpoints."""
+    l_col = list(bwt_string)
+    f_col = sorted(l_col, key=lambda ch: _sentinel_sort_key(ch))
+    alphabet = sorted(set(l_col), key=lambda ch: _sentinel_sort_key(ch))
+    counts = Counter(l_col)
+
+    c_table: dict[str, int] = {}
+    c_table_rows: list[dict[str, Any]] = []
+    total = 0
+    for ch in alphabet:
+        c_table[ch] = total
+        c_table_rows.append({
+            "char": ch,
+            "ascii": ord(ch),
+            "freq": counts[ch],
+            "c_start": total,
+            "f_range": f"[{total} .. {total + counts[ch] - 1}]",
+        })
+        total += counts[ch]
+
+    f_seen: Counter[str] = Counter()
+    f_rank = []
+    for ch in f_col:
+        f_rank.append(f_seen[ch])
+        f_seen[ch] += 1
+
+    l_seen: Counter[str] = Counter()
+    l_rank = []
+    lf_map = []
+    occ_checkpoints: list[dict[str, Any]] = []
+    occ_arrays: dict[str, list[int]] = {sym: [0] * (len(bwt_string) + 1) for sym in alphabet}
+
+    for i, ch in enumerate(l_col):
+        r0 = l_seen[ch]
+        l_rank.append(r0)
+        nxt = c_table[ch] + r0
+        lf_map.append(nxt)
+        l_seen[ch] += 1
+        row_occ = {sym: l_seen[sym] for sym in alphabet}
+        occ_checkpoints.append({"row": i, "bwt_char": ch, "occ": row_occ})
+        for sym in alphabet:
+            occ_arrays[sym][i + 1] = l_seen[sym]
+
+    lf_table = [
+        {
+            "row": i,
+            "row_1based": i + 1,
+            "f_char": f_col[i],
+            "f_rank": f"{f_col[i]}_{f_rank[i] + 1}",
+            "l_char": l_col[i],
+            "l_rank_0based": l_rank[i],
+            "l_rank_label": f"{l_col[i]}_{l_rank[i] + 1}",
+            "formula": f"{c_table[l_col[i]]} + {l_rank[i]}",
+            "lf_next": lf_map[i],
+        }
+        for i in range(len(bwt_string))
+    ]
+
+    return {
+        "n_total": len(bwt_string),
+        "l_column": l_col,
+        "f_column": f_col,
+        "alphabet": alphabet,
+        "counts": counts,
+        "c_table": c_table,
+        "c_table_rows": c_table_rows,
+        "lf_mapping": lf_map,
+        "lf_table": lf_table,
+        "occ_checkpoints": occ_checkpoints,
+        "occ_arrays": occ_arrays,
+    }
+
+
+def bwt_decode(bwt_string: str, primary_index: int | None = None, expected_original: str | None = None) -> dict[str, Any]:
+    """Invert a BWT string (with '$') via C-table & LF-mapping formula LF[i] = C[L[i]] + rank(L[i])."""
+    bwt = (bwt_string or "").strip()
+    if len(bwt) < 2 or bwt.count(_SENTINEL) != 1:
+        raise ValueError(f"BWT string must be >= 2 characters and contain exactly one '{_SENTINEL}'.")
+    sentinel_pos = bwt.index(_SENTINEL)
+    if primary_index is None:
+        p_idx = sentinel_pos
+    else:
+        if not (0 <= primary_index < len(bwt)):
+            raise ValueError(f"Primary index {primary_index} is out of range (0..{len(bwt) - 1}).")
+        if bwt[primary_index] != _SENTINEL:
+            raise ValueError(f"Mismatch: L[{primary_index}] is '{bwt[primary_index]}', expected '{_SENTINEL}' at index {sentinel_pos}.")
+        p_idx = primary_index
+
+    st = _build_lf_structures(bwt)
+    n = st["n_total"]
+    l_col = st["l_column"]
+    f_col = st["f_column"]
+    lf_map = st["lf_mapping"]
+    lf_table = st["lf_table"]
+
+    curr = lf_map[p_idx]
+    collected_rev: list[str] = []
+    decode_trace: list[dict[str, Any]] = []
+    for step in range(1, n + 1):
+        ch_before = l_col[curr]
+        if ch_before != _SENTINEL:
+            collected_rev.append(ch_before)
+        rev_str = "".join(collected_rev)
+        decode_trace.append({
+            "step": step,
+            "row": curr,
+            "f_token": lf_table[curr]["f_rank"],
+            "l_token": lf_table[curr]["l_rank_label"],
+            "next_lf": lf_map[curr],
+            "collected_rev": rev_str if ch_before != _SENTINEL else rev_str + " ($)",
+            "suffix_fwd": rev_str[::-1],
+        })
+        curr = lf_map[curr]
+
+    decoded = "".join(reversed(collected_rev))
+    return {
+        "bwt": bwt,
+        "first_column": "".join(f_col),
+        "primary_index": p_idx,
+        "decoded": decoded,
+        "roundtrip_match": (decoded == expected_original) if expected_original is not None else True,
+        "c_table_rows": st["c_table_rows"],
+        "lf_table": lf_table[:40],
+        "decode_trace": decode_trace[:40],
+    }
+
+
+BWT_BENCHMARK_CASES = [
+    ("1. Simple DNA", "GATTACA", "DNA"),
+    ("2. Repetitive DNA", "AAAAAA", "DNA"),
+    ("3. Diverse DNA", "ATGCGATC", "DNA"),
+    ("4. RNA Sequence", "AUGCUAGC", "RNA"),
+    ("5. Protein Seq", "MKWVTFISLL", "PROTEIN"),
+    ("6. Ordinary Text", "BANANA", "TEXT"),
+]
+
+
+def bwt_fm_search(
+    text: str,
+    pattern: str,
+    raw_text: bool = False,
+    seq_type: str = "AUTO",
+    run_benchmarks: bool = False,
+) -> dict[str, Any]:
+    """Burrows-Wheeler Transform, LF-Mapping Inverse Verification, Bio RLE Stats & FM-Index Backward Search."""
+    effective_type = "TEXT" if raw_text and seq_type.upper() == "AUTO" else seq_type
+    t, detected_type = validate_bwt_sequence(text, effective_type)
+    raw_pat = (pattern or "").strip()
+    p = raw_pat.upper() if (detected_type in ("DNA", "RNA", "PROTEIN") or t.isupper()) else raw_pat
+
+    t_term = t + _SENTINEL
     n = len(t_term)
-    sa = sorted(range(n), key=lambda i: t_term[i:] + t_term[:i])
-    bwt = "".join(t_term[(i - 1) % n] for i in sa)
-    first_col = "".join(sorted(bwt))
-    bwt_matrix = [t_term[i:] + t_term[:i] for i in sa] if n <= 30 else None
+    unsorted_rot = [(i, t_term[i:] + t_term[:i]) for i in range(n)]
+    sorted_rot = sorted(unsorted_rot, key=lambda item: _sentinel_sort_key(item[1]))
 
-    # C table
-    C: dict[str, int] = {}
-    for idx, ch in enumerate(first_col):
-        if ch not in C:
-            C[ch] = idx
+    sa = [orig_i for orig_i, _ in sorted_rot]
+    bwt = "".join(rot[-1] for _, rot in sorted_rot)
+    primary_index = sa.index(0)
 
-    # Occ table
-    alphabet = sorted(set(bwt))
-    occ: dict[str, list[int]] = {ch: [0] * (n + 1) for ch in alphabet}
-    for i, ch in enumerate(bwt):
-        for a in alphabet:
-            occ[a][i + 1] = occ[a][i] + (1 if ch == a else 0)
+    lf_data = _build_lf_structures(bwt)
+    first_col = "".join(lf_data["f_column"])
+    C = lf_data["c_table"]
+    occ = lf_data["occ_arrays"]
+    alphabet = lf_data["alphabet"]
+
+    bwt_matrix = [rot for _, rot in sorted_rot] if n <= 40 else None
+    unsorted_rows = (
+        [{"shift": i, "shift_1based": i + 1, "rotation": rot, "first": rot[0], "last": rot[-1], "is_original": i == 0} for i, rot in unsorted_rot]
+        if n <= 40
+        else None
+    )
+    sorted_rows = (
+        [{"row": r_idx, "row_1based": r_idx + 1, "sa": orig_i, "first": rot[0], "rotation": rot, "last": rot[-1], "is_primary": r_idx == primary_index}
+         for r_idx, (orig_i, rot) in enumerate(sorted_rot)]
+        if n <= 40
+        else None
+    )
 
     steps = []
     top, bottom = 0, n
     matches: list[int] = []
     if p:
-        for ch in reversed(p):
+        for step_no, ch in enumerate(reversed(p), start=1):
+            prev_top, prev_bottom = top, bottom
             if ch not in C:
                 top, bottom = 0, 0
-                steps.append({"char": ch, "top": top, "bottom": bottom, "range_size": 0})
+                steps.append({
+                    "step": step_no, "char": ch, "prev_top": prev_top, "prev_bottom": prev_bottom,
+                    "top": 0, "bottom": 0, "range_size": 0,
+                    "formula": f"'{ch}' not in alphabet -> empty",
+                })
                 break
-            top = C[ch] + occ[ch][top]
-            bottom = C[ch] + occ[ch][bottom]
-            steps.append({"char": ch, "top": top, "bottom": bottom, "range_size": max(0, bottom - top)})
+            occ_before_start = occ[ch][prev_top]
+            occ_end = occ[ch][prev_bottom]
+            new_top = C[ch] + occ_before_start
+            new_bottom = C[ch] + occ_end
+            steps.append({
+                "step": step_no, "char": ch, "prev_top": prev_top, "prev_bottom": prev_bottom,
+                "top": new_top, "bottom": new_bottom, "range_size": max(0, new_bottom - new_top),
+                "formula": f"C['{ch}']={C[ch]} + [{occ_before_start} .. {occ_end}) = [{new_top} .. {new_bottom})",
+            })
+            top, bottom = new_top, new_bottom
             if top >= bottom:
                 break
         if bottom > top:
             matches = sorted(sa[idx] + 1 for idx in range(top, bottom))
 
-    # Run-length count to show BWT compression benefit
-    runs = 1 + sum(1 for i in range(1, len(bwt)) if bwt[i] != bwt[i - 1])
+    inv_res = bwt_decode(bwt, primary_index=primary_index, expected_original=t)
+    bio_stats = _analyze_bwt_bio_stats(t, detected_type, bwt)
+    runs = bio_stats["bwt_runs"]
+
+    benchmarks = None
+    if run_benchmarks:
+        benchmarks = []
+        for title, bseq, btype in BWT_BENCHMARK_CASES:
+            bt = bseq + _SENTINEL
+            brot = sorted([(i, bt[i:] + bt[:i]) for i in range(len(bt))], key=lambda it: _sentinel_sort_key(it[1]))
+            bsa = [x for x, _ in brot]
+            bbwt = "".join(r[-1] for _, r in brot)
+            bpidx = bsa.index(0)
+            bdec = bwt_decode(bbwt, bpidx, expected_original=bseq)
+            _, brle = _count_runs_rle(bbwt)
+            benchmarks.append({
+                "title": title, "original": bseq, "type": btype, "bwt": bbwt,
+                "primary_index": bpidx, "primary_index_1based": bpidx + 1,
+                "bwt_runs": len(brle), "decoded": bdec["decoded"],
+                "passed": bdec["roundtrip_match"],
+            })
 
     return {
         "text_length": len(t),
+        "detected_type": detected_type,
         "bwt": bwt,
         "bwt_runs": runs,
+        "orig_runs": bio_stats["orig_runs"],
         "first_column": first_col,
+        "primary_index": primary_index,
+        "primary_index_1based": primary_index + 1,
         "suffix_array": sa[:100],
         "bwt_matrix": bwt_matrix,
+        "unsorted_rotations": unsorted_rows,
+        "sorted_rotations": sorted_rows,
+        "alphabet": alphabet,
         "c_table": C,
+        "c_table_rows": lf_data["c_table_rows"],
+        "occ_checkpoints": lf_data["occ_checkpoints"][:40] if n <= 40 else None,
+        "lf_table": lf_data["lf_table"] if n <= 40 else None,
+        "decode_trace": inv_res["decode_trace"] if n <= 40 else None,
+        "roundtrip_decoded": inv_res["decoded"],
+        "roundtrip_passed": inv_res["roundtrip_match"],
+        "bio_stats": bio_stats,
         "pattern": p,
         "match_count": len(matches),
         "match_positions_1based": matches,
+        "match_positions_0based": [m - 1 for m in matches],
         "fm_steps": steps,
+        "benchmarks": benchmarks,
     }
 
 

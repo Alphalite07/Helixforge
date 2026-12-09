@@ -869,6 +869,80 @@ const BioViz = (() => {
     renderScatterPlot(container, pts, { hLines: [gwThresh], xLabel: "Genomic Position (Chromosomes 1..12)", yLabel: "-log10(p)", height: 270 });
   }
 
+  /* 18. 3D Off-Lattice REMC Protein Fold (Interactive Drag-to-Rotate Projection) */
+  function render3dRemcFold(container, coords3d, hpSeq) {
+    if (!coords3d || !coords3d.length) return;
+    const w = 360, h = 280;
+    const mx = coords3d.reduce((s, p) => s + p[0], 0) / coords3d.length;
+    const my = coords3d.reduce((s, p) => s + p[1], 0) / coords3d.length;
+    const mz = coords3d.reduce((s, p) => s + p[2], 0) / coords3d.length;
+    const pts = coords3d.map(([x, y, z]) => [x - mx, y - my, z - mz]);
+    const maxR = Math.max(2.0, ...pts.map((p) => Math.hypot(p[0], p[1], p[2])));
+    let yaw = 0.55, pitch = 0.35;
+    let dragging = false, lx = 0, ly = 0;
+
+    function draw() {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const proj = pts.map(([x, y, z], idx) => {
+        const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
+        const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+        const scale = 100 / maxR;
+        return { sx: w / 2 + x1 * scale, sy: h / 2 - y2 * scale, z: z2, idx, res: hpSeq[idx] || "P" };
+      });
+      let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="cursor:grab;user-select:none">`;
+      svg += `<rect x="0" y="0" width="${w}" height="${h}" fill="var(--plot-surface)" rx="6"/>`;
+      for (let i = 0; i < proj.length - 1; i++) {
+        svg += `<line x1="${proj[i].sx.toFixed(1)}" y1="${proj[i].sy.toFixed(1)}" x2="${proj[i + 1].sx.toFixed(1)}" y2="${proj[i + 1].sy.toFixed(1)}" stroke="var(--muted)" stroke-width="2.5" opacity="0.8"/>`;
+      }
+      proj.slice().sort((a, b) => a.z - b.z).forEach((p) => {
+        const r = Math.max(7, Math.min(13, 9.5 + p.z * 0.8));
+        const fill = p.res === "H" ? "#C1652F" : "#2A6F6F";
+        svg += `<circle cx="${p.sx.toFixed(1)}" cy="${p.sy.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="var(--panel)" stroke-width="1.6"/>`;
+        svg += `<text x="${p.sx.toFixed(1)}" y="${(p.sy + 3.2).toFixed(1)}" fill="#fff" font-family="var(--mono)" font-size="8.5" font-weight="700" text-anchor="middle">${p.res}${p.idx + 1}</text>`;
+      });
+      svg += `<text x="10" y="${h - 8}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5">Drag to rotate 3D REMC fold (H=orange, P=teal)</text></svg>`;
+      container.innerHTML = svg;
+      const el = container.querySelector("svg");
+      el.addEventListener("mousedown", (e) => { dragging = true; lx = e.clientX; ly = e.clientY; el.style.cursor = "grabbing"; });
+    }
+    const onMove = (e) => {
+      if (!dragging || !container.isConnected) { dragging = false; return; }
+      yaw += (e.clientX - lx) * 0.012; pitch += (e.clientY - ly) * 0.012; lx = e.clientX; ly = e.clientY; draw();
+    };
+    const onUp = () => { dragging = false; };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    draw();
+  }
+
+  /* 19. Histogram / Distribution Chart */
+  function renderBarHistogram(container, bins, opts = {}) {
+    if (!bins || !bins.length) return;
+    const w = opts.width || 420, h = opts.height || 230, padL = 42, padR = 16, padT = 16, padB = 34;
+    const innerW = w - padL - padR, innerH = h - padT - padB;
+    const maxC = Math.max(1, ...bins.map((b) => b.count));
+    const xs = bins.map((b) => b.bin_center);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), spanX = Math.max(maxX - minX, 1e-4);
+    const barW = Math.max(6, (innerW / bins.length) - 2);
+    let svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+    svg += `<rect x="${padL}" y="${padT}" width="${innerW}" height="${innerH}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
+    bins.forEach((b, i) => {
+      const bh = (b.count / maxC) * (innerH - 8);
+      const bx = padL + (i / bins.length) * innerW + 1;
+      const by = padT + innerH - bh;
+      svg += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" fill="${opts.color || "#2A6F6F"}" opacity="0.82" rx="2"><title>${b.bin_center}: ${b.count}</title></rect>`;
+    });
+    if (opts.refX !== undefined && opts.refX >= minX && opts.refX <= maxX) {
+      const rx = padL + ((opts.refX - minX) / spanX) * innerW;
+      svg += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + innerH}" stroke="#C1652F" stroke-width="2" stroke-dasharray="4 3"/>`;
+    }
+    svg += `<text x="${padL}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5">${minX.toFixed(2)}</text>`;
+    svg += `<text x="${w - padR}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5" text-anchor="end">${maxX.toFixed(2)}</text>`;
+    svg += `<text x="${padL + innerW / 2}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="10" text-anchor="middle">${escSvg(opts.xLabel || "Value")}</text>`;
+    svg += `</svg>`;
+    container.innerHTML = svg;
+  }
+
   return {
     Bio3DViewer,
     renderLineChart,
@@ -887,5 +961,7 @@ const BioViz = (() => {
     renderGridPathfinding,
     renderPolymerMD,
     renderManhattanPlot,
+    render3dRemcFold,
+    renderBarHistogram,
   };
 })();

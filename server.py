@@ -33,20 +33,33 @@ from engine.hmm import (
     forward_backward,
     viterbi_decode,
 )
-from engine.montecarlo import gillespie_ssa, hp_lattice_folding_mc, mcmc_jukes_cantor
-from engine.motif import em_motif_finder, gibbs_motif_sampler
+from engine.montecarlo import (
+    bayesian_phylo_k2p_mcmc,
+    gillespie_ssa,
+    hp_lattice_folding_mc,
+    mcmc_jukes_cantor,
+    off_lattice_protein_remc,
+)
+from engine.motif import em_motif_finder, generate_planted_motif_benchmark, gibbs_motif_sampler
 from engine.ngs_gwas import call_variants_pileup, chipseq_peak_caller, gwas_manhattan
 from engine.omics_ml import cluster_sequences_kmer, differential_expression_volcano, run_pca_clustering
 from engine.phylogenetics import build_phylogenetic_tree, calculate_dn_ds
 from engine.protein_design import inverse_folding_design, simulate_verlet_md
 from engine.rna_assembly import (
     analyze_smiles,
+    bwt_decode,
     bwt_fm_search,
     de_bruijn_assemble,
     fold_rna_mfe,
     population_genetics_sim,
 )
-from engine.sandbox_mc import ising_model_2d, mcmc_2d_sampler, monte_carlo_pi, tsp_simulated_annealing
+from engine.sandbox_mc import (
+    ising_model_2d,
+    mc_applications,
+    mcmc_2d_sampler,
+    monte_carlo_pi,
+    tsp_simulated_annealing,
+)
 from engine.structural_pro import (
     compute_af3_complex_metrics,
     deep_mutational_scan,
@@ -266,12 +279,35 @@ def _ep_motif(b: dict[str, Any]) -> Any:
         seqs,
         motif_width=width,
         iterations=int(b.get("iterations", 200)),
-        restarts=int(b.get("restarts", 3)),
+        restarts=int(b.get("restarts", 5)),
+        pseudocount=float(b.get("pseudocount", 0.5)),
         raw_text=raw_text,
+        patience=int(b.get("patience", 50)),
+        annealing=bool(b.get("annealing", False)),
+        target_motif=str(b.get("target_motif", "")),
+    )
+
+
+def _ep_motif_benchmark(b: dict[str, Any]) -> Any:
+    return generate_planted_motif_benchmark(
+        n_seqs=int(b.get("n_seqs", 20)),
+        seq_len=int(b.get("seq_len", 80)),
+        planted_motif=str(b.get("planted_motif", "TATAWAWR")),
+        mutation_rate=float(b.get("mutation_rate", 0.10)),
+        seed=int(b.get("seed", 42)),
     )
 
 
 def _ep_mc_fold(b: dict[str, Any]) -> Any:
+    if b.get("mode", "lattice_2d") == "offlattice_3d_remc":
+        return off_lattice_protein_remc(
+            b.get("sequence", "HPHPPHHPHPPHPHHPPHPH"),
+            n_replicas=int(b.get("n_replicas", 6)),
+            t_min=float(b.get("temp_end", 0.15)),
+            t_max=float(b.get("temp_start", 2.0)),
+            steps=int(b.get("steps", 900)),
+            swap_interval=int(b.get("swap_interval", 20)),
+        )
     return hp_lattice_folding_mc(
         b.get("sequence", "HPHPPHHPHPPHPHHPPHPH"),
         steps=int(b.get("steps", 1500)),
@@ -281,11 +317,42 @@ def _ep_mc_fold(b: dict[str, Any]) -> Any:
 
 
 def _ep_mc_gillespie(b: dict[str, Any]) -> Any:
-    return gillespie_ssa(model=b.get("model", "gene_expression"), t_max=float(b.get("t_max", 50.0)), params=b.get("params"))
+    return gillespie_ssa(
+        model=b.get("model", "gene_expression"),
+        t_max=float(b.get("t_max", 50.0)),
+        params=b.get("params"),
+        solver=str(b.get("solver", "ssa")),
+    )
 
 
 def _ep_mc_bayesian(b: dict[str, Any]) -> Any:
     return mcmc_jukes_cantor(b.get("seq1", ""), b.get("seq2", ""), samples=int(b.get("samples", 1200)))
+
+
+def _ep_mc_phylo_k2p(b: dict[str, Any]) -> Any:
+    return bayesian_phylo_k2p_mcmc(
+        seq1=str(b.get("seq1", "")),
+        seq2=str(b.get("seq2", "")),
+        n_chains=int(b.get("n_chains", 4)),
+        n_steps=int(b.get("n_steps", 2400)),
+        burn_in=int(b.get("burn_in", 600)),
+        simulate=bool(b.get("simulate", False)),
+        true_d=float(b.get("true_d", 0.38)),
+        true_kappa=float(b.get("true_kappa", 3.4)),
+        seq_len=int(b.get("seq_len", 900)),
+    )
+
+
+def _ep_mc_applications(b: dict[str, Any]) -> Any:
+    return mc_applications(
+        mode=str(b.get("mode", "integration")),
+        samples=int(b.get("samples", 8000)),
+        integrand=str(b.get("integrand", "exp_neg_x2")),
+        dim=int(b.get("dim", 2)),
+        n_walkers=int(b.get("n_walkers", 250)),
+        n_steps=int(b.get("n_steps", 120)),
+        n_resamples=int(b.get("n_resamples", 2000)),
+    )
 
 
 def _ep_mc_tsp(b: dict[str, Any]) -> Any:
@@ -420,7 +487,19 @@ def _ep_debruijn(b: dict[str, Any]) -> Any:
 
 
 def _ep_bwt(b: dict[str, Any]) -> Any:
-    return bwt_fm_search(b.get("text", ""), b.get("pattern", ""), raw_text=bool(b.get("raw_text", False)))
+    return bwt_fm_search(
+        b.get("text", ""),
+        b.get("pattern", ""),
+        raw_text=bool(b.get("raw_text", False)),
+        seq_type=str(b.get("seq_type", "AUTO")),
+        run_benchmarks=bool(b.get("run_benchmarks", False)),
+    )
+
+
+def _ep_bwt_decode(b: dict[str, Any]) -> Any:
+    p_idx = b.get("primary_index")
+    p_idx_int = int(p_idx) if p_idx not in (None, "") else None
+    return bwt_decode(b.get("bwt", ""), primary_index=p_idx_int)
 
 
 def _ep_popgen(b: dict[str, Any]) -> Any:
@@ -498,9 +577,12 @@ def make_app() -> tornado.web.Application:
         (r"/api/hmm/train", make_post_handler(_ep_hmm_train)),
         (r"/api/hmm/profile", make_post_handler(_ep_hmm_profile)),
         (r"/api/motif", make_post_handler(_ep_motif)),
+        (r"/api/motif/benchmark", make_post_handler(_ep_motif_benchmark)),
         (r"/api/mc/fold", make_post_handler(_ep_mc_fold)),
         (r"/api/mc/gillespie", make_post_handler(_ep_mc_gillespie)),
         (r"/api/mc/bayesian", make_post_handler(_ep_mc_bayesian)),
+        (r"/api/mc/phylo_k2p", make_post_handler(_ep_mc_phylo_k2p)),
+        (r"/api/mc/applications", make_post_handler(_ep_mc_applications)),
         (r"/api/mc/tsp", make_post_handler(_ep_mc_tsp)),
         (r"/api/mc/ising", make_post_handler(_ep_mc_ising)),
         (r"/api/mc/pi", make_post_handler(_ep_mc_pi)),
@@ -527,6 +609,7 @@ def make_app() -> tornado.web.Application:
         (r"/api/rna/fold", make_post_handler(_ep_rna_fold)),
         (r"/api/assembly/debruijn", make_post_handler(_ep_debruijn)),
         (r"/api/assembly/bwt", make_post_handler(_ep_bwt)),
+        (r"/api/assembly/bwt/decode", make_post_handler(_ep_bwt_decode)),
         (r"/api/popgen/sim", make_post_handler(_ep_popgen)),
         (r"/api/chem/smiles", make_post_handler(_ep_smiles)),
         (r"/api/ngs/variants", make_post_handler(_ep_ngs_variants)),

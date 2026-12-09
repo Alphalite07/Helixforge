@@ -33,6 +33,8 @@
       desc: "Compare biological sequences or general text token-by-token using Needleman-Wunsch, Gotoh affine gaps, Smith-Waterman local alignment, Levenshtein edit distance, dot plots, and progressive MSA.",
       howItWorks: "Fills an (n+1) × (m+1) matrix DP[i][j] representing the optimal alignment of prefixes A[1..i] and B[1..j]. Gotoh affine gap mode maintains three state tables (M, X, Y) to charge separate gap-open and gap-extend penalties.",
       formula: "DP[i][j] = max( DP[i-1][j-1] + s(Aᵢ, Bⱼ),  DP[i-1][j] + g,  DP[i][j-1] + g )   [floored at 0 for Smith-Waterman]",
+      whyDesign: "Gotoh affine gap states (M, X, Y) avoid linearly over-penalizing single biological insertion/deletion events, while Smith-Waterman's zero floor isolates conserved motifs inside divergent flanks.",
+      tradeoffs: "Exact O(N·M) time and space guarantees global optimality, unlike seeded heuristics, but scales quadratically on chromosome-length inputs.",
       help: [
         "Click any cell in the rendered Interactive DP Matrix to inspect its exact Diag, Up, and Left arithmetic.",
         "Switch between Bio Sequence (BLOSUM62 / PAM250) and Text / Edit Distance or load the Word-Diff Preset for git-style word alignment.",
@@ -50,6 +52,8 @@
       desc: "Find local high-scoring segment pairs (HSPs) using seeded k-mer neighborhood indexing and Karlin-Altschul statistics, or cluster large FASTA sets by k-mer Jaccard similarity.",
       howItWorks: "BLAST indexes query words (k=3 protein, k=7 DNA), locates seed hits in subject sequences, extends ungapped HSPs until score drops by X, and refines top hits with gapped Smith-Waterman. K-mer clustering groups sequences greedily from longest representative down.",
       formula: "Bit Score S' = (λS − ln K) / ln 2      E-value E = m · n · e^(−λS)",
+      whyDesign: "Seed-and-extend skips unpromising sequence regions using a pre-indexed k-mer hash table, and Karlin-Altschul scaling converts raw substitution scores into database-size normalized E-values.",
+      tradeoffs: "Sub-linear query latency in practice; however, ultra-distant homologs lacking an exact k-mer seed hit may be missed unless Sensitivity / Word Size is lowered.",
       help: [
         "Leave Custom Subject FASTA empty to search the built-in curated database (including human p53, ubiquitin, hemoglobin, and viral sequences).",
         "Click any row in the HSP table to view the gapped alignment, midline identity markers, and seed hit count.",
@@ -66,6 +70,8 @@
       desc: "Decode hidden state paths with Viterbi, inspect exact state posteriors with Forward-Backward, work through step-by-step arithmetic by hand, train parameters with Baum-Welch EM, or score Profile HMMs.",
       howItWorks: "Forward sums over all hidden paths to compute P(O | model); Viterbi takes max over predecessors to find the single best state path; Backward pairs with Forward to compute the exact marginal posterior P(q_t = s | O). Use the 'By-Hand Arithmetic & Trellis' tab for a step-by-step interactive workbook.",
       formula: "α_t(i) = [Σ_j α_{t-1}(j)·A(j,i)] · B(i, o_t)     δ_t(i) = max_j[δ_{t-1}(j)·A(j,i)] · B(i, o_t)     γ_t(i) = α_t(i)·β_t(i) / P(O)",
+      whyDesign: "Operating in log-space (log δ_t) prevents severe floating-point underflow on long sequences, while Forward-Backward marginal posteriors capture multi-path uncertainty lost by single Viterbi argmax paths.",
+      tradeoffs: "Baum-Welch EM monotonically increases P(O | λ) but only guarantees convergence to a local maximum, making sensible initial emission/transition priors important.",
       help: [
         "Use 'Viterbi, Trellis & Posterior' for built-in biological (CpG island, Splice, Transmembrane) and sandbox (Casino, Weather, Market) presets.",
         "Open 'By-Hand Arithmetic & Trellis' to define custom alphabets/states, edit π/A/B matrices, view weighted SVG trellis diagrams, and expand full arithmetic logs.",
@@ -81,31 +87,40 @@
       eyebrow: "Stochastic Pattern Discovery",
       title: "Gibbs Sampling & EM Motif Finder",
       desc: "Discover recurring regulatory DNA motifs or noisy log signatures across unaligned sequences, visualize conservation as a Shannon Sequence Logo, and scrub through individual Gibbs sampling steps.",
-      howItWorks: "Gibbs sampling iteratively masks one held-out sequence, builds a Position Weight Matrix (PWM) from the remaining N−1 windows, scores all candidate windows by likelihood ratio against background frequencies, and samples a new offset probabilistically.",
-      formula: "IC_pos = log₂(|Σ|) − (−Σ_c f_c log₂ f_c) bits       Weight(w) = Π_{j=1..W} P_motif(w_j) / P_bg(w_j)",
+      howItWorks: "Gibbs sampling iteratively masks one held-out sequence (preventing self-bias / data leakage), computes a Dirichlet/Laplace-smoothed PWM from the remaining N−1 windows, scores every l-mer by odds ratio R(w) = Q(w)/P(w) against the zero-order background Markov model, and draws a new window via softmax roulette-wheel sampling with patience early stopping and optional β-annealing + ±1 phase-shift moves.",
+      formula: "IC_pos = log₂(|Σ|) − (−Σ_c f_c log₂ f_c) bits       R(w) = Π_{j=1..W} Q_j(w_j) / P_bg(w_j)       L = Σ log₂ R(w_i)",
+      whyDesign: "Laplace (+α) pseudocounts prevent zero-probability product collapse; dividing by background P(w) prevents GC/AT composition bias from mimicking motifs; roulette-wheel sampling (soft temperature) avoids greedy argmax local traps; log₂(Q/P) eliminates probability underflow.",
+      tradeoffs: "Runs in linear O(N) time per sweep without requiring gapped alignments, though motif width W must be specified upfront and multi-restart exploration helps escape local optima.",
       help: [
-        "Toggle between 'Bio Regulatory Motifs' (DNA TATA-box example) and 'Noisy Text / Logs' to extract fuzzy text signatures.",
-        "After running Gibbs Sampling, drag the Step slider to inspect the held-out sequence and sampled window at each iteration.",
+        "Click '4-Seq Lecture Demo' to run the classic 7-mer GATTACA classroom dataset with full Step-by-Step Math Derivation.",
+        "Click 'Planted TATAWAWR' to benchmark recovery on 20 synthetic promoter sequences carrying mutated TATAWAWR sites.",
+        "Toggle 'Annealed β + ±1 Phase-Shift' to escape single-base register shifts, or enter a Target Motif to score % site recovery.",
       ],
       refs: [
         { cite: "Lawrence, C. E. et al. (1993). Detecting subtle sequence signals: a Gibbs sampling strategy for multiple alignment. Science, 262(5131), 208–214.", doi: "https://doi.org/10.1126/science.8211139" },
+        { cite: "Rouchka, E. C. (2008). A Brief Overview of Gibbs Sampling. University of Louisville Bioinformatics Technical Report.", doi: "https://www.researchgate.net/publication/2336786_A_Brief_Overview_of_Gibbs_Sampling" },
         { cite: "Bailey, T. L. & Elkan, C. (1994). Fitting a mixture model by expectation maximization to discover motifs in biopolymers (MEME). Proc. ISMB, 2, 28–36.", doi: "https://pubmed.ncbi.nlm.nih.gov/7584402/" },
       ],
     },
     "mod-mc": {
       eyebrow: "Stochastic Simulation & Physics",
       title: "Monte Carlo, Simulated Annealing & MCMC",
-      desc: "Simulate 2D HP lattice protein folding, exact continuous-time Gillespie reaction networks, 2-opt Traveling Salesperson annealing, 2D Ising phase transitions, Monte Carlo π, and 2D Metropolis-Hastings.",
-      howItWorks: "Metropolis-Hastings accepts energy-lowering moves unconditionally and uphill moves ΔE > 0 with Boltzmann probability exp(−ΔE / T). Gillespie SSA samples exact reaction waiting times τ ~ Exp(Σ a_j) without time-step discretization.",
-      formula: "P_accept = min(1, exp(−ΔE / T))       τ = (1 / Σ a_j) · ln(1 / r₁)",
+      desc: "Simulate 2D HP lattice folding, 3D Off-Lattice REMC (Parallel Tempering) with Shrake-Rupley SASA & Volume, exact Gillespie SSA vs Hybrid Tau-Leaping (Telegraph Autoregulatory bursts), TSP 2-opt, 2D Ising phase transitions, Classical MC (Polar area, Antithetic Integration, Brownian Diffusion, Permutation/Bootstrap), and Multi-Chain 2D MCMC with Split R-hat, Geyer ESS & HPD.",
+      howItWorks: "Parallel Tempering (REMC) swaps conformations between cold and hot temperature replicas with Boltzmann probability while 3D Rodrigues pivot moves prevent kinetic trapping. Hybrid Tau-Leaping fires exact waiting times for binary promoter switches (G_off ↔ G_on) and Poisson leaps for high-copy mRNA/Protein. Multi-chain MCMC checks Split Gelman-Rubin R-hat (<1.05), FFT-equivalent autocorrelation decay ρ(k), Geyer Initial Positive Sequence ESS, and 95% HPD intervals.",
+      formula: "P_swap = min(1, exp((βᵢ−βⱼ)(Eᵢ−Eⱼ)))   |   I_anti = ½(b−a)[f(u)+f(1−u)]   |   MSD(t) = 2·d·D·t   |   R̂ = √[((n−1)W/n + B/n)/W]",
+      whyDesign: "Antithetic variates induce negative covariance across monotonic integrand segments; Geyer's truncation prevents noisy tail autocorrelations from destabilizing ESS; Fano factor σ²/μ > 1 cleanly detects transcriptional bursting vs Poisson baselines.",
+      tradeoffs: "Replica exchange and multi-chain MCMC multiply compute per sweep by M chains, so rapid convergence verification via R-hat and ESS lets you stop as soon as stationarity is proven.",
       help: [
-        "In TSP Annealing, click anywhere on the 2D city canvas after solving to add custom cities, then re-run.",
-        "In 2D Ising, compare T < 2.269 (ordered ferromagnetic domains) vs T > 2.269 (thermal disorder).",
+        "Under Protein Folding, switch Engine to '3D Off-Lattice REMC' to drag-rotate a 3D folded chain and compute MC Molecular Volume, Shrake-Rupley SASA, and Heat Capacity C_v(T).",
+        "Under Stochastic Gene Kinetics, select 'Telegraph Autoregulatory Promoter' + 'Compare Exact SSA vs Hybrid Tau-Leaping' to see promoter bursts and Fano factors.",
+        "Under Classical & Statistical MC, switch between Hit-or-Miss Pi, Polar Lens Area, 1D Antithetic Integration (Variance Reduction), Brownian MSD Diffusion, and Permutation/Bootstrap Tests.",
       ],
       refs: [
-        { cite: "Metropolis, N., Rosenbluth, A. W., Rosenbluth, M. N., Teller, A. H., & Teller, E. (1953). Equation of state calculations by fast computing machines. J. Chem. Phys., 21(6), 1087–1092.", doi: "https://doi.org/10.1063/1.1699114" },
+        { cite: "Metropolis, N. et al. (1953). Equation of state calculations by fast computing machines. J. Chem. Phys., 21(6), 1087–1092.", doi: "https://doi.org/10.1063/1.1699114" },
         { cite: "Gillespie, D. T. (1977). Exact stochastic simulation of coupled chemical reactions. J. Phys. Chem., 81(25), 2340–2361.", doi: "https://doi.org/10.1021/j100540a008" },
-        { cite: "Lau, K. F. & Dill, K. A. (1989). A lattice statistical mechanics model of the conformational and sequence spaces of proteins (HP model). Macromolecules, 22(10), 3986–3997.", doi: "https://doi.org/10.1021/ma00200a030" },
+        { cite: "Gelman, A. & Rubin, D. B. (1992). Inference from iterative simulation using multiple sequences (R-hat). Stat. Sci., 7(4), 457–472.", doi: "https://doi.org/10.1214/ss/1177011136" },
+        { cite: "Shrake, A. & Rupley, J. A. (1973). Environment and exposure to solvent of protein atoms. J. Mol. Biol., 79(2), 351–371.", doi: "https://doi.org/10.1016/0022-2836(73)90011-9" },
+        { cite: "Lau, K. F. & Dill, K. A. (1989). HP lattice statistical mechanics model. Macromolecules, 22(10), 3986–3997.", doi: "https://doi.org/10.1021/ma00200a030" },
       ],
     },
     "mod-alphafold": {
@@ -114,6 +129,8 @@
       desc: "Predict 3D backbones and pLDDT/pTM/ipTM/PAE confidence, fetch live AlphaFold DB entries, run 20×L deep mutational scans, design sequences for target secondary structures, and integrate polymer Verlet MD.",
       howItWorks: "Computes per-residue pLDDT confidence, TM-score approximations (pTM, interface ipTM), and clickable PAE matrices. DMS evaluates 20×L substitutions combining BLOSUM62, secondary-structure disruption, and hydropathy shifts.",
       formula: "pTM = max_i (1/L) Σ_j 1 / (1 + (E[d_ij] / d₀(L))²)       v(t+Δt) = v(t) + ½[a(t)+a(t+Δt)]Δt",
+      whyDesign: "Combining residue-level pLDDT with pairwise Predicted Aligned Error (PAE) and interface pTM separates confident local domains from uncertain inter-domain orientations; velocity Verlet preserves symplectic energy stability over time.",
+      tradeoffs: "Pure-JS/Python physics fold approximates 3D geometry offline when AlphaFold DB or external structure servers are unreachable; live UniProt fetch pulls experimental AlphaFold DB structures when online.",
       help: [
         "Click 'Insulin A/B Complex' to inspect multi-chain interface ipTM and inter-chain contact distances.",
         "Click any cell in the PAE heatmap to read the exact expected positional error in Ångströms.",
@@ -131,6 +148,8 @@
       desc: "Render biomolecules in WebGL 3Dmol.js (with automatic local 3D fallback), run ChimeraX-style CLI commands, detect druggable pockets, superpose structures via Kabsch RMSD, and score ligand binding.",
       howItWorks: "Parses PDB coordinates into backbone torsion angles (Ramachandran φ/ψ), Cα contact maps, and 3D grid cavity clusters (KVFinder-style). MatchMaker computes optimal 3D superposition using Horn's unit quaternion method.",
       formula: "RMSD = √[(1/N) Σ ||R·xᵢ + t − yᵢ||²]       ΔG_est ≈ ΔG_hbond + ΔG_hydrophobic + ΔG_clash",
+      whyDesign: "Horn's unit quaternion eigenvector solver finds the exact closed-form 3D rotation without gimbal lock; voxel-probe KVFinder geometry maps buried cavities without grid artifacts.",
+      tradeoffs: "Empirical H-bond and hydrophobic contact docking scores rank relative ligand poses rapidly, but omit full receptor side-chain flexibility.",
       help: [
         "Click any amino acid chip in 'Sequence-Structure Sync' to highlight that residue directly in the 3D viewport.",
         "CLI commands: style [cartoon|ballstick|spacefill|wireframe], color [plddt|ss|rainbow|chain|element], spin on, surface on, kvfinder, select :A, open 1UBQ, reset.",
@@ -147,6 +166,8 @@
       desc: "Analyze DNA ORFs and GC skew, protein biophysical properties, virtual agarose restriction digests, CRISPR Cas9/Cas12a gRNAs, FASTQ Phred QC, Jacobi PCA + k-Means, and Volcano plots.",
       howItWorks: "Extracts 6-frame open reading frames, computes Henderson-Hasselbalch protein pI, simulates log-scale gel band migration, decomposes covariance matrices via Jacobi rotations for PCA, and evaluates Welch t-tests with Benjamini-Hochberg FDR.",
       formula: "GC Skew = (G − C) / (G + C)       Phred Q = −10 · log₁₀(P_err)       FDR_i = min_{k≥i}(m · p_k / k)",
+      whyDesign: "Jacobi eigenvalue iteration guarantees orthogonal PC axes without external linear algebra dependencies; Benjamini-Hochberg step-up guards false positives across thousands of tested genes.",
+      tradeoffs: "Linear PCA assumes variance aligns along orthogonal axes and Welch's t-test assumes approximate normality per group after log transform.",
       help: [
         "In scRNA / CSV PCA, switch between the built-in 72-cell PBMC dataset, multivariate Iris CSV, or paste your own numeric CSV with a trailing label column.",
         "Hover over points in PCA and Volcano scatter plots to inspect sample IDs, genes, pathways, and statistics.",
@@ -162,6 +183,8 @@
       desc: "Map short reads to a reference for VCFv4.2 variant calling, inspect multi-chromosome GWAS Manhattan & Q-Q plots, and identify protein-DNA binding summits via ChIP-seq peak calling.",
       howItWorks: "Builds per-base pileup counts to compute Variant Allele Frequency (VAF) and Phred genotype quality (GQ); evaluates genome-wide SNP associations with λ_GC genomic inflation control; detects enriched ChIP regions above Z-score thresholds.",
       formula: "VAF = alt_count / depth       λ_GC = median(χ²) / 0.4549       Z_bin = (c_bin − μ_bg) / σ_bg",
+      whyDesign: "Genomic inflation λ_GC diagnoses systematic test-statistic inflation (e.g. cryptic population stratification) directly from the Q-Q median χ² ratio.",
+      tradeoffs: "Seeded pileup matching and Poisson Z-score peak calling are fast and transparent; full BAM pipelines additionally calibrate duplicate PCR reads and mappability.",
       help: [
         "Genome-wide significance dashed line in the Manhattan plot is set at p = 5 × 10⁻⁸ (−log₁₀ p ≈ 7.30).",
         "Adjust the ChIP-seq Z Threshold to inspect peak sensitivity vs specificity.",
@@ -177,6 +200,8 @@
       desc: "Maximize ATP synthesis in central carbon metabolism under steady-state stoichiometry S·v = 0, and integrate coupled nonlinear ODEs with 4th-order Runge-Kutta.",
       howItWorks: "Flux Balance Analysis optimizes ATP yield across glycolysis, pyruvate dehydrogenase, TCA cycle, oxidative phosphorylation, and lactate fermentation subject to glucose and oxygen uptake bounds. RK4 integrates synthetic oscillators and kinetic pathways with O(h⁴) accuracy.",
       formula: "max cᵀv   s.t.  S·v = 0,  l ≤ v ≤ u       y_{n+1} = y_n + (h/6)(k₁ + 2k₂ + 2k₃ + k₄)",
+      whyDesign: "FBA replaces unknown enzyme kinetic constants with mass-balance linear programming (S·v = 0), while RK4 achieves fourth-order global error O(h⁴) per step on nonlinear Hill loops.",
+      tradeoffs: "FBA predicts optimal steady-state flux capacities but not transient metabolite accumulation; RK4 solves transients deterministically when copy numbers are large.",
       help: [
         "Click 'Anaerobic (O2=0)' in FBA to contrast aerobic respiration (~34 ATP/glucose) against anaerobic fermentation (2 ATP/glucose + lactate secretion).",
         "Switch ODE System between Synthetic Repressilator, Michaelis-Menten Kinetics, and Lotka-Volterra predator-prey cycles.",
@@ -189,32 +214,40 @@
     "mod-phylo": {
       eyebrow: "Evolutionary Trees & Selection",
       title: "Phylogenetics & Nei-Gojobori dN/dS",
-      desc: "Reconstruct UPGMA or Neighbor-Joining trees with Jukes-Cantor, Kimura 2-Parameter, or p-distance corrections (including a language cognate preset), and measure coding selection pressure.",
-      howItWorks: "Computes corrected pairwise evolutionary distances, clusters taxa iteratively into a Newick tree, and partitions coding sequence substitutions into synonymous (dS) vs non-synonymous (dN) rates to classify purifying (<0.8), neutral, or positive (>1.2) selection.",
-      formula: "d_JC = −¾ ln(1 − ⁴⁄₃ p)       ω = dN / dS",
+      desc: "Reconstruct UPGMA or Neighbor-Joining trees with JC69/K2P/p-distance, compute Nei-Gojobori dN/dS, and run 4-Chain Bayesian K2P MCMC estimating joint posterior (d, κ) with Split R-hat, Geyer ESS & HPD.",
+      howItWorks: "Neighbor-Joining allows unequal lineage evolutionary rates; Nei-Gojobori classifies purifying (ω<0.8), neutral, or positive selection. Multi-chain Bayesian MCMC uses log-scale random walks (θ* = θ·exp(ε)) with exact asymmetric Hastings Jacobian ln(θ*/θ) under the closed-form Kimura 2-Parameter CTMC likelihood.",
+      formula: "d_JC = −¾ ln(1 − ⁴⁄₃ p)   |   P_ts(d,κ) = ¼ + ¼e^(−4d/(κ+2)) − ½e^(−2(κ+1)d/(κ+2))   |   ω = dN/dS",
+      whyDesign: "Log-scale proposals keep distance d > 0 and transition/transversion ratio κ > 0 strictly positive, while adding ln(θ*/θ) to the Metropolis-Hastings acceptance ratio preserves exact detailed balance.",
+      tradeoffs: "Four independent chains with Split R-hat (<1.05) detect non-stationarity reliably, at 4× single-chain compute cost.",
       help: [
         "Click 'Language Cognates' to test Neighbor-Joining on Indo-European word cognates instead of DNA.",
-        "Make sure CDS 1 and CDS 2 in Nei-Gojobori dN/dS are aligned coding sequences in reading frame.",
+        "Use 'Bayesian K2P Phylogenetic MCMC' at the bottom of the module to simulate homologous pairs (d, κ) or analyze your aligned CDS pair with joint posterior contours and ACF decay plots.",
       ],
       refs: [
         { cite: "Saitou, N. & Nei, M. (1987). The neighbor-joining method: a new method for reconstructing phylogenetic trees. Mol. Biol. Evol., 4(4), 406–425.", doi: "https://doi.org/10.1093/oxfordjournals.molbev.a040454" },
         { cite: "Nei, M. & Gojobori, T. (1986). Simple methods for estimating the numbers of synonymous and nonsynonymous nucleotide substitutions. Mol. Biol. Evol., 3(5), 418–426.", doi: "https://doi.org/10.1093/oxfordjournals.molbev.a040410" },
+        { cite: "Kimura, M. (1980). A simple method for estimating evolutionary rates of base substitutions through comparative studies. J. Mol. Evol., 16, 111–120.", doi: "https://doi.org/10.1007/BF01731581" },
       ],
     },
     "mod-rna-asm": {
       eyebrow: "Structure, Graphs & String Indexing",
       title: "RNA MFE Folding, De Bruijn Assembly & BWT",
-      desc: "Predict minimum free energy RNA secondary structure arcs, assemble overlapping k-mer reads into Eulerian unitigs, and inspect Burrows-Wheeler cyclic rotations with FM-Index backward search.",
-      howItWorks: "RNA folding solves dynamic programming over interval [i, j] maximizing Watson-Crick & wobble base-pair stacking stability. De Bruijn assembly builds a directed graph of (k−1)-mers and extracts non-branching unitig contigs. BWT permutes the reference into sortable cyclic shifts for O(|P|) backward search.",
-      formula: "E(i,j) = min( E(i+1,j), E(i,j−1), E(i+1,j−1)+ε(i,j), min_k[E(i,k)+E(k+1,j)] )",
+      desc: "Predict MFE RNA secondary structure arcs, assemble overlapping k-mer reads into Eulerian unitigs, and perform full Forward BWT, Inverse BWT (LF-Mapping), Run-Length Clustering & O(|P|) FM-Index Backward Search.",
+      howItWorks: "BWT appends sentinel '$' (explicitly given priority 0 so it always sorts before spaces and ASCII symbols!), sorts all cyclic rotations into Suffix Array order, and extracts Last column L so identical right-contexts cluster runs for compression. LF-mapping LF[i] = C[L[i]] + rank(L[i]) inverts BWT in O(N) without storing the N×N matrix, while FM-Index updates [start, end) backward step-by-step using C[c] + Occ(c, row).",
+      formula: "LF[i] = C[L[i]] + rank₀(L[i])   |   [s', e') = [C[c]+Occ(c, s−1), C[c]+Occ(c, e))   |   E(i,j) = min(...)",
+      whyDesign: "Custom sentinel sort priority fixes the classic ASCII bug where space (32) precedes '$' (36); grouping repeated k-mers reduces RLE run counts dramatically (e.g. ANNB$AA), enabling tools like BWA and Bowtie2 to fit gigabase genomes in RAM.",
+      tradeoffs: "Full cyclic rotation tables illustrate exact SA/F/L steps cleanly up to 40 chars; production FM-indexes store sampled SA + checkpointed Occ arrays to keep memory sub-linear while answering exact counts in O(|P|).",
       help: [
-        "In De Bruijn Assembler, click 'Phrase Preset' and set Mode = Text to see Eulerian assembly reconstruct English prose.",
-        "In BWT & FM-Index, strings ≤ 29 characters display the complete sorted cyclic rotation matrix (F | ... | L=BWT).",
+        "In BWT & FM-Index, paste ANY BWT string containing '$' (e.g. ANNB$AA, Primary Index 4) into the Inverse BWT Decoder to step through C-table, LF[i] jumps, and backward reconstruction.",
+        "Click 'Run 6-Case Suite' to verify round-trip PASS across Simple DNA, Repetitive DNA, Diverse DNA, RNA, Protein, and Text.",
+        "Inspect the Bio Composition & RLE Clustering panel to view GC/AT%, homopolymers, repeated 2/3/4-mers, and Original vs BWT RLE compression.",
       ],
       refs: [
-        { cite: "Zuker, M. & Stiegler, P. (1981). Optimal computer folding of large RNA sequences using thermodynamics and auxiliary information. Nucleic Acids Res., 9(1), 133–148.", doi: "https://doi.org/10.1093/nar/9.1.133" },
-        { cite: "Pevzner, P. A., Tang, H., & Waterman, M. S. (2001). An Eulerian path approach to DNA fragment assembly. PNAS, 98(17), 9748–9753.", doi: "https://doi.org/10.1073/pnas.171285098" },
+        { cite: "Burrows, M. & Wheeler, D. J. (1994). A block-sorting lossless data compression algorithm. DEC SRC Research Report 124.", doi: "https://www.hpl.hp.com/techreports/Compaq-DEC/SRC-RR-124.pdf" },
         { cite: "Ferragina, P. & Manzini, G. (2000). Opportunistic data structures with applications (FM-Index). Proc. FOCS, 390–398.", doi: "https://doi.org/10.1109/SFCS.2000.892127" },
+        { cite: "Li, H. & Durbin, R. (2009). Fast and accurate short read alignment with Burrows-Wheeler transform (BWA). Bioinformatics, 25(14), 1754–1760.", doi: "https://doi.org/10.1093/bioinformatics/btp324" },
+        { cite: "Pevzner, P. A., Tang, H., & Waterman, M. S. (2001). An Eulerian path approach to DNA fragment assembly. PNAS, 98(17), 9748–9753.", doi: "https://doi.org/10.1073/pnas.171285098" },
+        { cite: "Zuker, M. & Stiegler, P. (1981). Optimal computer folding of large RNA sequences. Nucleic Acids Res., 9(1), 133–148.", doi: "https://doi.org/10.1093/nar/9.1.133" },
       ],
     },
     "mod-algolab": {
@@ -223,6 +256,8 @@
       desc: "Match dictionaries of DNA adapters or security log keywords in linear O(n + z) time using BFS failure links, and interactively compare A* vs Dijkstra exploration on obstacle grids.",
       howItWorks: "Aho-Corasick constructs a keyword trie augmented with suffix failure links via breadth-first search so a single scan finds all overlapping occurrences. A* orders its priority queue by f(n) = g(n) + h(n) with admissible Manhattan heuristic h(n).",
       formula: "f(n) = g(n) + |x_n − x_goal| + |y_n − y_goal|       Time(AC) = O(n + Σ|Pᵢ| + z)",
+      whyDesign: "BFS failure links reuse longest proper suffix matches so the automaton never backtracks in text; an admissible Manhattan heuristic keeps A* 100% optimal while pruning non-goal search quadrants.",
+      tradeoffs: "Aho-Corasick builds an O(|Σ|·states) automaton upfront (best when scanning large texts against many fixed patterns); heuristic A* can degenerate to Dijkstra if obstacles form deep concave traps.",
       help: [
         "Click 'Log Scanner' in Aho-Corasick to test multi-pattern matching on system audit log lines.",
         "In the 16×16 grid, click any cell to add or remove walls—the pathfinder updates immediately so you can compare explored node counts between A* and Dijkstra.",
@@ -238,6 +273,8 @@
       desc: "Test diploid genotype counts against Hardy-Weinberg equilibrium, simulate multi-replicate Wright-Fisher genetic drift, and evaluate small-molecule SMILES strings against Lipinski's Rule of 5.",
       howItWorks: "Computes allele frequencies p and q, compares observed AA/AB/BB counts against expected Np², 2Npq, Nq² via χ² (1 df), and runs binomial sampling across finite populations of size 2N. SMILES parsing computes heavy atoms, aromaticity, HBD/HBA, TPSA, and LogP.",
       formula: "p² + 2pq + q² = 1       Var(Δp) = p(1−p) / (2N)       Lipinski: MW ≤ 500, LogP ≤ 5, HBD ≤ 5, HBA ≤ 10",
+      whyDesign: "Wright-Fisher binomial sampling directly illustrates how effective population size N controls random allele fixation time and heterozygosity decay H_t = H₀(1 − 1/2N)^t.",
+      tradeoffs: "Ideal Wright-Fisher assumes non-overlapping generations and neutral selection; topological SMILES descriptor rules approximate oral bioavailability rapidly without 3D conformer sampling.",
       help: [
         "Try smaller Pop N (e.g. N=20) to observe rapid allele fixation or loss across Wright-Fisher replicates.",
         "Use the Caffeine and Penicillin G presets to compare CNS-permeable vs beta-lactam physicochemical profiles.",
@@ -309,6 +346,8 @@
               <h4>Algorithm &amp; Formulation</h4>
               <div>${esc(g.howItWorks)}</div>
               <div class="formula-line">${esc(g.formula)}</div>
+              ${g.whyDesign ? `<h4 style="margin-top:10px">Why This Design? (Implementation Rationale)</h4><div>${esc(g.whyDesign)}</div>` : ""}
+              ${g.tradeoffs ? `<h4 style="margin-top:10px">Considerations &amp; Tradeoffs</h4><div>${esc(g.tradeoffs)}</div>` : ""}
             `;
           } else if (key === "help") {
             drawer.innerHTML = `
@@ -408,6 +447,9 @@
 
   async function apiPost(url, payload) {
     showErr("");
+    if (window.HelixForgeLocalEngine) {
+      return await window.HelixForgeLocalEngine.handle(url, payload);
+    }
     const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -640,7 +682,12 @@
   // 3. HMM
   let hmmPresetsCache = null;
   $("hmm-preset").addEventListener("change", async () => {
-    if (!hmmPresetsCache) hmmPresetsCache = (await (await fetch("/api/samples")).json()).data.hmm_presets;
+    if (!hmmPresetsCache) {
+      const sData = window.HelixForgeLocalEngine
+        ? await window.HelixForgeLocalEngine.handle("/api/samples", {})
+        : (await (await fetch("/api/samples")).json()).data;
+      hmmPresetsCache = sData.hmm_presets;
+    }
     const p = hmmPresetsCache[$("hmm-preset").value];
     if (p) $("hmm-seq").value = p.sample_seq;
   });
@@ -702,38 +749,190 @@
   }
   $("gibbs-step-slider").addEventListener("input", (e) => renderGibbsStep(parseInt(e.target.value, 10)));
 
+  $("btn-motif-lecture").addEventListener("click", () => {
+    motifRawText = false;
+    $("motif-mode-bio").classList.add("active");
+    $("motif-mode-text").classList.remove("active");
+    $("motif-seqs").value = "ACCATGACAG\nGAGTATACCT\nCATGCTTACT\nCGGAATGCAT";
+    $("motif-target").value = "GATTACA";
+    $("motif-width").value = "7";
+    $("motif-alpha").value = "1.0";
+    $("motif-restarts").value = "20";
+    $("motif-patience").value = "50";
+  });
+
+  $("btn-motif-planted").addEventListener("click", async () => {
+    try {
+      motifRawText = false;
+      $("motif-mode-bio").classList.add("active");
+      $("motif-mode-text").classList.remove("active");
+      const bm = await apiPost("/api/motif/benchmark", { n_seqs: 16, seq_len: 70, planted_motif: "TATAWAWR", mutation_rate: 0.10 });
+      $("motif-seqs").value = bm.sequences.map((s, i) => `>Promoter_${i + 1}\n${s}`).join("\n");
+      $("motif-target").value = "TATAAAAG";
+      $("motif-width").value = "8";
+      $("motif-alpha").value = "0.5";
+      $("motif-restarts").value = "5";
+      $("motif-anneal").value = "true";
+    } catch (e) { showErr(e.message); }
+  });
+
   $("btn-motif").addEventListener("click", async () => {
     try {
-      const d = await apiPost("/api/motif", { sequences: $("motif-seqs").value, method: $("motif-method").value, width: parseInt($("motif-width").value, 10), iterations: parseInt($("motif-iter").value, 10), raw_text: motifRawText });
-      renderStats($("motif-stats"), [["Consensus", d.consensus], ["Info Content", `${d.total_information_bits} bits`], ["Method", d.algorithm.split(" ")[0]]]);
+      const d = await apiPost("/api/motif", {
+        sequences: $("motif-seqs").value,
+        method: $("motif-method").value,
+        width: parseInt($("motif-width").value, 10),
+        iterations: parseInt($("motif-iter").value, 10),
+        restarts: parseInt($("motif-restarts").value || "5", 10),
+        patience: parseInt($("motif-patience").value || "50", 10),
+        pseudocount: parseFloat($("motif-alpha").value || "0.5"),
+        target_motif: $("motif-target").value,
+        annealing: $("motif-anneal").value === "true",
+        raw_text: motifRawText,
+      });
+      const statCards = [
+        ["Consensus", d.consensus],
+        ["IC (Bits)", `${d.total_information_bits} bits`],
+        ["Score L (log₂ Q/P)", d.convergence_score_l ?? "N/A"],
+      ];
+      if (d.target_comparison) {
+        statCards.push(["Target Match", `${d.target_comparison.mean_site_match_pct}% (Cons: ${d.target_comparison.consensus_match_pct}%)`]);
+      }
+      renderStats($("motif-stats"), statCards);
       BioViz.renderSequenceLogo($("motif-logo-viz"), d.logo);
-      $("motif-sites").innerHTML = renderTable(["Seq", "Span", "Motif Site", "LLR (bits)"], d.sites.map((s) => [`#${s.sequence_index}`, `${s.start}..${s.end}`, `<span style="font-family:var(--font-mono);font-weight:700">${esc(s.site)}</span>`, s.llr_bits]));
+      const siteCols = d.target_comparison ? ["Seq", "Span", "Motif Site", "LLR (bits)", "Target %"] : ["Seq", "Span", "Motif Site", "LLR (bits)"];
+      $("motif-sites").innerHTML = renderTable(
+        siteCols,
+        d.sites.map((s) => {
+          const row = [`#${s.sequence_index}`, `${s.start}..${s.end}`, `<span style="font-family:var(--font-mono);font-weight:700">${esc(s.site)}</span>`, s.llr_bits];
+          if (d.target_comparison) row.push(`${s.target_match_pct ?? 0}%`);
+          return row;
+        })
+      );
+
+      if (d.log_odds_matrix && d.background_probs) {
+        const alphaKeys = (d.alphabet || Object.keys(d.background_probs)).slice(0, 8);
+        const loHeaders = ["Symbol", "Bg P(b)", ...d.log_odds_matrix.map((_, idx) => `Pos ${idx + 1}`)];
+        const loRows = alphaKeys.map((sym) => [
+          `<b>${esc(sym)}</b>`,
+          (d.background_probs[sym] ?? 0).toFixed(4),
+          ...d.log_odds_matrix.map((col) => {
+            const v = col[sym] ?? 0;
+            return `<span style="font-family:var(--font-mono);color:${v > 0 ? "var(--ok)" : "var(--muted)"}">${v >= 0 ? "+" : ""}${v.toFixed(2)}</span>`;
+          }),
+        ]);
+        $("motif-logodds-out").innerHTML = `<div class="card-title" style="margin-bottom:6px">Background Model P(b) &amp; Base-2 Log-Odds PWM Matrix log₂(Q / P)</div>` + renderTable(loHeaders, loRows);
+      }
+
       BioViz.renderLineChart($("motif-conv-viz"), [{ label: "Information Content (bits)", color: "#7D5BA6", points: d.ic_history.map((v, i) => [i + 1, v]) }], { xLabel: "Sample Step" });
       if (d.step_trace && d.step_trace.length) {
         lastGibbsSteps = d.step_trace; $("gibbs-step-controls").style.display = "flex";
         $("gibbs-step-slider").max = String(lastGibbsSteps.length - 1); $("gibbs-step-slider").value = "0"; renderGibbsStep(0);
       } else { $("gibbs-step-controls").style.display = "none"; }
+
+      if (d.first_iter_breakdown) {
+        const fb = d.first_iter_breakdown;
+        const alphaList = (d.alphabet || []).slice(0, 8);
+        let html = `<div style="margin-bottom:8px"><b>Held-Out Target:</b> <code>Seq ${fb.held_out_seq_index}</code> (excluded from PWM to prevent data leakage). <b>Early-Stopped Restarts:</b> <code>${d.early_stopped_restarts}</code> · <b>Phase-Shifts Accepted:</b> <code>${d.phase_shifts_accepted}</code></div>`;
+        html += `<div style="font-family:var(--font-mono);font-size:11.5px;margin-bottom:10px;line-height:1.55">`;
+        fb.alignments.slice(0, 8).forEach((al) => {
+          html += al.excluded
+            ? `<div>• Seq ${al.seq_index}: <span style="color:var(--warn)">[EXCLUDED TARGET FOR SAMPLING]</span> ${esc(al.sequence.slice(0, 48))}</div>`
+            : `<div>• Seq ${al.seq_index}: ${esc(al.prefix)}<b style="color:var(--accent);text-decoration:underline">[${esc(al.motif)}]</b>${esc(al.suffix)}</div>`;
+        });
+        html += `</div>`;
+        const rcHeaders = ["Nt", "bg0", ...fb.raw_count_matrix.positions.map((_, i) => `Pos ${i + 1}`)];
+        const rcRows = alphaList.map((sym) => [
+          `<b>${esc(sym)}</b>`,
+          fb.raw_count_matrix.bg0[sym] ?? 0,
+          ...fb.raw_count_matrix.positions.map((posObj) => posObj[sym] ?? 0),
+        ]);
+        html += `<div><b>1. Raw Count Matrix (before +${d.pseudocount} Laplace pseudocount):</b></div>` + renderTable(rcHeaders, rcRows);
+        html += `<div style="margin-top:8px"><b>2. Smoothed PWM Probabilities Q(w):</b></div><div style="font-family:var(--font-mono);font-size:11px;margin-bottom:8px">` +
+          fb.prob_derivations.map((p) => `<div><b>Pos ${p.pos}:</b> ${esc(p.formula)}</div>`).join("") + `</div>`;
+        html += `<div><b>3. Candidate Window Q(w)/P(w) Substitutions (Roulette Weights):</b></div>` + renderTable(
+          ["Win", "l-mer", "Q(w)", "P(w)", "R(w)=Q/P", "Prob", "CDF"],
+          fb.window_math.slice(0, 12).map((w) => [
+            `[${w.pos_0based}]`,
+            `<code>${esc(w.segment)}</code>`,
+            w.q_val.toExponential(2),
+            w.p_val.toExponential(2),
+            `<b>${w.weight_qp}</b>`,
+            w.norm_prob,
+            w.cum_prob,
+          ])
+        );
+        $("motif-math-out").innerHTML = html;
+      } else {
+        $("motif-math-out").textContent = "Step-by-step Bayesian predictive update math is shown in Gibbs Sampling mode.";
+      }
     } catch (e) { showErr(e.message); }
   });
 
   // 5. MONTE CARLO & SANDBOX
   $("btn-mc-fold").addEventListener("click", async () => {
     try {
+      const mode = $("mc-hp-mode").value;
       const [ts, te] = $("mc-hp-temps").value.split(",").map((x) => parseFloat(x.trim()));
-      const d = await apiPost("/api/mc/fold", { sequence: $("mc-hp-seq").value, steps: parseInt($("mc-hp-steps").value, 10), temp_start: ts || 2.5, temp_end: te || 0.2 });
-      renderStats($("mc-hp-stats"), [["Best Energy", d.best_energy], ["H-H Contacts", d.hh_contacts], ["Accept Rate", `${(d.acceptance_rate * 100).toFixed(1)}%`]]);
-      BioViz.renderLatticeFold($("mc-hp-viz"), d);
-      BioViz.renderLineChart($("mc-hp-trace"), [
-        { label: "Current E", color: "#2A6F6F", points: d.energy_trace.map((p) => [p.step, p.energy]) },
-        { label: "Best E", color: "#C1652F", points: d.energy_trace.map((p) => [p.step, p.best_energy]) },
-      ], { xLabel: "MC Step" });
+      const d = await apiPost("/api/mc/fold", {
+        mode,
+        sequence: $("mc-hp-seq").value,
+        steps: parseInt($("mc-hp-steps").value, 10),
+        temp_start: ts || 2.5,
+        temp_end: te || 0.2,
+        n_replicas: parseInt($("mc-hp-replicas").value || "6", 10),
+      });
+      if (d.mode === "offlattice_3d_remc") {
+        $("mc-hp-viz-title").textContent = "3D Off-Lattice REMC Conformation";
+        $("mc-hp-trace-title").textContent = "Cold vs Hot Replica Energy Mixing";
+        renderStats($("mc-hp-stats"), [
+          ["Lowest E*", d.lowest_energy],
+          ["Native Rg", d.final_rg],
+          ["Swap Rate", `${(d.swap_acceptance_rate * 100).toFixed(1)}%`],
+          ["MC Volume", `${d.molecular_volume} A³`],
+          ["MC SASA", `${d.molecular_sasa} A²`],
+          ["Replicas", d.n_replicas],
+        ]);
+        BioViz.render3dRemcFold($("mc-hp-viz"), d.coordinates_3d, d.hp_sequence);
+        BioViz.renderLineChart($("mc-hp-trace"), [
+          { label: "Cold Replica", color: "#2A6F6F", points: d.cold_hot_trace.map((p) => [p.step, p.cold_energy]) },
+          { label: "Hot Replica", color: "#8B8D89", points: d.cold_hot_trace.map((p) => [p.step, p.hot_energy]) },
+          { label: "Best E*", color: "#C1652F", points: d.cold_hot_trace.map((p) => [p.step, p.best_energy]) },
+        ], { xLabel: "REMC Sweep" });
+        $("mc-hp-extra").style.display = "block";
+        BioViz.renderLineChart($("mc-hp-cv-viz"), [
+          { label: "Heat Capacity C_v(T)", color: "#7D5BA6", points: d.heat_capacity.map((c) => [c.temp, c.cv]) },
+        ], { xLabel: "Temperature T (log-spaced replicas)", height: 220 });
+      } else {
+        $("mc-hp-viz-title").textContent = "2D Lattice Conformation";
+        $("mc-hp-trace-title").textContent = "Energy Trajectory";
+        $("mc-hp-extra").style.display = "none";
+        renderStats($("mc-hp-stats"), [["Best Energy", d.best_energy], ["H-H Contacts", d.hh_contacts], ["Accept Rate", `${(d.acceptance_rate * 100).toFixed(1)}%`]]);
+        BioViz.renderLatticeFold($("mc-hp-viz"), d);
+        BioViz.renderLineChart($("mc-hp-trace"), [
+          { label: "Current E", color: "#2A6F6F", points: d.energy_trace.map((p) => [p.step, p.energy]) },
+          { label: "Best E", color: "#C1652F", points: d.energy_trace.map((p) => [p.step, p.best_energy]) },
+        ], { xLabel: "MC Step" });
+      }
     } catch (e) { showErr(e.message); }
   });
 
   $("btn-mc-ssa").addEventListener("click", async () => {
     try {
-      const d = await apiPost("/api/mc/gillespie", { model: $("mc-ssa-model").value, t_max: parseFloat($("mc-ssa-tmax").value || "50") });
-      BioViz.renderLineChart($("mc-ssa-viz"), d.species.map((sp) => ({ label: sp, points: d.trajectory.map((pt) => [pt.t, pt[sp]]) })), { xLabel: `Time (Events: ${d.total_events})`, height: 270 });
+      const d = await apiPost("/api/mc/gillespie", {
+        model: $("mc-ssa-model").value,
+        solver: $("mc-ssa-solver").value,
+        t_max: parseFloat($("mc-ssa-tmax").value || "80"),
+      });
+      const palette = ["#2A6F6F", "#C1652F", "#7D5BA6", "#D99B26"];
+      const series = d.species.map((sp, i) => ({ label: sp, color: palette[i % palette.length], points: d.trajectory.map((pt) => [pt.t, pt[sp]]) }));
+      if (d.tau_trajectory && d.tau_trajectory.length) {
+        const lastSp = d.species[d.species.length - 1];
+        series.push({ label: `${lastSp} (Tau-Leap)`, color: "#44546A", points: d.tau_trajectory.map((pt) => [pt.t, pt[lastSp]]) });
+      }
+      const fanoEntries = Object.entries(d.fano_factors || {}).slice(0, 3).map(([sp, f]) => [`Fano (${sp})`, f]);
+      renderStats($("mc-ssa-stats"), [["Solver", d.solver], ["Events/Leaps", d.total_events], ...fanoEntries.slice(0, 2)]);
+      BioViz.renderLineChart($("mc-ssa-viz"), series, { xLabel: `Time (Fano > 1 = Super-Poissonian Bursting)`, height: 270 });
     } catch (e) { showErr(e.message); }
   });
 
@@ -764,21 +963,77 @@
 
   $("btn-pi-run").addEventListener("click", async () => {
     try {
-      const d = await apiPost("/api/mc/pi", { samples: parseInt($("pi-samples").value, 10) });
-      renderStats($("pi-stats"), [["Pi Estimate", d.pi_estimate], ["Abs Error", d.abs_error], ["Inside / Total", `${d.inside_circle}/${d.samples}`]]);
-      BioViz.renderScatterPlot($("pi-darts"), d.points.map(([x, y, hit]) => ({ x, y, color: hit ? "#2A6F6F" : "#C1652F", r: 2.2 })), { minX: -1, maxX: 1, minY: -1, maxY: 1, circleUnit: true, width: 320, height: 300 });
-      BioViz.renderLineChart($("pi-trace"), [{ label: "Pi Estimate", color: "#7D5BA6", points: d.trace.map((t) => [t.n, t.pi_est]) }], { minY: 2.6, maxY: 3.6, refY: 3.14159, xLabel: "Samples (N)" });
+      const mode = $("mc-app-mode").value;
+      const samples = parseInt($("pi-samples").value, 10);
+      if (mode === "pi") {
+        $("pi-darts-title").textContent = "Unit Circle Darts";
+        $("pi-trace-title").textContent = "Convergence to π";
+        const d = await apiPost("/api/mc/pi", { samples: Math.min(samples, 5000) });
+        renderStats($("pi-stats"), [["Pi Estimate", d.pi_estimate], ["Abs Error", d.abs_error], ["Inside / Total", `${d.inside_circle}/${d.samples}`]]);
+        BioViz.renderScatterPlot($("pi-darts"), d.points.map(([x, y, hit]) => ({ x, y, color: hit ? "#2A6F6F" : "#C1652F", r: 2.2 })), { minX: -1, maxX: 1, minY: -1, maxY: 1, circleUnit: true, width: 320, height: 300 });
+        BioViz.renderLineChart($("pi-trace"), [{ label: "Pi Estimate", color: "#7D5BA6", points: d.trace.map((t) => [t.n, t.pi_est]) }], { minY: 2.6, maxY: 3.6, refY: 3.14159, xLabel: "Samples (N)" });
+        return;
+      }
+      const d = await apiPost("/api/mc/applications", { mode, samples, integrand: $("mc-app-integrand").value, n_walkers: Math.min(samples, 500), n_resamples: Math.min(samples, 5000) });
+      if (mode === "region") {
+        $("pi-darts-title").textContent = "Polar Lens Hit-or-Miss";
+        $("pi-trace-title").textContent = "Area Running Convergence";
+        renderStats($("pi-stats"), [["Area Est.", d.area_estimate], ["Exact Area", d.exact_area], ["Std Error", d.std_error]]);
+        BioViz.renderScatterPlot($("pi-darts"), d.points.map(([x, y, hit]) => ({ x, y, color: hit ? "#2A6F6F" : "#C1652F", r: 2.2 })), { minX: -1.2, maxX: 1.2, minY: -1.2, maxY: 1.2, width: 320, height: 300 });
+        BioViz.renderLineChart($("pi-trace"), [{ label: "Polar Region Area", color: "#2A6F6F", points: d.trace.map((t) => [t.n, t.area_est]) }], { refY: d.exact_area, xLabel: "Samples (N)" });
+      } else if (mode === "integration") {
+        $("pi-darts-title").textContent = "Antithetic vs Crude Estimates";
+        $("pi-trace-title").textContent = `Variance Reduction (${d.variance_reduction_factor}x)`;
+        renderStats($("pi-stats"), [["Antithetic", `${d.antithetic_estimate} ± ${d.antithetic_se}`], ["Crude MC", `${d.crude_estimate} ± ${d.crude_se}`], ["Var Reduction", `${d.variance_reduction_factor}×`]]);
+        $("pi-darts").innerHTML = renderTable(["Method", "Estimate", "Std Error", "Exact"], [
+          ["Antithetic Variates", `<b>${d.antithetic_estimate}</b>`, d.antithetic_se, d.exact_value],
+          ["Crude Monte Carlo", d.crude_estimate, d.crude_se, d.exact_value],
+        ]);
+        BioViz.renderLineChart($("pi-trace"), [
+          { label: "Crude MC", color: "#C1652F", points: d.trace.map((t) => [t.evals, t.crude]) },
+          { label: "Antithetic", color: "#2A6F6F", points: d.trace.map((t) => [t.evals, t.antithetic]) },
+        ], { refY: d.exact_value, xLabel: `Function Evaluations (${d.integrand})` });
+      } else if (mode === "diffusion") {
+        $("pi-darts-title").textContent = "2D Brownian Walker Paths";
+        $("pi-trace-title").textContent = "Mean Squared Displacement MSD(t) = 2dDt";
+        renderStats($("pi-stats"), [["Est. Diffusion D", d.estimated_d], ["Theory D", d.theoretical_d], ["Walkers × Steps", `${d.n_walkers} × ${d.n_steps}`]]);
+        const wPts = [];
+        const cols = ["#2A6F6F", "#C1652F", "#7D5BA6", "#D99B26", "#44546A", "#3F7857"];
+        d.sample_paths.forEach((path, wi) => path.forEach(([x, y]) => wPts.push({ x, y, color: cols[wi % cols.length], r: 2.0 })));
+        BioViz.renderScatterPlot($("pi-darts"), wPts, { xLabel: "X", yLabel: "Y", width: 320, height: 300 });
+        BioViz.renderLineChart($("pi-trace"), [
+          { label: "Simulated MSD", color: "#2A6F6F", points: d.times.map((t, i) => [t, d.msd[i]]) },
+          { label: "Theory 4Dt", color: "#C1652F", points: d.times.map((t, i) => [t, d.theory_msd[i]]) },
+        ], { xLabel: "Time t" });
+      } else if (mode === "permutation") {
+        $("pi-darts-title").textContent = "Exchangeability Null Distribution";
+        $("pi-trace-title").textContent = "Permutation Summary & 95% Bootstrap CI";
+        renderStats($("pi-stats"), [["Observed Δμ", d.observed_diff], ["Empirical p-val", d.p_value], ["95% Boot CI", `[${d.bootstrap_ci_95[0]}, ${d.bootstrap_ci_95[1]}]`]]);
+        BioViz.renderBarHistogram($("pi-darts"), d.histogram, { refX: d.observed_diff, xLabel: "Permuted Difference (Mean B − Mean A)" });
+        $("pi-trace").innerHTML = `<div class="algo-explain"><b>Non-Parametric Hypothesis Result:</b> Tested ${d.n_resamples} pooled label permutations under exchangeability alongside paired bootstrap resamples. Observed Δμ = <code>${d.observed_diff}</code> yields two-sided empirical p = <code>${d.p_value}</code> and 95% bootstrap CI <code>[${d.bootstrap_ci_95[0]}, ${d.bootstrap_ci_95[1]}]</code>.</div>`;
+      }
     } catch (e) { showErr(e.message); }
   });
 
   $("btn-mcmc2d-run").addEventListener("click", async () => {
     try {
       const d = await apiPost("/api/mc/mcmc2d", { target: $("mcmc2d-target").value, step_size: parseFloat($("mcmc2d-step").value), steps: parseInt($("mcmc2d-n").value, 10) });
-      renderStats($("mcmc2d-stats"), [["Target", d.target], ["Accept Rate", `${(d.acceptance_rate * 100).toFixed(1)}%`], ["Samples", d.samples.length]]);
+      const dg = d.diagnostics || {};
+      renderStats($("mcmc2d-stats"), [
+        ["Split R-hat(x,y)", `${dg.rhat_x ?? "?"} / ${dg.rhat_y ?? "?"}`],
+        ["Geyer ESS(x)", dg.ess_x ?? "?"],
+        ["Accept Rate", `${(d.acceptance_rate * 100).toFixed(1)}%`],
+      ]);
       BioViz.renderScatterPlot($("mcmc2d-viz"), [
         ...d.rejected.map(([x, y]) => ({ x, y, color: "#8B8D89", r: 1.8, opacity: 0.4 })),
         ...d.samples.map(([x, y]) => ({ x, y, color: "#2A6F6F", r: 2.5, opacity: 0.85 })),
-      ], { xLabel: "x", yLabel: "y", height: 310 });
+      ], { xLabel: "x", yLabel: "y", height: 290 });
+      if (dg.acf_x_chains && dg.acf_x_chains.length) {
+        const cols = ["#2A6F6F", "#C1652F", "#7D5BA6", "#D99B26"];
+        BioViz.renderLineChart($("mcmc2d-acf-viz"), dg.acf_x_chains.map((curve, idx) => ({
+          label: `Chain ${idx + 1}`, color: cols[idx % cols.length], points: curve.map((v, k) => [k, v]),
+        })), { xLabel: `Lag k (95% HPD x=${JSON.stringify(dg.hpd_x)})`, refY: 0, height: 290 });
+      }
     } catch (e) { showErr(e.message); }
   });
 
@@ -1109,7 +1364,33 @@
     } catch (e) { showErr(e.message); }
   });
 
-  // 12. RNA, DE BRUIJN, BWT
+  $("btn-k2p-mcmc").addEventListener("click", async () => {
+    try {
+      const sim = $("k2p-mode").value === "simulate";
+      const d = await apiPost("/api/mc/phylo_k2p", {
+        simulate: sim,
+        seq1: $("dnds-s1").value,
+        seq2: $("dnds-s2").value,
+        true_d: parseFloat($("k2p-true-d").value || "0.38"),
+        true_kappa: parseFloat($("k2p-true-k").value || "3.40"),
+      });
+      renderStats($("k2p-stats"), [
+        ["Posterior d (95% HPD)", `${d.d_mean} [${d.d_hpd[0]}..${d.d_hpd[1]}]`],
+        ["Posterior κ (95% HPD)", `${d.kappa_mean} [${d.kappa_hpd[0]}..${d.kappa_hpd[1]}]`],
+        ["Split R-hat(d,κ) / ESS", `${d.rhat_d}, ${d.rhat_kappa} · ESS=${Math.round(d.ess_d)}`],
+      ]);
+      const pts = d.joint_samples.map(([dv, kv]) => ({ x: dv, y: kv, color: "#7D5BA6", r: 2.6, opacity: 0.55 }));
+      const opts = { xLabel: "Evolutionary Distance (d)", yLabel: "Ts/Tv Ratio (κ)", height: 270 };
+      if (d.true_params) {
+        pts.push({ x: d.true_params.d, y: d.true_params.kappa, color: "#C1652F", r: 6.0, textLabel: "True(d,κ)" });
+      }
+      BioViz.renderScatterPlot($("k2p-joint-viz"), pts, opts);
+      const cols = ["#2A6F6F", "#C1652F", "#7D5BA6", "#D99B26"];
+      BioViz.renderLineChart($("k2p-acf-viz"), d.acf_d_chains.map((curve, idx) => ({
+        label: `Chain ${idx + 1}`, color: cols[idx % cols.length], points: curve.map((v, k) => [k, v]),
+      })), { xLabel: `Lag k (Sites: ${d.length}bp, Ts=${d.transitions}, Tv=${d.transversions})`, refY: 0, height: 270 });
+    } catch (e) { showErr(e.message); }
+  });
   $("btn-rna-fold").addEventListener("click", async () => {
     try {
       const d = await apiPost("/api/rna/fold", { sequence: $("rna-seq").value });
@@ -1127,14 +1408,90 @@
       BioViz.renderDeBruijnGraph($("dbg-viz"), d.nodes, d.edges);
     } catch (e) { showErr(e.message); }
   });
+  function renderBwtFullResult(d) {
+    renderStats($("bwt-stats"), [
+      ["Type & BWT(L)", `${d.detected_type}: ${d.bwt.slice(0, 18)}${d.bwt.length > 18 ? "…" : ""}`],
+      ["Primary Idx (0/1-b)", `${d.primary_index} / ${d.primary_index_1based} (${d.roundtrip_passed ? "PASS" : "FAIL"})`],
+      ["RLE Runs (Orig → BWT)", `${d.orig_runs} → ${d.bwt_runs}`],
+    ]);
+    $("bwt-out").textContent =
+      `Ref Type: ${d.detected_type} | Len: ${d.text_length} | Primary Index: ${d.primary_index}\n` +
+      `BWT (L): ${d.bwt} (Runs: ${d.bwt_runs} vs Orig: ${d.orig_runs})\n` +
+      `First (F): ${d.first_column}\n` +
+      `Matches: ${d.match_count} @ 1-based [${d.match_positions_1based.join(", ")}] (0-based: [${(d.match_positions_0based || []).join(", ")}])\n\n` +
+      `FM-Index Backward Search:\n` +
+      (d.fm_steps || []).map((s) => `Step ${s.step || ""} char='${s.char}' -> ${s.formula || `[${s.top}, ${s.bottom})`} (hits=${s.range_size})`).join("\n") +
+      (d.occ_checkpoints ? `\n\nOcc(c, row) Checkpoints (Alphabet: ${d.alphabet.join(" ")}):\n` +
+        d.occ_checkpoints.slice(0, 20).map((r) => `r=${String(r.row).padStart(2)} L=${r.bwt_char} | ${d.alphabet.map((a) => `${a}:${r.occ[a]}`).join(" ")}`).join("\n") : "");
+
+    if (d.sorted_rotations) {
+      $("bwt-mat-out").textContent =
+        `[STEP 2] Sorted Cyclic Matrix (Priority '$' = 0):\nRow | SA | F | Rotation | L\n` +
+        d.sorted_rotations.map((r) => `${String(r.row).padStart(2)}/${String(r.row_1based).padStart(2)} | ${String(r.sa).padStart(2)} | ${r.first} | ${r.rotation} | ${r.last}${r.is_primary ? "  <-- Primary" : ""}`).join("\n") +
+        `\n\n[STEP 1] Unsorted Shifts:\n` +
+        (d.unsorted_rotations || []).slice(0, 20).map((r) => `s=${String(r.shift).padStart(2)}  ${r.rotation}${r.is_original ? "  <-- Original" : ""}`).join("\n");
+    } else {
+      $("bwt-mat-out").textContent = "Full rotation matrix displayed for strings <= 39 chars.";
+    }
+
+    if (d.lf_table && d.decode_trace) {
+      $("bwt-lf-out").innerHTML =
+        `<div style="margin-bottom:8px"><b>C-Table (Start in F)</b> &middot; Formula: <code>LF[i] = C[L[i]] + rank₀(L[i])</code></div>` +
+        renderTable(["Char", "ASCII", "Freq", "C[c]", "F Range"], d.c_table_rows.map((r) => [`<code>${esc(r.char)}</code>`, r.ascii, r.freq, r.c_start, r.f_range])) +
+        `<div style="margin:10px 0 4px"><b>LF-Mapping Vector &amp; O(N) Backward Walk</b> &middot; Decoded: <code>${esc(d.roundtrip_decoded)}</code> (${d.roundtrip_passed ? "PASS" : "FAIL"})</div>` +
+        renderTable(["Row", "F_Rank", "L_Rank", "C[L]+r", "LF[i]"], d.lf_table.slice(0, 18).map((r) => [r.row, r.f_rank, r.l_rank_label, `<code>${r.formula}</code>`, `<b>${r.lf_next}</b>`])) +
+        `<div style="margin:10px 0 4px"><b>Backward Reconstruction Trace:</b></div>` +
+        renderTable(["Step", "Row", "F", "L", "Next LF", "Suffix Recovered"], d.decode_trace.slice(0, 18).map((t) => [t.step, t.row, t.f_token, t.l_token, t.next_lf, `<code>${esc(t.suffix_fwd)}</code>`]));
+    } else {
+      $("bwt-lf-out").textContent = `C-Table: ${JSON.stringify(d.c_table)} | Round-trip Decoded: ${d.roundtrip_decoded} (${d.roundtrip_passed ? "PASS" : "FAIL"})`;
+    }
+
+    const bs = d.bio_stats;
+    if (bs) {
+      let bioHtml = `<div style="margin-bottom:6px"><b>Type:</b> <code>${bs.detected_type}</code> · <b>Orig Runs:</b> ${bs.orig_runs} (<code>${bs.orig_rle.map((x) => x.char + x.count).join(" ")}</code>) · <b>BWT Runs:</b> ${bs.bwt_runs} (<code>${bs.bwt_rle.map((x) => x.char + x.count).join(" ")}</code>)</div>`;
+      if (bs.gc_pct !== null) bioHtml += `<div style="margin-bottom:6px"><b>GC Content:</b> <code>${bs.gc_pct}%</code> · <b>AT/AU Content:</b> <code>${bs.at_au_pct}%</code></div>`;
+      const hpStr = bs.homopolymers.length ? bs.homopolymers.map((h) => `'${h.motif}'@${h.pos_0based}`).join(", ") : "None";
+      const kStr = Object.entries(bs.repeated_kmers || {}).map(([k, arr]) => `${k}-mers: ${arr.slice(0, 5).map((x) => `${x.kmer}(×${x.count})`).join(", ")}`).join(" | ") || "None";
+      bioHtml += `<div style="margin-bottom:8px"><b>Homopolymers:</b> ${esc(hpStr)}<br/><b>Repeated k-mers:</b> ${esc(kStr)}</div>`;
+      bioHtml += renderTable(["Symbol", "Name / Code", "Count", "%"], bs.composition.map((c) => [`<code>${esc(c.symbol)}</code>`, esc(c.label), c.count, `${c.pct}%`]));
+      if (d.benchmarks) {
+        bioHtml += `<div style="margin:10px 0 4px"><b>6 Predefined Biological &amp; Text Benchmark Cases:</b></div>` +
+          renderTable(["Case", "Original", "Type", "BWT(L)", "Idx", "Runs", "Status"], d.benchmarks.map((b) => [
+            esc(b.title), `<code>${esc(b.original)}</code>`, b.type, `<code>${esc(b.bwt)}</code>`, b.primary_index, b.bwt_runs,
+            `<span class="badge ${b.passed ? "badge-ok" : "badge-bad"}">${b.passed ? "PASS" : "FAIL"}</span>`,
+          ]));
+      }
+      $("bwt-bio-out").innerHTML = bioHtml;
+    }
+  }
+
   $("btn-bwt").addEventListener("click", async () => {
     try {
-      const d = await apiPost("/api/assembly/bwt", { text: $("bwt-text").value, pattern: $("bwt-pat").value, raw_text: $("bwt-raw").value === "true" });
-      $("bwt-out").textContent = `BWT(L): ${d.bwt} (Runs: ${d.bwt_runs} vs Len: ${d.text_length})\nFirst(F): ${d.first_column}\nMatches: ${d.match_count} @ [${d.match_positions_1based.join(", ")}]\n\nBackward Search:\n` +
-        d.fm_steps.map((s) => `char='${s.char}' -> [${s.top}, ${s.bottom}) (count=${s.range_size})`).join("\n");
-      $("bwt-mat-out").textContent = d.bwt_matrix
-        ? d.bwt_matrix.map((row, idx) => `${String(idx).padStart(2)} [SA=${String(d.suffix_array[idx]).padStart(2)}]  ${row[0]} | ${row.slice(1, -1)} | ${row[row.length - 1]}`).join("\n")
-        : "Rotation matrix shown for strings <= 29 chars.";
+      const seqType = $("bwt-raw").value;
+      const d = await apiPost("/api/assembly/bwt", { text: $("bwt-text").value, pattern: $("bwt-pat").value, seq_type: seqType, raw_text: seqType === "TEXT" });
+      $("bwt-dec-str").value = d.bwt;
+      $("bwt-dec-pidx").value = d.primary_index;
+      renderBwtFullResult(d);
+    } catch (e) { showErr(e.message); }
+  });
+
+  $("btn-bwt-bench").addEventListener("click", async () => {
+    try {
+      const seqType = $("bwt-raw").value;
+      const d = await apiPost("/api/assembly/bwt", { text: $("bwt-text").value, pattern: $("bwt-pat").value, seq_type: seqType, raw_text: seqType === "TEXT", run_benchmarks: true });
+      renderBwtFullResult(d);
+    } catch (e) { showErr(e.message); }
+  });
+
+  $("btn-bwt-decode").addEventListener("click", async () => {
+    try {
+      const pidxRaw = $("bwt-dec-pidx").value.trim();
+      const d = await apiPost("/api/assembly/bwt/decode", { bwt: $("bwt-dec-str").value, primary_index: pidxRaw === "" ? null : parseInt(pidxRaw, 10) });
+      $("bwt-dec-out").innerHTML =
+        `<div><b>Reconstructed Sequence:</b> <code style="font-size:13px">${esc(d.decoded)}</code> · <b>F:</b> <code>${esc(d.first_column)}</code> · <b>Primary Idx:</b> ${d.primary_index}</div>` +
+        `<div style="margin-top:8px">` + renderTable(["Step", "Row", "F_Rank", "L_Rank", "Next LF", "Suffix Recovered"], d.decode_trace.slice(0, 16).map((t) => [
+          t.step, t.row, t.f_token, t.l_token, t.next_lf, `<code>${esc(t.suffix_fwd)}</code>`,
+        ])) + `</div>`;
     } catch (e) { showErr(e.message); }
   });
 
@@ -1219,23 +1576,23 @@
     },
     {
       title: "Gibbs Sampling & EM Motif Discovery",
-      tags: "gibbs motif pwm logo sequence step",
-      formula: "Weight(w) = Π P_motif(w_j) / P_bg(w_j)",
-      ref: "Lawrence et al. (1993); Bailey & Elkan (1994)",
-      summary: "Iteratively holds out one sequence, builds a (N-1) PWM + background ratio, and samples a new motif window. Scrub the Step slider to inspect each draw.",
-      bioAction: () => { switchModule("mod-motif"); $("motif-mode-bio").click(); $("btn-motif").click(); },
+      tags: "gibbs motif pwm logo sequence step log-odds derivation",
+      formula: "R(w) = Π Q_j(w_j) / P_bg(w_j)   |   L = Σ log₂ R(w_i)",
+      ref: "Lawrence et al. (1993); Rouchka (2008); Bailey & Elkan (1994)",
+      summary: "Holds out one sequence, builds a Laplace-smoothed PWM with background odds, samples with patience early-stopping / β-annealing, and dumps the full Step-1 arithmetic derivation.",
+      bioAction: () => { switchModule("mod-motif"); $("btn-motif-lecture").click(); $("btn-motif").click(); },
       sandboxLabel: "Noisy Log Pattern",
       sandboxAction: () => { switchModule("mod-motif"); $("motif-mode-text").click(); $("btn-motif").click(); },
     },
     {
-      title: "Monte Carlo, Simulated Annealing & MCMC",
-      tags: "monte carlo tsp ising pi mcmc folding gillespie",
-      formula: "P_accept = min(1, exp(−ΔE / T))",
-      ref: "Metropolis et al. (1953); Gillespie (1977)",
-      summary: "Metropolis-Hastings accepts uphill moves with probability exp(-dE/T). Covers HP protein folding, Gillespie SSA, TSP 2-opt, 2D Ising (Tc=2.269), and Pi.",
-      bioAction: () => { switchModule("mod-mc"); $("btn-mc-fold").click(); },
-      sandboxLabel: "TSP Annealing",
-      sandboxAction: () => { switchModule("mod-mc"); document.querySelector('#mod-mc .subtab[data-tab="mc-tsp"]').click(); $("btn-tsp-run").click(); },
+      title: "Monte Carlo Suite: 3D REMC, Tau-Leaping & Classical MC",
+      tags: "monte carlo remc sasa tau leaping telegraph antithetic diffusion permutation",
+      formula: "P_swap = min(1, e^((βᵢ−βⱼ)(Eᵢ−Eⱼ)))  |  MSD = 2dDt  |  R̂ < 1.05",
+      ref: "Metropolis et al. (1953); Gillespie (1977); Shrake & Rupley (1973); Gelman & Rubin (1992)",
+      summary: "2D Lattice & 3D Off-Lattice REMC (with Rodrigues pivots, C_v, Volume & SASA), Telegraph Tau-Leaping vs SSA, Antithetic Integration, Brownian MSD, Permutation tests & R-hat/ESS.",
+      bioAction: () => { switchModule("mod-mc"); $("mc-hp-mode").value = "offlattice_3d_remc"; $("btn-mc-fold").click(); },
+      sandboxLabel: "Antithetic Integration",
+      sandboxAction: () => { switchModule("mod-mc"); document.querySelector('#mod-mc .subtab[data-tab="mc-pi"]').click(); $("mc-app-mode").value = "integration"; $("btn-pi-run").click(); },
     },
     {
       title: "AlphaFold 3, Variant DMS & Inverse Folding",
@@ -1287,6 +1644,26 @@
       sandboxLabel: "A* Pathfinding Grid",
       sandboxAction: () => { switchModule("mod-algolab"); document.querySelector('#mod-algolab .subtab[data-tab="algo-pf-tab"]').click(); runPathfind(); },
     },
+    {
+      title: "Burrows-Wheeler Transform, Inverse BWT & FM-Index",
+      tags: "bwt ibwt lf-mapping fm-index rle suffix array occ c-table banana dna",
+      formula: "LF[i] = C[L[i]] + rank₀(L[i])   |   [s', e') = [C[c]+Occ(c,s−1), C[c]+Occ(c,e))",
+      ref: "Burrows & Wheeler (1994); Ferragina & Manzini (2000); Li & Durbin (2009)",
+      summary: "Sentinel-sorted cyclic rotations, C-table, O(N) LF-Mapping backward reconstruction, Occ checkpoints, RLE compression stats, and 6 benchmark round-trip checks.",
+      bioAction: () => { switchModule("mod-rna-asm"); document.querySelector('#mod-rna-asm .subtab[data-tab="asm-bwt-tab"]').click(); $("btn-bwt-bench").click(); },
+      sandboxLabel: "Inverse BWT Decode",
+      sandboxAction: () => { switchModule("mod-rna-asm"); document.querySelector('#mod-rna-asm .subtab[data-tab="asm-bwt-tab"]').click(); $("btn-bwt-decode").click(); },
+    },
+    {
+      title: "Bayesian K2P Phylogenetic MCMC & Convergence",
+      tags: "phylo nj upgma dnds kimura k2p bayesian mcmc rhat ess hpd acf",
+      formula: "d_JC = −¾ ln(1 − ⁴⁄₃ p)  |  log-scale θ* = θe^ε  |  R̂ < 1.05",
+      ref: "Saitou & Nei (1987); Kimura (1980); Gelman & Rubin (1992)",
+      summary: "NJ/UPGMA trees, Nei-Gojobori dN/dS, and 4-chain Bayesian K2P MCMC estimating joint posterior (d, κ) with Split R-hat, Geyer ESS, 95% HPD & ACF decay.",
+      bioAction: () => { switchModule("mod-phylo"); $("btn-k2p-mcmc").click(); },
+      sandboxLabel: "Language Cognate NJ",
+      sandboxAction: () => { switchModule("mod-phylo"); $("btn-phylo-lang").click(); $("btn-phylo").click(); },
+    },
   ];
 
   function renderDocs(filter = "") {
@@ -1320,8 +1697,14 @@
     renderModalsContent();
     initViewer();
     renderDocs();
-    fetch("/api/health").then((r) => r.json()).then((j) => {
-      if (j.ok) $("server-status").innerHTML = `<span class="status-dot"></span>${j.data.modules.length} Modules`;
-    }).catch(() => { $("server-status").innerHTML = `<span class="status-dot" style="background:var(--bad)"></span>Offline`; });
+    if (window.HelixForgeLocalEngine) {
+      window.HelixForgeLocalEngine.handle("/api/health", {}).then((d) => {
+        $("server-status").innerHTML = `<span class="status-dot"></span>${d.modules.length} Modules (Standalone)`;
+      });
+    } else {
+      fetch("/api/health").then((r) => r.json()).then((j) => {
+        if (j.ok) $("server-status").innerHTML = `<span class="status-dot"></span>${j.data.modules.length} Modules`;
+      }).catch(() => { $("server-status").innerHTML = `<span class="status-dot" style="background:var(--bad)"></span>Offline`; });
+    }
   });
 })();

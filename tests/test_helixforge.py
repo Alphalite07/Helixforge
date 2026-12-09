@@ -24,14 +24,33 @@ from engine.genomics import (
     restriction_digest,
 )
 from engine.hmm import HMM_PRESETS, baum_welch_train, build_profile_hmm, forward_backward, viterbi_decode
-from engine.montecarlo import gillespie_ssa, hp_lattice_folding_mc, mcmc_jukes_cantor
-from engine.motif import em_motif_finder, gibbs_motif_sampler
+from engine.montecarlo import (
+    bayesian_phylo_k2p_mcmc,
+    gillespie_ssa,
+    hp_lattice_folding_mc,
+    mcmc_jukes_cantor,
+    off_lattice_protein_remc,
+)
+from engine.motif import em_motif_finder, generate_planted_motif_benchmark, gibbs_motif_sampler
 from engine.ngs_gwas import call_variants_pileup, chipseq_peak_caller, gwas_manhattan
 from engine.omics_ml import cluster_sequences_kmer, differential_expression_volcano, run_pca_clustering
 from engine.phylogenetics import build_phylogenetic_tree, calculate_dn_ds
 from engine.protein_design import inverse_folding_design, simulate_verlet_md
-from engine.rna_assembly import analyze_smiles, bwt_fm_search, de_bruijn_assemble, fold_rna_mfe, population_genetics_sim
-from engine.sandbox_mc import ising_model_2d, mcmc_2d_sampler, monte_carlo_pi, tsp_simulated_annealing
+from engine.rna_assembly import (
+    analyze_smiles,
+    bwt_decode,
+    bwt_fm_search,
+    de_bruijn_assemble,
+    fold_rna_mfe,
+    population_genetics_sim,
+)
+from engine.sandbox_mc import (
+    ising_model_2d,
+    mc_applications,
+    mcmc_2d_sampler,
+    monte_carlo_pi,
+    tsp_simulated_annealing,
+)
 from engine.structural_pro import (
     compute_af3_complex_metrics,
     deep_mutational_scan,
@@ -131,6 +150,27 @@ class TestBioEngines(unittest.TestCase):
 
         m2 = mcmc_2d_sampler("bimodal", steps=400)
         self.assertGreater(m2["acceptance_rate"], 0.1)
+        self.assertIn("rhat_x", m2["diagnostics"])
+
+        remc = off_lattice_protein_remc("HPHPPHHPHPPHPHHPPHPH", steps=250)
+        self.assertGreater(remc["molecular_sasa"], 0)
+        self.assertGreater(remc["molecular_volume"], 0)
+
+        tau_res = gillespie_ssa("telegraph_autoreg", t_max=40.0, solver="compare")
+        self.assertIsNotNone(tau_res["tau_trajectory"])
+        self.assertIn("mRNA", tau_res["fano_factors"])
+
+        k2p = bayesian_phylo_k2p_mcmc(simulate=True, n_steps=500, burn_in=100)
+        self.assertGreater(k2p["ess_d"], 0)
+        self.assertEqual(len(k2p["d_hpd"]), 2)
+
+        int_app = mc_applications("integration", samples=2000)
+        self.assertGreater(int_app["variance_reduction_factor"], 1.5)
+        bm = generate_planted_motif_benchmark(n_seqs=6, seq_len=40)
+        self.assertEqual(len(bm["sequences"]), 6)
+
+        ibwt = bwt_decode("ANNB$AA", primary_index=4)
+        self.assertEqual(ibwt["decoded"], "BANANA")
 
     def test_structural_pro_and_af3(self) -> None:
         samples = get_sample_structures()
@@ -274,7 +314,13 @@ class TestHelixForgeAPI(AsyncHTTPTestCase):
         self.post_json("/api/phylo/dnds", {"cds1": "ATGAAAGGGCCCTTT", "cds2": "ATGAAGGGGCCCTTC"})
         self.post_json("/api/rna/fold", {"sequence": "GGGAAACCC"})
         self.post_json("/api/assembly/debruijn", {"reads": "ATGGCA\nTGGCAT\nGGCATT", "k": 4})
-        self.post_json("/api/assembly/bwt", {"text": "BANANA", "pattern": "ANA", "raw_text": True})
+        self.post_json("/api/assembly/bwt", {"text": "BANANA", "pattern": "ANA", "raw_text": True, "run_benchmarks": True})
+        self.post_json("/api/assembly/bwt/decode", {"bwt": "ANNB$AA", "primary_index": 4})
+        self.post_json("/api/motif/benchmark", {"n_seqs": 6, "seq_len": 40})
+        self.post_json("/api/mc/fold", {"mode": "offlattice_3d_remc", "sequence": "HPHPPHHPHPPH", "steps": 200})
+        self.post_json("/api/mc/gillespie", {"model": "telegraph_autoreg", "solver": "compare", "t_max": 30})
+        self.post_json("/api/mc/applications", {"mode": "integration", "samples": 1000})
+        self.post_json("/api/mc/phylo_k2p", {"simulate": True, "n_steps": 450, "burn_in": 100})
         self.post_json("/api/popgen/sim", {"obs_aa": 25, "obs_ab": 50, "obs_bb": 25})
         self.post_json("/api/chem/smiles", {"smiles": "CN1C=NC2=C1C(=O)N(C(=O)N2C)C"})
         self.post_json("/api/ngs/variants", {"reference": "ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAG", "reads": "ATGGAGGAGCCGCAATCAGATCCTAG\nGAGGAGCCGCAATCAGATCCTAGCGT"})
