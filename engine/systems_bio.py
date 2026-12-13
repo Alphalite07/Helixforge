@@ -110,6 +110,32 @@ def simulate_ode_rk4(model: str = "repressilator", t_max: float = 40.0, params: 
             return [alpha * x - beta * x * z, delta * x * z - gamma * z]
 
         extra = {"equilibrium_prey": round(gamma / delta, 2), "equilibrium_predator": round(alpha / beta, 2)}
+    elif model == "genetic_toggle_switch":
+        # Gardner, Cantor & Collins (2000) mutually repressing toggle switch.
+        species = ["Repressor_U", "Repressor_V"]
+        y = [float(p.get("u0", 0.2)), float(p.get("v0", 5.5))]
+        alpha1 = float(p.get("alpha1", 6.0))
+        alpha2 = float(p.get("alpha2", 6.0))
+        beta_hill = float(p.get("hill_n", 3.0))
+
+        def rhs(_t: float, st: list[float]) -> list[float]:
+            u, v = max(0.0, st[0]), max(0.0, st[1])
+            return [
+                alpha1 / (1.0 + v ** beta_hill) - u,
+                alpha2 / (1.0 + u ** beta_hill) - v,
+            ]
+
+        extra = {
+            "alpha1": alpha1,
+            "alpha2": alpha2,
+            "hill_n": beta_hill,
+            "bistable": True,
+            "fixed_points": [
+                {"u": round(alpha1, 2), "v": 0.0, "type": "stable (U high / V low)"},
+                {"u": 0.0, "v": round(alpha2, 2), "type": "stable (U low / V high)"},
+                {"u": 1.0, "v": 1.0, "type": "unstable saddle (separatrix)"},
+            ],
+        }
     else:
         # Elowitz & Leibler Repressilator (3-gene oscillating circuit: LacI -> TetR -> cI -> LacI)
         species = ["LacI", "TetR", "cI"]
@@ -145,3 +171,106 @@ def simulate_ode_rk4(model: str = "repressilator", t_max: float = 40.0, params: 
         t += dt
 
     return {"model": model, "species": species, "t_max": t_max, "extra": extra, "trajectory": traj}
+
+
+def _phase_rhs(model: str, params: dict[str, float]) -> tuple[list[str], Any]:
+    """Return species names and a two-variable right-hand side for the phase plane."""
+    p = params or {}
+    if model == "genetic_toggle_switch":
+        alpha1 = float(p.get("alpha1", 6.0))
+        alpha2 = float(p.get("alpha2", 6.0))
+        hill = float(p.get("hill_n", 3.0))
+
+        def rhs(x: float, y: float) -> tuple[float, float]:
+            return (alpha1 / (1.0 + max(y, 0.0) ** hill) - x, alpha2 / (1.0 + max(x, 0.0) ** hill) - y)
+
+        return ["Repressor_U", "Repressor_V"], rhs
+
+    alpha = float(p.get("alpha", 0.9))
+    beta = float(p.get("beta", 0.05))
+    delta = float(p.get("delta", 0.025))
+    gamma = float(p.get("gamma", 0.6))
+
+    def rhs(x: float, y: float) -> tuple[float, float]:
+        return (alpha * x - beta * x * y, delta * x * y - gamma * y)
+
+    return ["Prey", "Predator"], rhs
+
+
+def phase_plane(model: str = "genetic_toggle_switch", grid: int = 21, x_max: float | None = None, y_max: float | None = None, params: dict[str, float] | None = None) -> dict[str, Any]:
+    """Vector field, nullclines and equilibrium points for 2-variable systems."""
+    p = params or {}
+    names, rhs = _phase_rhs(model, p)
+    n = max(9, min(int(grid), 41))
+    if model == "genetic_toggle_switch":
+        x_max = x_max or float(p.get("alpha1", 6.0)) * 1.3
+        y_max = y_max or float(p.get("alpha2", 6.0)) * 1.3
+    else:
+        x_max = x_max or 70.0
+        y_max = y_max or 22.0
+    x_max = max(1e-3, float(x_max))
+    y_max = max(1e-3, float(y_max))
+
+    field: list[dict[str, float]] = []
+    for i in range(n):
+        x = x_max * i / (n - 1)
+        for j in range(n):
+            y = y_max * j / (n - 1)
+            dx, dy = rhs(x, y)
+            field.append({
+                "x": round(x, 4),
+                "y": round(y, 4),
+                "dx": round(dx, 4),
+                "dy": round(dy, 4),
+            })
+
+    # Nullclines: dx/dt = 0 (x-nullcline) and dy/dt = 0 (y-nullcline).
+    x_null: list[list[float]] = []
+    y_null: list[list[float]] = []
+    steps = 60
+    for k in range(steps + 1):
+        val = (x_max if model == "genetic_toggle_switch" else y_max) * k / steps
+        if model == "genetic_toggle_switch":
+            # x-nullcline: x = alpha1 / (1 + y^n) parametrised by y = val
+            y = val
+            x = float(p.get("alpha1", 6.0)) / (1.0 + y ** float(p.get("hill_n", 3.0)))
+            x_null.append([round(x, 4), round(y, 4)])
+            x2 = val
+            y2 = float(p.get("alpha2", 6.0)) / (1.0 + x2 ** float(p.get("hill_n", 3.0)))
+            y_null.append([round(x2, 4), round(y2, 4)])
+        else:
+            # Lotka-Volterra: x-nullcline x = gamma/delta; y-nullcline x = alpha/beta
+            y = val
+            x_null.append([round(float(p.get("gamma", 0.6)) / float(p.get("delta", 0.025)), 4), round(y, 4)])
+            x2 = val
+            y_null.append([round(x2, 4), round(float(p.get("alpha", 0.9)) / float(p.get("beta", 0.05)), 4)])
+
+    equilibria: list[dict[str, Any]] = []
+    if model == "genetic_toggle_switch":
+        alpha1 = float(p.get("alpha1", 6.0))
+        alpha2 = float(p.get("alpha2", 6.0))
+        equilibria = [
+            {"u": round(alpha1, 3), "v": 0.0, "stability": "stable"},
+            {"u": 0.0, "v": round(alpha2, 3), "stability": "stable"},
+            {"u": 1.0, "v": 1.0, "stability": "unstable saddle"},
+        ]
+    else:
+        eq_prey = float(p.get("gamma", 0.6)) / float(p.get("delta", 0.025))
+        eq_pred = float(p.get("alpha", 0.9)) / float(p.get("beta", 0.05))
+        equilibria = [
+            {"x": round(eq_prey, 3), "y": round(eq_pred, 3), "stability": "neutral centre"},
+            {"x": 0.0, "y": 0.0, "stability": "unstable saddle"},
+        ]
+
+    return {
+        "model": model,
+        "species": names,
+        "x_max": round(x_max, 3),
+        "y_max": round(y_max, 3),
+        "grid": n,
+        "field": field,
+        "x_nullcline": x_null,
+        "y_nullcline": y_null,
+        "equilibria": equilibria,
+        "axes": {"x": names[0], "y": names[1]},
+    }

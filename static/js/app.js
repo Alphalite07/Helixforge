@@ -23,6 +23,7 @@
     "mod-rna-asm": ["RNA Folding, De Bruijn & BWT", "Zuker/Nussinov MFE Arcs, De Bruijn Contigs & BWT Cyclic Matrix"],
     "mod-algolab": ["CS & Graph Algo Lab", "Aho-Corasick Multi-Pattern Automaton & A* vs Dijkstra Pathfinding"],
     "mod-pop-chem": ["PopGen & Cheminformatics", "Hardy-Weinberg Equilibrium, Wright-Fisher Drift & SMILES Lipinski Rules"],
+    "mod-course": ["Course Tracks", "Four study tracks, learning objectives, recommended presets & saved progress"],
     "mod-docs": ["Docs & Cookbook", "Algorithm Reference, Equations & 1-Click Worked Examples"],
   };
 
@@ -473,6 +474,7 @@
     showErr("");
     const sb = $("sidebar");
     if (sb) sb.classList.remove("mobile-open");
+    if ($("sidebar-backdrop")) $("sidebar-backdrop").classList.remove("open");
     if (modId === "mod-chimerax" && viewer3d && !viewer3d.structure) {
       loadSampleStructure("1UBQ_AF");
     }
@@ -483,6 +485,9 @@
     document.documentElement.setAttribute("data-theme", theme);
     $("theme-label").textContent = theme === "light" ? "Dark" : "Paper";
     localStorage.setItem("helixforge-theme", theme);
+    // Canvas-based charts cannot follow CSS variables; repaint them now.
+    // (Not inside rAF: background tabs throttle frames and the charts would stay stale.)
+    window.dispatchEvent(new CustomEvent("hf:theme", { detail: { theme } }));
   }
   $("btn-theme-toggle").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -506,7 +511,8 @@
   }
   function toggleSidebar() {
     if (window.innerWidth <= 900) {
-      $("sidebar").classList.toggle("mobile-open");
+      const open = $("sidebar").classList.toggle("mobile-open");
+      if ($("sidebar-backdrop")) $("sidebar-backdrop").classList.toggle("open", open);
     } else {
       const shell = $("app-shell");
       setSidebarCollapsed(!shell.classList.contains("sidebar-collapsed"));
@@ -514,6 +520,12 @@
   }
   if ($("btn-sidebar-toggle")) {
     $("btn-sidebar-toggle").addEventListener("click", toggleSidebar);
+  }
+  if ($("sidebar-backdrop")) {
+    $("sidebar-backdrop").addEventListener("click", () => {
+      $("sidebar").classList.remove("mobile-open");
+      $("sidebar-backdrop").classList.remove("open");
+    });
   }
 
   // Modals (Command Palette, References, Help)
@@ -529,22 +541,83 @@
     if ($("ref-backdrop")) $("ref-backdrop").classList.remove("open");
     if ($("help-backdrop")) $("help-backdrop").classList.remove("open");
   }
+  let cmdActiveIdx = 0;
+  let cmdEntries = [];
+
+  function cmdHighlight(text, query) {
+    if (!query) return esc(text);
+    const i = text.toLowerCase().indexOf(query);
+    if (i < 0) return esc(text);
+    return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + query.length)) + "</mark>" + esc(text.slice(i + query.length));
+  }
+
+  function setCmdActive(idx) {
+    if (!cmdEntries.length) return;
+    cmdActiveIdx = Math.max(0, Math.min(cmdEntries.length - 1, idx));
+    document.querySelectorAll("#cmd-list .cmd-item").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.idx) === cmdActiveIdx);
+    });
+    const active = document.querySelector("#cmd-list .cmd-item.active");
+    if (active) active.scrollIntoView({ block: "nearest" });
+  }
+
   function renderCmdList(q) {
     const query = q.trim().toLowerCase();
     const list = $("cmd-list");
     list.innerHTML = "";
+    cmdEntries = [];
+    const push = (category, title, sub, action) => {
+      if (query && !title.toLowerCase().includes(query) && !String(sub).toLowerCase().includes(query)) return;
+      cmdEntries.push({ category, title, sub, action });
+    };
     Object.entries(MOD_META).forEach(([id, [title, sub]]) => {
-      if (query && !title.toLowerCase().includes(query) && !sub.toLowerCase().includes(query)) return;
+      push("Workspace", title, sub, () => { switchModule(id); closeCmdPalette(); });
+    });
+    // Courseware entries: algorithms, tracks, glossary terms and actions.
+    (window.HelixCourseIndex || []).forEach((entry) => {
+      const sub = String(entry.sub || "");
+      const category = sub.startsWith("Course") || sub.startsWith("Track unit")
+        ? "Course"
+        : sub.startsWith("Algorithm")
+          ? "Algorithms"
+          : sub.startsWith("Glossary")
+            ? "Glossary"
+            : "Actions";
+      push(category, entry.title, sub, () => { entry.action(); closeCmdPalette(); });
+    });
+    cmdEntries = cmdEntries.slice(0, 60);
+    if (!cmdEntries.length) {
+      list.innerHTML = `<div class="cmd-empty">No match for “${esc(q)}”. Try “Viterbi”, “BWT”, “track” or “PAE”.</div>`;
+      return;
+    }
+    cmdActiveIdx = 0;
+    let lastCat = "";
+    cmdEntries.forEach((entry, idx) => {
+      if (entry.category !== lastCat) {
+        lastCat = entry.category;
+        const head = document.createElement("div");
+        head.className = "cmd-group-label";
+        head.textContent = entry.category;
+        list.appendChild(head);
+      }
       const btn = document.createElement("button");
-      btn.className = "cmd-item";
-      btn.innerHTML = `<span><b>${esc(title)}</b></span><span class="cmd-item-sub">${esc(sub.slice(0, 48))}</span>`;
-      btn.addEventListener("click", () => { switchModule(id); closeCmdPalette(); });
+      btn.type = "button";
+      btn.className = "cmd-item" + (idx === 0 ? " active" : "");
+      btn.dataset.idx = String(idx);
+      btn.innerHTML = `<span><b>${cmdHighlight(entry.title, query)}</b></span><span class="cmd-item-sub">${esc(String(entry.sub || "").slice(0, 52))}</span>`;
+      btn.addEventListener("click", entry.action);
+      btn.addEventListener("mousemove", () => setCmdActive(idx));
       list.appendChild(btn);
     });
   }
   $("btn-open-cmd").addEventListener("click", openCmdPalette);
   $("cmd-backdrop").addEventListener("click", (e) => { if (e.target === $("cmd-backdrop")) closeCmdPalette(); });
   $("cmd-input").addEventListener("input", (e) => renderCmdList(e.target.value));
+  $("cmd-input").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setCmdActive(cmdActiveIdx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setCmdActive(cmdActiveIdx - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); const entry = cmdEntries[cmdActiveIdx]; if (entry) entry.action(); }
+  });
 
   if ($("btn-open-refs")) $("btn-open-refs").addEventListener("click", () => $("ref-backdrop").classList.add("open"));
   if ($("btn-close-refs")) $("btn-close-refs").addEventListener("click", () => $("ref-backdrop").classList.remove("open"));
@@ -1131,6 +1204,7 @@
     viewer3d.style = $("cx-style").value; viewer3d.colorMode = $("cx-color").value;
     viewer3d.setStructure(d);
     $("cx-struct-meta").textContent = `${d.title || "Structure"} | ${d.residue_count} res | ${d.atom_count} atoms`;
+    window.__hfSelectResidue = (resseq, chain) => logCx(viewer3d.runCommand(`select :${chain && chain !== "A" ? chain + "/" : ""}${resseq}`));
     BioViz.renderRamachandran($("cx-rama-viz"), d.ramachandran || []);
     BioViz.renderHeatmap($("cx-cmap-viz"), d.contact_map || [], "CA Contact Map (Å)", true);
     const chips = (d.backbone || []).slice(0, 140).map((b) => `<span class="aa-chip ss-${b.ss}" title="${b.chain}:${b.resname}${b.resseq} pLDDT=${b.bfactor}">${b.aa}</span>`).join("");

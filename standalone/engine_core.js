@@ -176,6 +176,138 @@
     return au === bu ? match : mismatch;
   }
 
+  /* ---------------- Substitution Matrix Explorer ---------------- */
+  const AA_BACKGROUND_FREQ = {
+    A: 0.074, R: 0.052, N: 0.045, D: 0.054, C: 0.025, Q: 0.034, E: 0.054, G: 0.074, H: 0.026, I: 0.068,
+    L: 0.099, K: 0.058, M: 0.025, F: 0.047, P: 0.039, S: 0.057, T: 0.051, W: 0.013, Y: 0.032, V: 0.073,
+  };
+
+  function substitutionMatrixExplorer(name = "blosum62") {
+    const key = String(name || "blosum62").toLowerCase() === "pam250" ? "pam250" : "blosum62";
+    const mat = key === "pam250" ? PAM250 : BLOSUM62;
+    const label = key === "pam250" ? "PAM250 (percent accepted mutation, 250 MY)" : "BLOSUM62 (blocks, 62% identity clustering)";
+    const order = BLOSUM62_ORDER.split("");
+    const p = AA_BACKGROUND_FREQ;
+    const matrix = [], cells = [];
+    for (const a of order) {
+      const row = [];
+      for (const b of order) {
+        const s = mat[a + b] ?? 0;
+        row.push(s);
+        const bits = s / 2;
+        const pI = p[a] ?? 0.05, pJ = p[b] ?? 0.05;
+        cells.push({ row: a, col: b, score: s, bits: roundN(bits, 2), odds: roundN(Math.pow(2, bits), 3), expected_pair_freq: roundN(Math.min(1, pI * pJ * Math.pow(2, bits)), 4) });
+      }
+      matrix.push(row);
+    }
+    const flat = matrix.flat();
+    const expectedScore = order.reduce((acc, a, i) => acc + order.reduce((s2, b, j) => s2 + (p[a] ?? 0.05) * (p[b] ?? 0.05) * matrix[i][j], 0), 0);
+    let informationBits = 0;
+    order.forEach((a, i) => order.forEach((b, j) => {
+      const bits = matrix[i][j] / 2;
+      informationBits += (p[a] ?? 0.05) * (p[b] ?? 0.05) * Math.pow(2, bits) * bits;
+    }));
+    return {
+      name: key, label, order, matrix,
+      diagonal: order.map((a) => mat[a + a] ?? 0),
+      min_score: Math.min(...flat), max_score: Math.max(...flat),
+      mean_score: roundN(flat.reduce((a, b) => a + b, 0) / flat.length, 3),
+      expected_score: roundN(expectedScore, 3),
+      information_bits: roundN(informationBits, 3),
+      most_frequent_residue: order.reduce((best, a) => ((p[a] ?? 0) > (p[best] ?? 0) ? a : best), order[0]),
+      background_freq: Object.fromEntries(order.map((a) => [a, p[a] ?? 0.05])),
+      cells,
+      formula: "score_ij = 2 * log2( q_ij / (p_i * p_j) )  [half-bit units]",
+    };
+  }
+
+  /* ---------------- Karlin-Altschul Statistics ---------------- */
+  const KARLIN_ALTSCHUL_PARAMS = {
+    blastp: { lambda: 0.318, K: 0.134, H: 0.40, matrix: "BLOSUM62, gap 11/1" },
+    blastn: { lambda: 1.33, K: 0.621, H: 0.78, matrix: "blastn reward 2 / penalty -3" },
+  };
+
+  function karlinAltschulStats(rawScore = 50, queryLength = 100, dbLength = 5000000, program = "blastp", evalueCutoff = 10) {
+    const prog = String(program).toLowerCase() === "blastn" ? "blastn" : "blastp";
+    const params = KARLIN_ALTSCHUL_PARAMS[prog];
+    const lam = params.lambda, kStat = params.K, hStat = params.H;
+    const m = Math.max(1, Math.round(queryLength)), n = Math.max(1, Math.round(dbLength));
+    const score = +rawScore, ln2 = Math.log(2);
+    const bitScore = (lam * score - Math.log(kStat)) / ln2;
+    const eValue = m * n * Math.exp(-lam * score);
+    const requiredRaw = (Math.log(m * n / Math.max(evalueCutoff, 1e-300)) + Math.log(kStat)) / lam;
+    const requiredBit = Math.log(m * n / Math.max(evalueCutoff, 1e-300)) / ln2;
+    const maxScore = Math.max(score * 2, requiredRaw * 1.3, 40);
+    const scoreCurve = [];
+    for (let step = 0; step <= 40; step++) {
+      const s = roundN((maxScore * step) / 40, 2);
+      const e = m * n * Math.exp(-lam * s);
+      scoreCurve.push({ raw_score: s, e_value: Number(e.toPrecision(3)), neg_log10_e: roundN(-Math.log10(Math.max(e, 1e-300)), 3) });
+    }
+    const dbCurve = [];
+    for (let expo = 2; expo <= 10; expo++) {
+      const d = Math.pow(10, expo);
+      const e = m * d * Math.exp(-lam * score);
+      dbCurve.push({ db_length: d, e_value: Number(e.toPrecision(3)), neg_log10_e: roundN(-Math.log10(Math.max(e, 1e-300)), 3) });
+    }
+    const verdict = eValue <= evalueCutoff
+      ? "Significant hit at the chosen E-value cutoff"
+      : (eValue <= 10 ? "Suggestive hit; confirm with a larger database or profile method" : "Not significant; score is consistent with random chance");
+    return {
+      program: prog, lambda: lam, k: kStat, h: hStat, scoring_scheme: params.matrix,
+      raw_score: score, query_length: m, db_length: n, search_space: m * n,
+      bit_score: roundN(bitScore, 2), e_value: Number(eValue.toPrecision(3)),
+      p_value: Number((1 - Math.exp(-Math.min(eValue, 50))).toPrecision(3)),
+      evalue_cutoff: evalueCutoff, required_bit_score: roundN(requiredBit, 2), required_raw_score: roundN(requiredRaw, 2),
+      verdict, score_curve: scoreCurve, db_curve: dbCurve,
+      formula: "S' = (lambda*S - ln K)/ln2   |   E = m*n*exp(-lambda*S)",
+    };
+  }
+
+  /* ---------------- Phase Plane & Nullclines ---------------- */
+  function phasePlane(model = "genetic_toggle_switch", grid = 21, xMax = null, yMax = null, params = {}) {
+    const p = params || {};
+    let names, rhs;
+    if (model === "genetic_toggle_switch") {
+      const alpha1 = +(p.alpha1 ?? 6), alpha2 = +(p.alpha2 ?? 6), hill = +(p.hill_n ?? 3);
+      names = ["Repressor_U", "Repressor_V"];
+      rhs = (x, y) => [alpha1 / (1 + Math.pow(Math.max(y, 0), hill)) - x, alpha2 / (1 + Math.pow(Math.max(x, 0), hill)) - y];
+    } else {
+      const alpha = +(p.alpha ?? 0.9), beta = +(p.beta ?? 0.05), delta = +(p.delta ?? 0.025), gamma = +(p.gamma ?? 0.6);
+      names = ["Prey", "Predator"];
+      rhs = (x, y) => [alpha * x - beta * x * y, delta * x * y - gamma * y];
+    }
+    const n = Math.max(9, Math.min(Math.round(grid), 41));
+    const xm = Math.max(1e-3, +(xMax ?? (model === "genetic_toggle_switch" ? +(p.alpha1 ?? 6) * 1.3 : 70)));
+    const ym = Math.max(1e-3, +(yMax ?? (model === "genetic_toggle_switch" ? +(p.alpha2 ?? 6) * 1.3 : 22)));
+    const field = [];
+    for (let i = 0; i < n; i++) {
+      const x = (xm * i) / (n - 1);
+      for (let j = 0; j < n; j++) {
+        const y = (ym * j) / (n - 1);
+        const [dx, dy] = rhs(x, y);
+        field.push({ x: roundN(x, 4), y: roundN(y, 4), dx: roundN(dx, 4), dy: roundN(dy, 4) });
+      }
+    }
+    const xNull = [], yNull = [];
+    const steps = 60;
+    for (let k = 0; k <= steps; k++) {
+      const val = (model === "genetic_toggle_switch" ? xm : ym) * k / steps;
+      if (model === "genetic_toggle_switch") {
+        const hill = +(p.hill_n ?? 3);
+        xNull.push([roundN(+(p.alpha1 ?? 6) / (1 + Math.pow(val, hill)), 4), roundN(val, 4)]);
+        yNull.push([roundN(val, 4), roundN(+(p.alpha2 ?? 6) / (1 + Math.pow(val, hill)), 4)]);
+      } else {
+        xNull.push([roundN(+(p.gamma ?? 0.6) / +(p.delta ?? 0.025), 4), roundN(val, 4)]);
+        yNull.push([roundN(val, 4), roundN(+(p.alpha ?? 0.9) / +(p.beta ?? 0.05), 4)]);
+      }
+    }
+    const equilibria = model === "genetic_toggle_switch"
+      ? [{ u: roundN(+(p.alpha1 ?? 6), 3), v: 0, stability: "stable" }, { u: 0, v: roundN(+(p.alpha2 ?? 6), 3), stability: "stable" }, { u: 1, v: 1, stability: "unstable saddle" }]
+      : [{ x: roundN(+(p.gamma ?? 0.6) / +(p.delta ?? 0.025), 3), y: roundN(+(p.alpha ?? 0.9) / +(p.beta ?? 0.05), 3), stability: "neutral centre" }, { x: 0, y: 0, stability: "unstable saddle" }];
+    return { model, species: names, x_max: roundN(xm, 3), y_max: roundN(ym, 3), grid: n, field, x_nullcline: xNull, y_nullcline: yNull, equilibria, axes: { x: names[0], y: names[1] } };
+  }
+
   /* ---------------- Alignment & MSA ---------------- */
   function tokenizeAlign(seq, tokenMode = "char") {
     if (tokenMode === "word") return seq.trim().split(/\s+/).filter(Boolean);
@@ -2018,7 +2150,8 @@
 
   Object.assign(HF, {
     createRng, roundN, parseSequencesPayload, CODON_TABLE, AA_1_TO_3, AA_3_TO_1, AA_WEIGHTS,
-    KYTE_DOOLITTLE, CHOU_FASMAN, BLOSUM62_ORDER, BLOSUM62, scorePair, erfcApprox,
+    KYTE_DOOLITTLE, CHOU_FASMAN, BLOSUM62_ORDER, BLOSUM62, PAM250, scorePair, erfcApprox,
+    AA_BACKGROUND_FREQ, substitutionMatrixExplorer, karlinAltschulStats, phasePlane,
     needlemanWunsch, smithWaterman, dotPlot, multipleSequenceAlignment, runBlast,
     HMM_PRESETS, viterbiDecode, forwardBackward, baumWelchTrain, buildProfileHmm,
     generatePlantedMotifBenchmark, gibbsMotifSampler, emMotifFinder, computeMcDiagnostics, offLatticeProteinRemc, bayesianPhyloK2pMcmc, hpLatticeFoldingMc, gillespieSsa, mcmcJukesCantor,

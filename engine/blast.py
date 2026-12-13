@@ -284,3 +284,89 @@ def run_blast(
         "database_residues": total_db_len,
         "hits": hits[:max_hits],
     }
+
+
+# Karlin-Altschul gapped parameters used by NCBI BLAST for the default scoring schemes.
+KARLIN_ALTSCHUL_PARAMS: dict[str, dict] = {
+    "blastp": {"lambda": 0.318, "K": 0.134, "H": 0.40, "matrix": "BLOSUM62, gap 11/1"},
+    "blastn": {"lambda": 1.33, "K": 0.621, "H": 0.78, "matrix": "blastn reward 2 / penalty -3"},
+}
+
+
+def karlin_altschul_stats(
+    raw_score: float = 50.0,
+    query_length: int = 100,
+    db_length: int = 5_000_000,
+    program: str = "blastp",
+    evalue_cutoff: float = 10.0,
+) -> dict[str, Any]:
+    """Karlin-Altschul bit-score and E-value calculator with sensitivity curves.
+
+    Bit score:  S' = (lambda * S - ln K) / ln 2
+    E-value:    E  = m * n * exp(-lambda * S)
+    p-value:    p  = 1 - exp(-E)
+    """
+    prog = "blastn" if str(program).lower() == "blastn" else "blastp"
+    params = KARLIN_ALTSCHUL_PARAMS[prog]
+    lam, k_stat, h_stat = params["lambda"], params["K"], params["H"]
+    m = max(1, int(query_length))
+    n = max(1, int(db_length))
+    score = float(raw_score)
+    ln2 = math.log(2.0)
+
+    bit_score = (lam * score - math.log(k_stat)) / ln2
+    e_value = m * n * math.exp(-lam * score)
+    bit_threshold = math.log(m * n / max(evalue_cutoff, 1e-300)) / ln2
+    required_raw_score = (math.log(m * n / max(evalue_cutoff, 1e-300)) + math.log(k_stat)) / lam
+
+    # E-value versus raw score curve
+    max_score = max(score * 2.0, required_raw_score * 1.3, 40.0)
+    score_curve = []
+    for step in range(41):
+        s = round((max_score * step) / 40.0, 2)
+        e = m * n * math.exp(-lam * s)
+        score_curve.append({
+            "raw_score": s,
+            "e_value": float(f"{e:.3e}"),
+            "neg_log10_e": round(-math.log10(max(e, 1e-300)), 3),
+        })
+
+    # E-value versus database size curve at the fixed query score
+    db_curve = []
+    for expo in range(2, 11):
+        d = 10 ** expo
+        e = m * d * math.exp(-lam * score)
+        db_curve.append({
+            "db_length": d,
+            "e_value": float(f"{e:.3e}"),
+            "neg_log10_e": round(-math.log10(max(e, 1e-300)), 3),
+        })
+
+    if e_value <= evalue_cutoff:
+        verdict = "Significant hit at the chosen E-value cutoff"
+    elif e_value <= 10.0:
+        verdict = "Suggestive hit; confirm with a larger database or profile method"
+    else:
+        verdict = "Not significant; score is consistent with random chance"
+
+    return {
+        "program": prog,
+        "lambda": lam,
+        "k": k_stat,
+        "h": h_stat,
+        "scoring_scheme": params["matrix"],
+        "raw_score": score,
+        "query_length": m,
+        "db_length": n,
+        "search_space": m * n,
+        "bit_score": round(bit_score, 2),
+        "e_value": float(f"{e_value:.3e}"),
+        "p_value": float(f"{(1.0 - math.exp(-min(e_value, 50.0))):.3e}"),
+        "evalue_cutoff": evalue_cutoff,
+        "required_bit_score": round(bit_threshold, 2),
+        "required_raw_score": round(required_raw_score, 2),
+        "verdict": verdict,
+        "score_curve": score_curve,
+        "db_curve": db_curve,
+        "formula": "S' = (lambda*S - ln K)/ln2   |   E = m*n*exp(-lambda*S)",
+    }

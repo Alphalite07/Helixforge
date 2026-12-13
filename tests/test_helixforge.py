@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
 
 from engine.algo_lab import aho_corasick_search, grid_pathfinding
 from engine.alignment import dot_plot, multiple_sequence_alignment, needleman_wunsch, smith_waterman
-from engine.blast import run_blast
+from engine.blast import karlin_altschul_stats, run_blast
 from engine.genomics import (
     analyze_dna_and_orfs,
     analyze_fastq_qc,
@@ -24,6 +24,7 @@ from engine.genomics import (
     restriction_digest,
 )
 from engine.hmm import HMM_PRESETS, baum_welch_train, build_profile_hmm, forward_backward, viterbi_decode
+from engine.matrices import substitution_matrix_explorer
 from engine.montecarlo import (
     bayesian_phylo_k2p_mcmc,
     gillespie_ssa,
@@ -59,7 +60,7 @@ from engine.structural_pro import (
     score_ligand_docking,
 )
 from engine.structure import fold_with_esmfold_or_local, get_sample_structures, parse_pdb_structure
-from engine.systems_bio import simulate_ode_rk4, solve_fba_central_carbon
+from engine.systems_bio import phase_plane, simulate_ode_rk4, solve_fba_central_carbon
 from server import make_app
 
 
@@ -263,6 +264,50 @@ class TestBioEngines(unittest.TestCase):
         self.assertLessEqual(astar["nodes_explored"], dijk["nodes_explored"])
 
 
+    def test_courseware_scientific_additions(self) -> None:
+        mx = substitution_matrix_explorer("blosum62")
+        self.assertEqual(len(mx["matrix"]), 20)
+        self.assertEqual(len(mx["cells"]), 400)
+        self.assertEqual(mx["diagonal"][0], 4)  # A/A in BLOSUM62
+        self.assertLess(mx["expected_score"], 0)
+        self.assertGreater(mx["information_bits"], 0)
+        self.assertEqual(len(mx["background_freq"]), 20)
+
+        pam = substitution_matrix_explorer("pam250")
+        self.assertEqual(pam["name"], "pam250")
+        self.assertEqual(pam["diagonal"][0], 2)  # A/A in PAM250
+
+        ks = karlin_altschul_stats(raw_score=45, query_length=100, db_length=50_000_000, program="blastp")
+        self.assertGreater(ks["bit_score"], 0)
+        self.assertGreater(ks["e_value"], 0)
+        self.assertEqual(len(ks["score_curve"]), 41)
+        self.assertEqual(len(ks["db_curve"]), 9)
+        better = karlin_altschul_stats(raw_score=80, query_length=100, db_length=50_000_000)
+        self.assertLess(better["e_value"], ks["e_value"])
+        self.assertGreater(better["bit_score"], ks["bit_score"])
+        bigger_db = karlin_altschul_stats(raw_score=45, query_length=100, db_length=500_000_000)
+        self.assertGreater(bigger_db["e_value"], ks["e_value"])
+
+        pp = phase_plane("genetic_toggle_switch", grid=13)
+        self.assertEqual(len(pp["field"]), 13 * 13)
+        self.assertEqual(len(pp["equilibria"]), 3)
+        self.assertGreater(len(pp["x_nullcline"]), 10)
+        self.assertGreater(len(pp["y_nullcline"]), 10)
+
+        lv = phase_plane("lotka_volterra", grid=9)
+        self.assertEqual(len(lv["field"]), 81)
+        self.assertIn("Prey", lv["species"])
+
+        # The toggle switch is bistable: opposite starting points settle in opposite states.
+        low_v = simulate_ode_rk4("genetic_toggle_switch", t_max=60.0, params={"u0": 0.2, "v0": 5.5})
+        last = low_v["trajectory"][-1]
+        self.assertGreater(last["Repressor_V"], last["Repressor_U"])
+        low_u = simulate_ode_rk4("genetic_toggle_switch", t_max=60.0, params={"u0": 5.5, "v0": 0.2})
+        last2 = low_u["trajectory"][-1]
+        self.assertGreater(last2["Repressor_U"], last2["Repressor_V"])
+        self.assertTrue(low_v["extra"]["bistable"])
+
+
 class TestHelixForgeAPI(AsyncHTTPTestCase):
     def get_app(self):
         return make_app()
@@ -332,6 +377,11 @@ class TestHelixForgeAPI(AsyncHTTPTestCase):
         self.post_json("/api/design/md", {"n_particles": 10, "steps": 60})
         self.post_json("/api/algo/aho_corasick", {"text": "ERROR SQL_INJECTION WARN", "patterns": "ERROR\nWARN"})
         self.post_json("/api/algo/pathfind", {"size": 12, "algorithm": "astar"})
+        self.post_json("/api/align/matrix", {"matrix": "blosum62"})
+        self.post_json("/api/align/matrix", {"matrix": "pam250"})
+        self.post_json("/api/blast/stats", {"raw_score": 60, "query_length": 120, "db_length": 1000000, "program": "blastp"})
+        self.post_json("/api/systems/phaseplane", {"model": "genetic_toggle_switch", "grid": 15})
+        self.post_json("/api/systems/ode", {"model": "genetic_toggle_switch", "t_max": 30})
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # HelixForge User Manual & Algorithm Cookbook
 
-Welcome to **HelixForge (`v1.2`)** — an interactive bioinformatics, computational biology, and general algorithms workbench designed so you can both **run real scientific analyses** and **understand & experiment with the underlying algorithms** in biological and non-biological domains.
+Welcome to **HelixForge (`v1`)** — an interactive bioinformatics, computational biology, and general algorithms workbench designed so you can both **run real scientific analyses** and **understand & experiment with the underlying algorithms** in biological and non-biological domains.
 
 You can also browse an interactive version of this cookbook directly inside the app under **Docs & Cookbook** (`1-click` example launchers included), or inspect per-module equations, help, and verified citations via **How it works & math**, **Help & tips**, and **References**.
 
@@ -23,7 +23,8 @@ You can also browse an interactive version of this cookbook directly inside the 
 13. [RNA Folding, De Bruijn Assembly & BWT/FM-Index](#13-rna-folding-de-bruijn-assembly--bwtfm-index)
 14. [CS & Graph Algorithms Lab (`Aho–Corasick`, `A*` vs `Dijkstra`)](#14-cs--graph-algorithms-lab-ahocorasick-a-vs-dijkstra)
 15. [Population Genetics & SMILES Cheminformatics](#15-population-genetics--smiles-cheminformatics)
-16. [REST API Reference](#16-rest-api-reference)
+16. [Course Mode & Teaching Tools](#16-course-mode--teaching-tools)
+17. [REST API Reference](#17-rest-api-reference)
 
 ---
 
@@ -45,6 +46,8 @@ python server.py
 ```
 
 Open `http://127.0.0.1:8765` in your browser. Press `Ctrl+B` (or click the top-left sidebar button) to hide/show the navigation sidebar for extra horizontal room, press `Ctrl+K` (or `Cmd+K`) anywhere for **Jump to tool**, inspect **Why This Design?** & **Considerations & Tradeoffs** inside every module's **How it works & math** drawer, toggle **Editorial Paper / Studio Dark**, or use **Print view** for clean white-paper reports.
+
+**Live Demo Mode:** <https://alphalite07.github.io/Helixforge/> serves the same standalone bundle from GitHub Pages. The top bar shows a **Live Demo · Standalone** pill, and **Download Offline** saves the current page as `helixforge-standalone.html`. When the browser is offline, a banner states that live PDB and AlphaFold DB fetches are unavailable and that the built-in samples and local folding still work.
 
 If port `8765` is in use, override it:
 
@@ -70,6 +73,7 @@ $$DP[i][j] = \max \begin{cases} DP[i-1][j-1] + s(A_i, B_j) & \text{(Diagonal: ma
 - **Needleman–Wunsch (Linear & Gotoh Affine)**: Global end-to-end alignment; Gotoh affine uses separate gap-open and gap-extend penalties via 3 state matrices ($M, X, Y$).
 - **Smith–Waterman**: Adds a `0` floor at every cell and traces back from the global maximum to find the highest-scoring local match.
 - **Interactive Cell Inspector**: Click **any cell** in the rendered DP matrix to view the exact numerical `Diag`, `Up`, and `Left` arithmetic.
+- **Substitution Matrix Explorer**: Shows BLOSUM62 or PAM250 as a colour-coded heatmap. Click any cell to read its derivation: raw score in half-bits, `bits = score/2`, the odds `q_ij/(p_i p_j) = 2^bits`, the background frequencies and the expected pair frequency. Summary statistics are the expected score under the background model and the relative entropy in bits.
 
 ### Worked Examples
 - **Bio Example**: Align `HEAGAWGHEE` vs `PAWHEAE` using `BLOSUM62` (`Global NW` or `Local SW`).
@@ -86,6 +90,10 @@ $$DP[i][j] = \max \begin{cases} DP[i-1][j-1] + s(A_i, B_j) & \text{(Diagonal: ma
   2. Finds seed hits in the database and extends ungapped High-Scoring Segment Pairs (HSPs) until score drops by more than $X$.
   3. Refines the top region with gapped Smith–Waterman and computes Bit Score $S' = \frac{\lambda S - \ln K}{\ln 2}$ and E-value $E = m n e^{-\lambda S}$.
 - **MMseqs2-Style K-mer Clustering**: Extracts $k$-mer sets per sequence, sorts by length, and greedily clusters sequences exceeding a Jaccard similarity threshold.
+
+### Karlin–Altschul E-Value & Bit-Score Calculator
+
+Inside the BLAST module, enter a raw score $S$, query length $m$, database residues $n$ and an E-value cutoff. The calculator reports the bit score $S' = (\lambda S - \ln K)/\ln 2$, the E-value $E = mn e^{-\lambda S}$, the p-value $1 - e^{-E}$, and the raw score you would need to reach the cutoff. Two plots show E-value against raw score and E-value against database size (from $10^2$ to $10^{10}$ residues). Use **Scale database ×10** to watch significance erode as the search space grows. The engine uses the NCBI gapped parameters: blastp $\lambda = 0.318$, $K = 0.134$; blastn $\lambda = 1.33$, $K = 0.621$.
 
 ---
 
@@ -159,6 +167,7 @@ Given $N$ unaligned sequences containing an unknown motif of width $W$:
   - `select :A` (chain), `select :10,15,20` (residues), `select all`
   - `kvfinder` (detects 3D cavities and renders pocket spheres)
   - `reset`, `help`
+- **Ramachandran & Contact Map (synchronised)**: The diagnostics card shows a $(\phi, \psi)$ plot and a Cα contact map for the loaded structure. Click any point in the Ramachandran plot to select that residue in the 3D viewport and read the selection in the ChimeraX console. Sequence chips below the diagnostics also select the matching residue.
 - **MatchMaker 3D Superposition**: Exact Horn quaternion Kabsch alignment computing optimal 3D rotation, **RMSD ($\text{\AA}$)**, **TM-score**, and per-residue displacement.
 - **Ligand Docking Scorer**: Detects the top druggable pocket and estimates binding free energy $\Delta G$ (kcal/mol) and $K_d$ ($\mu\text{M}$).
 
@@ -183,7 +192,9 @@ Given $N$ unaligned sequences containing an unknown motif of width $W$:
 ## 11. Systems Biology: Metabolic FBA & RK4 ODEs
 
 - **Metabolic Flux Balance Analysis (FBA)**: Solves steady-state stoichiometry $S \cdot v = 0$ on Central Carbon Metabolism maximizing ATP yield. Compare `O2 = 20` (Aerobic respiration: `34 ATP/glucose`) vs `O2 = 0` (Anaerobic fermentation: `2 ATP/glucose`).
-- **RK4 ODE Integrator**: 4th-order Runge–Kutta solver for the 3-gene **Repressilator** oscillator, **Michaelis–Menten** enzyme kinetics, and **Lotka–Volterra** predator–prey cycles (Non-Bio).
+- **RK4 ODE Integrator**: 4th-order Runge–Kutta solver for the 3-gene **Repressilator** oscillator, **Michaelis–Menten** enzyme kinetics, **Lotka–Volterra** predator–prey cycles (Non-Bio), and the **Genetic Toggle Switch**.
+- **Genetic Toggle Switch (bistability)**: $\dot u = \alpha_1/(1+v^n) - u$ and $\dot v = \alpha_2/(1+u^n) - v$. Two stable states exist with an unstable saddle between them. The ODE tab integrates the switch, and the extra info reports the fixed points.
+- **Phase Plane & Nullclines**: Pick the toggle switch or Lotka–Volterra. The panel draws the vector field, both nullclines ($\dot x = 0$ in orange, $\dot y = 0$ in blue) and the fixed points, filled when stable. Students can see why the middle toggle-switch state is a saddle and how the separatrix decides the winner.
 
 ---
 
@@ -221,12 +232,51 @@ Given $N$ unaligned sequences containing an unknown motif of width $W$:
 
 ---
 
-## 16. REST API Reference
+## 16. Course Mode & Teaching Tools
+
+### Course Tracks
+
+The **Course Tracks** view groups all 15 modules into four university-style tracks (Sequences & Indexing; Probabilistic Models & Sampling; Structure & Design; Omics, Phylogenetics & Systems). Each unit lists learning objectives, an estimated duration, a recommended preset, and a **Complete** checkbox. Completion is stored in `localStorage` under `helixforge-course-done` and drives the overall progress bar. **Run preset** opens the module and applies the recommended configuration.
+
+### Practice Challenges
+
+Six flagship modules have a **Practice** panel with instant grading, progressive hints and an explanation that links back to the module equation:
+
+| Module | Challenge | Grading |
+|---|---|---|
+| Alignment & DP | DP cell score and traceback move | exact score and move, 2 points |
+| HMM | Masked Viterbi state and log-probability | exact state, log-probability within 0.06, 2 points |
+| Gibbs & Motif | Planted motif consensus recovery | positional agreement, 70% to pass |
+| BWT & FM-Index | BWT string, primary index, match count | 3 points, all exact |
+| Phylogenetics | UPGMA first merge and height | pair and height, 2 points |
+| AlphaFold | PAE and pLDDT interpretation | three multiple-choice questions |
+
+Best scores are stored in `localStorage` under `helixforge-challenge-best` and appear in the exported lab report.
+
+### Step-by-Step Playback
+
+A **Playback** card is available in Alignment (DP fill), HMM (trellis walk), Gibbs (information-content trajectory), Monte Carlo (Gillespie trajectory and Ising thermalisation) and the graph lab (A* frontier). Controls: **Play/Pause**, **Step back**, **Step forward**, and a speed slider from 0.25× to 4×. With the card open, <kbd>Space</kbd> plays or pauses and the arrow keys step.
+
+### Shareable Deep Links
+
+The header **Share Link** button copies a URL such as `#m=mod-hmm&tab=hmm-decode&hmm-preset=cpg_island&hmm-seq=GCGC`. The hash stores the module, the active tab, and the whitelisted inputs for that module. On load the app restores all of them, so an instructor can paste one link into a slide or a syllabus.
+
+### Exportable Lab Report
+
+**Export Lab Report** downloads a Markdown file with the module, its scope, every serialised input, the computed metrics, the key equation, the challenge score and reflection prompts. **Print lab report** renders the same content as a clean white-paper page for printing or PDF export.
+
+### Command Palette and Shortcuts
+
+<kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>Cmd</kbd>+<kbd>K</kbd>) opens a fuzzy search across all modules, 50+ algorithms, course tracks, presets and glossary terms. <kbd>?</kbd> opens the shortcuts list.
+
+---
+
+## 17. REST API Reference
 
 All endpoints accept `POST` JSON (except `/api/health` and `/api/samples` which use `GET`) and return `{"ok": true, "data": ...}`:
 
-- `/api/align/global`, `/api/align/local`, `/api/align/dotplot`, `/api/align/msa`
-- `/api/blast`, `/api/omics/cluster`
+- `/api/align/global`, `/api/align/local`, `/api/align/dotplot`, `/api/align/msa`, `/api/align/matrix`
+- `/api/blast`, `/api/blast/stats`, `/api/omics/cluster`
 - `/api/hmm/decode`, `/api/hmm/train`, `/api/hmm/profile`
 - `/api/motif`, `/api/motif/benchmark`
 - `/api/mc/fold`, `/api/mc/gillespie`, `/api/mc/bayesian`, `/api/mc/phylo_k2p`, `/api/mc/applications`, `/api/mc/tsp`, `/api/mc/ising`, `/api/mc/pi`, `/api/mc/mcmc2d`
@@ -235,7 +285,7 @@ All endpoints accept `POST` JSON (except `/api/health` and `/api/samples` which 
 - `/api/genomics/dna`, `/api/genomics/protein`, `/api/genomics/digest`, `/api/genomics/crispr`, `/api/genomics/fastq`
 - `/api/omics/pca`, `/api/omics/volcano`
 - `/api/ngs/variants`, `/api/ngs/gwas`, `/api/ngs/chipseq`
-- `/api/systems/fba`, `/api/systems/ode`
+- `/api/systems/fba`, `/api/systems/ode`, `/api/systems/phaseplane`
 - `/api/phylo/tree`, `/api/phylo/dnds`
 - `/api/rna/fold`, `/api/assembly/debruijn`, `/api/assembly/bwt`, `/api/assembly/bwt/decode`
 - `/api/algo/aho_corasick`, `/api/algo/pathfind`

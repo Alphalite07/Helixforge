@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helixforge"
-version = "1.2"
+version = "1.0.0"
 description = "Unified bioinformatics, structural biology, systems biology, and interactive algorithm workbench."
 readme = "README.md"
 license = {text = "MIT"}
@@ -12,3 +12,8 @@ requires-python = ">=3.10"
 dependencies = [
     "tornado>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://alphalite07.github.io/Helixforge/"
+Repository = "https://github.com/Alphalite07/Helixforge"
+Documentation = "https://github.com/Alphalite07/Helixforge/blob/main/DOCS.md"

@@ -2,21 +2,61 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    /* Pre-paint theme sync: no light/dark flash on reload. */
+    (function () {
+      try {
+        var saved = localStorage.getItem("helixforge-theme");
+        if (saved !== "light" && saved !== "dark") {
+          saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HelixForge — Bioinformatics &amp; Computational Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/css/styles.css?v=1.2.1" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=1" />
+  <meta name="description" content="HelixForge v1 — an interactive, zero-install course platform for bioinformatics, structural biology, systems biology and computational algorithms." />
+  <meta property="og:title" content="HelixForge v1 — Interactive Bioinformatics Course Platform" />
+  <meta property="og:description" content="15 modules, 50+ algorithms, course tracks, practice challenges and lab reports. Runs fully in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HelixForge" />
+  <meta property="og:url" content="https://alphalite07.github.io/Helixforge/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HelixForge v1 — Interactive Bioinformatics Course Platform" />
+  <meta name="twitter:description" content="15 modules, 50+ algorithms, course tracks, practice challenges and lab reports. Runs fully in your browser." />
+  <meta name="twitter:image" content="https://alphalite07.github.io/Helixforge/og-image.png" />
+  <meta name="theme-color" content="#f6f1e7" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <meta property="og:image" content="https://alphalite07.github.io/Helixforge/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HelixForge v1 — interactive bioinformatics course platform" />
   <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
 </head>
 <body>
+<div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 <div class="app-shell" id="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-mark">HF</span>
       <span class="brand-title">HelixForge</span>
-      <span class="brand-ver">v1.2</span>
+      <span class="brand-ver">v1</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Course Mode</div>
+      <button class="nav-btn" data-mod="mod-course">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7h8M8 11h6"/></svg>
+        Course Tracks
+        <span class="nav-count" aria-hidden="true">4</span>
+      </button>
     </div>
 
     <div class="nav-group">
@@ -111,6 +151,10 @@
         <span class="topbar-sub" id="topbar-sub">Needleman-Wunsch, Smith-Waterman, Levenshtein Edit Distance, Word Diff &amp; MSA</span>
       </div>
       <div class="topbar-right">
+        <span class="mode-pill" id="mode-pill" title="Runtime mode">HelixForge v1</span>
+        <button class="top-link-btn" id="btn-share-link" title="Copy a deep link that restores this module, tab, preset and inputs">Share Link</button>
+        <button class="top-link-btn" id="btn-export-report" title="Download a Markdown lab report for this module">Export Lab Report</button>
+        <button class="top-link-btn" id="btn-download-standalone" title="Download the standalone HTML for offline study">Download Offline</button>
         <button class="top-link-btn" id="btn-open-help">Help</button>
         <button class="top-link-btn" id="btn-open-refs">References</button>
         <button class="cmd-trigger" id="btn-open-cmd" title="Quick Jump (Ctrl+K)">
@@ -212,6 +256,7 @@
                   <div id="aln-cell-formula" class="algo-explain">Click any cell in the DP table to inspect <code>Diag</code>, <code>Up</code>, and <code>Left</code> arithmetic.</div>
                   <div id="aln-viz" class="viz-wrap"><div class="viz-empty">Run Global NW, Affine NW, Local SW, Edit Distance, or Dot Plot to render the matrix.</div></div>
                 </div>
+                <div class="card" id="aln-matrix-explorer"><div class="viz-empty">Loading substitution matrix…</div></div>
               </div>
             </div>
           </div>
@@ -292,6 +337,8 @@ MSLSDKDKAAVKALWAKIGPKADEIGADALSRMLTVYPQTKTYFSHWADLSPGSGPVKKHGGTIMGAVGDAVSKIDDLVG
                 <div id="blast-table-wrap"><div class="viz-empty">Submit a query to view ranked hits, Bit Scores, and E-values.</div></div>
                 <div id="blast-aln-detail" class="mono-box" style="margin-top:14px">Run BLAST to inspect seed hits, Bit Score, E-value, and gapped alignment.</div>
               </div>
+            </div>
+            <div class="card" id="blast-stats" style="margin-top:16px"><div class="viz-empty">Karlin–Altschul calculator loading…</div>
             </div>
           </div>
 
@@ -1151,6 +1198,7 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
                   <select id="ode-model">
                     <option value="repressilator">Bio: Synthetic Repressilator</option>
                     <option value="michaelis_menten">Bio: Michaelis-Menten Kinetics</option>
+                    <option value="genetic_toggle_switch">Bio: Genetic Toggle Switch (bistable)</option>
                     <option value="lotka_volterra">Sandbox: Lotka-Volterra</option>
                   </select>
                 </div>
@@ -1164,6 +1212,7 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
                   <div id="ode-viz" class="viz-wrap"><div class="viz-empty">4th-order Runge-Kutta numerical integration.</div></div>
                   <div id="ode-out" class="mono-box" style="margin-top:12px">Model parameters will display here.</div>
                 </div>
+                <div class="card" id="sys-phase"><div class="viz-empty">Phase plane loading…</div></div>
               </div>
             </div>
           </div>
@@ -1473,6 +1522,24 @@ CTGAA</textarea></div>
           </div>
         </section>
 
+        <!-- COURSE MODE -->
+        <section class="module-view" id="mod-course">
+          <div class="mod-intro">
+            <div class="mod-intro-head">
+              <div>
+                <div class="mod-eyebrow">Course Mode &amp; Study Tracks</div>
+                <h2>Structured University-Style Study Tracks</h2>
+                <p class="mod-desc">Every module is organised into four study tracks with learning objectives, estimated duration, a recommended preset and a completion checkbox. Progress is saved in this browser.</p>
+              </div>
+            </div>
+            <div class="mod-guide-actions">
+              <button class="guide-pill" id="btn-print-report">Print lab report</button>
+              <button class="guide-pill" id="btn-export-report-2" onclick="document.getElementById('btn-export-report').click()">Export lab report</button>
+            </div>
+          </div>
+          <div id="course-tracks"></div>
+        </section>
+
         <!-- 15. DOCS & COOKBOOK -->
         <section class="module-view" id="mod-docs">
           <div class="mod-intro" data-guide="mod-docs"></div>
@@ -1525,8 +1592,9 @@ CTGAA</textarea></div>
   </div>
 </div>
 
-<script src="/static/js/viz.js?v=1.2.1"></script>
-<script src="/static/js/hmm_workbench.js?v=1.2.1"></script>
-<script src="/static/js/app.js?v=1.2.1"></script>
+<script src="/static/js/viz.js?v=1"></script>
+<script src="/static/js/hmm_workbench.js?v=1"></script>
+<script src="/static/js/course.js?v=1"></script>
+<script src="/static/js/app.js?v=1"></script>
 </body>
 </html>

@@ -144,6 +144,85 @@ RESTRICTION_ENZYMES: dict[str, tuple[str, int]] = {
 }
 
 
+# Background amino-acid frequencies used to convert half-bit scores back to odds
+# (Robinson & Robinson 1991, PNAS 88:8880).
+AA_BACKGROUND_FREQ: dict[str, float] = {
+    "A": 0.074, "R": 0.052, "N": 0.045, "D": 0.054, "C": 0.025,
+    "Q": 0.034, "E": 0.054, "G": 0.074, "H": 0.026, "I": 0.068,
+    "L": 0.099, "K": 0.058, "M": 0.025, "F": 0.047, "P": 0.039,
+    "S": 0.057, "T": 0.051, "W": 0.013, "Y": 0.032, "V": 0.073,
+}
+
+
+def substitution_matrix_explorer(name: str = "blosum62") -> dict:
+    """Expose a substitution matrix as log-odds data for an interactive heatmap explorer.
+
+    BLOSUM62 and PAM250 entries are half-bit log-odds scores, so
+        bits_ij = score_ij / 2,   q_ij / (p_i p_j) = 2 ** bits_ij
+    where q_ij is the target frequency of the aligned pair and p_i, p_j are the
+    background frequencies of each residue.
+    """
+    key = (name or "blosum62").strip().lower()
+    if key == "pam250":
+        mat, label = PAM250, "PAM250 (percent accepted mutation, 250 MY)"
+    else:
+        key = "blosum62"
+        mat, label = BLOSUM62, "BLOSUM62 (blocks, 62% identity clustering)"
+
+    order = list(BLOSUM62_ORDER)
+    p = AA_BACKGROUND_FREQ
+    matrix: list[list[int]] = []
+    cells: list[dict] = []
+    for a in order:
+        row = []
+        for b in order:
+            s = int(mat.get((a, b), 0))
+            row.append(s)
+            bits = s / 2.0
+            p_i, p_j = p.get(a, 0.05), p.get(b, 0.05)
+            pair_freq = min(1.0, p_i * p_j * (2.0 ** bits))
+            cells.append({
+                "row": a,
+                "col": b,
+                "score": s,
+                "bits": round(bits, 2),
+                "expected_pair_freq": round(pair_freq, 4),
+                "odds": round(2.0 ** bits, 3),
+            })
+        matrix.append(row)
+
+    diagonal = [int(mat.get((a, a), 0)) for a in order]
+    flat = [v for row in matrix for v in row]
+    expected_score = sum(
+        p.get(a, 0.05) * p.get(b, 0.05) * matrix[i][j]
+        for i, a in enumerate(order)
+        for j, b in enumerate(order)
+    )
+    # Relative entropy (bits) of the matrix under the background model.
+    information_bits = 0.0
+    for i, a in enumerate(order):
+        for j, b in enumerate(order):
+            bits = matrix[i][j] / 2.0
+            information_bits += p.get(a, 0.05) * p.get(b, 0.05) * (2.0 ** bits) * bits
+    best = max(order, key=lambda a: p.get(a, 0.0))
+    return {
+        "name": key,
+        "label": label,
+        "order": order,
+        "matrix": matrix,
+        "diagonal": diagonal,
+        "min_score": min(flat),
+        "max_score": max(flat),
+        "mean_score": round(sum(flat) / len(flat), 3),
+        "expected_score": round(expected_score, 3),
+        "information_bits": round(information_bits, 3),
+        "most_frequent_residue": best,
+        "background_freq": {a: p.get(a, 0.05) for a in order},
+        "cells": cells,
+        "formula": "score_ij = 2 * log2( q_ij / (p_i * p_j) )  [half-bit units]",
+    }
+
+
 def score_pair(a: str, b: str, matrix: str = "identity", match: int = 2, mismatch: int = -1) -> int:
     """Return substitution score between two residues/bases."""
     a_u, b_u = a.upper(), b.upper()

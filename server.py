@@ -18,7 +18,7 @@ if str(BASE_DIR) not in sys.path:
 
 from engine.algo_lab import aho_corasick_search, grid_pathfinding
 from engine.alignment import dot_plot, multiple_sequence_alignment, needleman_wunsch, smith_waterman
-from engine.blast import run_blast
+from engine.blast import karlin_altschul_stats, run_blast
 from engine.genomics import (
     analyze_dna_and_orfs,
     analyze_fastq_qc,
@@ -75,7 +75,8 @@ from engine.structure import (
     parse_pdb_structure,
     predict_secondary_structure,
 )
-from engine.systems_bio import simulate_ode_rk4, solve_fba_central_carbon
+from engine.matrices import substitution_matrix_explorer
+from engine.systems_bio import phase_plane, simulate_ode_rk4, solve_fba_central_carbon
 
 
 def _parse_sequences_payload(raw: Any) -> list[dict[str, str]]:
@@ -157,7 +158,7 @@ class HealthHandler(BaseApiHandler):
     def get(self) -> None:
         self.send_ok({
             "service": "HelixForge — Bioinformatics & Algorithm Workbench",
-            "version": "1.2",
+            "version": "1.0.0",
             "modules": [
                 "alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc",
                 "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms",
@@ -272,6 +273,30 @@ def _ep_hmm_train(b: dict[str, Any]) -> Any:
 def _ep_hmm_profile(b: dict[str, Any]) -> Any:
     seqs = [r["seq"] for r in _parse_sequences_payload(b.get("aligned_sequences", ""))]
     return build_profile_hmm(seqs, query=b.get("query", ""))
+
+
+def _ep_align_matrix(b: dict[str, Any]) -> Any:
+    return substitution_matrix_explorer(str(b.get("matrix", "blosum62")))
+
+
+def _ep_blast_stats(b: dict[str, Any]) -> Any:
+    return karlin_altschul_stats(
+        raw_score=float(b.get("raw_score", 50.0)),
+        query_length=int(b.get("query_length", 100)),
+        db_length=int(b.get("db_length", 5_000_000)),
+        program=str(b.get("program", "blastp")),
+        evalue_cutoff=float(b.get("evalue_cutoff", 10.0)),
+    )
+
+
+def _ep_systems_phase(b: dict[str, Any]) -> Any:
+    return phase_plane(
+        model=str(b.get("model", "genetic_toggle_switch")),
+        grid=int(b.get("grid", 21)),
+        x_max=b.get("x_max"),
+        y_max=b.get("y_max"),
+        params=b.get("params"),
+    )
 
 
 def _ep_motif(b: dict[str, Any]) -> Any:
@@ -579,6 +604,8 @@ def make_app() -> tornado.web.Application:
         (r"/api/align/dotplot", make_post_handler(_ep_dotplot)),
         (r"/api/align/msa", make_post_handler(_ep_msa)),
         (r"/api/blast", make_post_handler(_ep_blast)),
+        (r"/api/blast/stats", make_post_handler(_ep_blast_stats)),
+        (r"/api/align/matrix", make_post_handler(_ep_align_matrix)),
         (r"/api/hmm/decode", make_post_handler(_ep_hmm_decode)),
         (r"/api/hmm/train", make_post_handler(_ep_hmm_train)),
         (r"/api/hmm/profile", make_post_handler(_ep_hmm_profile)),
@@ -623,6 +650,7 @@ def make_app() -> tornado.web.Application:
         (r"/api/ngs/chipseq", make_post_handler(_ep_ngs_chipseq)),
         (r"/api/systems/fba", make_post_handler(_ep_systems_fba)),
         (r"/api/systems/ode", make_post_handler(_ep_systems_ode)),
+        (r"/api/systems/phaseplane", make_post_handler(_ep_systems_phase)),
         (r"/api/design/inverse_fold", make_post_handler(_ep_design_invfold)),
         (r"/api/design/md", make_post_handler(_ep_design_md)),
         (r"/api/algo/aho_corasick", make_post_handler(_ep_algo_ac)),

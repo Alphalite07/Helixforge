@@ -1,15 +1,32 @@
-# HelixForge (`v1.2`)
+# HelixForge `v1`
 
-**HelixForge** is an all-in-one bioinformatics, structural biology, systems biology, and computational algorithms workbench designed in a clean editorial format. Every core algorithm includes interactive visualizers, step-by-step arithmetic inspectors, equations, primary literature references, inline help, and **both biological and non-biological playgrounds**.
+**An interactive, classroom-ready course platform for bioinformatics, structural biology, systems biology and computational algorithms.**
 
-For full explanations, equations, ChimeraX CLI commands, worked examples, and API reference, see **[DOCS.md](DOCS.md)** or open **Docs & Cookbook** inside the web app.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-open%20in%20browser-2A6F6F)](https://alphalite07.github.io/Helixforge/)
+[![CI](https://github.com/Alphalite07/Helixforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Alphalite07/Helixforge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-C1652F)](LICENSE)
+[![Version](https://img.shields.io/badge/version-v1-1D4E4E)](https://github.com/Alphalite07/Helixforge/releases)
+[![Zero Install](https://img.shields.io/badge/Zero--Install-Standalone%20HTML-D99B26)](helixforge-standalone.html)
 
-## Quick Start (Web Server OR Double-Click Standalone HTML)
+**[Try the Live Demo →](https://alphalite07.github.io/Helixforge/)** — nothing to install, everything runs in your browser.
 
-**Option A — Zero-Install Standalone Edition (No Server Required):**
-Double-click [`helixforge-standalone.html`](helixforge-standalone.html) directly in any modern browser (`file://`) — all 15 modules and 50+ algorithms run locally in pure client-side JavaScript (rebuild anytime via `python scripts/build_standalone.py`).
+HelixForge is an editorial workbench in a warm **Paper / Dark** style. Every module has interactive visualizers, step-by-step arithmetic inspectors, the governing equations, primary literature references and both **biological and non-biological playgrounds**.
 
-**Option B — Local Python / Tornado Server:**
+For the full manual, equations, worked examples and the REST API, read **[DOCS.md](DOCS.md)**. For teaching material, read **[COURSE_GUIDE.md](COURSE_GUIDE.md)** and the four ready-to-assign worksheets in **[`labs/`](labs/)**.
+
+---
+
+## Run HelixForge
+
+**Option A — Live Demo (no install).** Open <https://alphalite07.github.io/Helixforge/>. All 15 modules and 50+ algorithms run client-side in pure JavaScript.
+
+**Option B — Offline standalone file.** Download [`helixforge-standalone.html`](helixforge-standalone.html) and double-click it. It works from `file://` with no network. Rebuild it after editing `static/` or `standalone/`:
+
+```bash
+python scripts/build_standalone.py
+```
+
+**Option C — Local Python server.**
 
 ```bash
 git clone https://github.com/Alphalite07/Helixforge.git
@@ -18,25 +35,81 @@ pip install -r requirements.txt
 python server.py
 ```
 
-Open `http://127.0.0.1:8765` in your browser. To run on a custom port, set `HELIXFORGE_PORT` (e.g. `HELIXFORGE_PORT=8766 python server.py`).
+Open `http://127.0.0.1:8765`. Set `HELIXFORGE_PORT` to change the port.
 
-## Run Automated Tests
+---
+
+## For Students & Self-Learners
+
+1. Open **Course Tracks** in the sidebar. Four tracks organise all 15 modules into a university-style syllabus.
+2. Each unit lists learning objectives, an estimated duration and a recommended preset. Tick **Complete** to save progress in your browser.
+3. Open a module and try its **Practice** panel. Six flagship modules have graded challenges with hints and worked explanations.
+4. Use the **Playback** panel to play, pause and step through dynamic programming fills, Viterbi trellis rows, Gibbs iterations, stochastic trajectories, Ising sweeps and A* exploration.
+5. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>Cmd</kbd>+<kbd>K</kbd>) to jump to any module, algorithm, track or glossary term. Press <kbd>?</kbd> for all shortcuts.
+6. Click **Export Lab Report** to download a Markdown report of the current module, inputs, metrics, equations and challenge score.
+
+Ready-to-run worksheets: [`labs/lab01_sequence_alignment_bwt.md`](labs/lab01_sequence_alignment_bwt.md), [`lab02_hmm_gibbs_monte_carlo.md`](labs/lab02_hmm_gibbs_monte_carlo.md), [`lab03_structure_alphafold_ramachandran.md`](labs/lab03_structure_alphafold_ramachandran.md), [`lab04_omics_phylogenetics_systems.md`](labs/lab04_omics_phylogenetics_systems.md).
+
+## For Instructors
+
+- **[COURSE_GUIDE.md](COURSE_GUIDE.md)** gives a semester plan, track outcomes, assessment ideas and marking guidance.
+- **[`labs/`](labs/)** holds four assignable lab worksheets. Each one contains pre-built deep links, tasks and reflection questions.
+- **Share Link** in the header copies a deep link that restores the module, tab, preset and inputs. Paste it into slides, a syllabus or an LMS so students land on the exact demonstration.
+- **Print lab report** gives a clean white-paper view for submission or grading.
+- Every module has *How it works & math*, *Help & tips* and *References* drawers, so the equations and citations are in the same place as the tool.
+
+---
+
+## Course Tracks and Modules
+
+| Track | Modules | Focus |
+|---|---|---|
+| **1. Sequence Alignment, Search & String Indexing** | Alignment & DP, BLAST & Clustering, RNA / De Bruijn / BWT, CS & Graph Lab | Dynamic programming, Karlin–Altschul statistics, suffix arrays, pattern automata |
+| **2. Probabilistic Models, Sampling & Statistical Physics** | HMM, Gibbs & Motif Finder, Monte Carlo & MCMC, PopGen | Viterbi, Forward–Backward, EM, Gibbs sampling, MCMC diagnostics |
+| **3. Structural Biology, Folding & Protein Engineering** | AlphaFold 3 / DMS / MD, ChimeraX 3D & Docking, Systems Bio (phase plane) | pLDDT, pTM, PAE, Ramachandran, contact maps, docking, bistability |
+| **4. Omics, NGS, Phylogenetics & Systems Biology** | Genomics & scRNA, NGS / GWAS / ChIP, Phylogenetics, Systems Bio (FBA) | PCA, FDR, VAF, λ_GC, dN/dS, flux balance analysis |
+
+| Module | Highlights |
+|---|---|
+| Alignment & DP | Needleman–Wunsch, Gotoh affine, Smith–Waterman, edit distance, word diff, MSA, substitution matrix explorer |
+| BLAST & Clustering | Seed–extend–refine, bit score, E-value, Karlin–Altschul calculator, k-mer clustering |
+| HMM | Viterbi trellis, Forward–Backward, By-Hand arithmetic workbench, Baum–Welch, profile HMM |
+| Gibbs & Motif | Predictive update, log-odds PWM, annealing, planted-motif benchmark, sequence logo |
+| Monte Carlo & MCMC | 2D/3D protein folding (REMC), Gillespie SSA vs tau-leaping, TSP, Ising, classical MC, diagnostics |
+| AlphaFold 3 | pLDDT, pTM, ipTM, PAE, deep mutational scanning, inverse folding, Verlet MD |
+| ChimeraX 3D | WebGL viewer with offline fallback, CLI, Ramachandran, contact map, Kabsch RMSD, pockets, docking |
+| Genomics & scRNA | ORFs, GC skew, protein properties, gels, CRISPR, FASTQ QC, PCA, volcano plots |
+| NGS & GWAS | VCF variant calling, Manhattan and Q-Q plots, ChIP-seq peaks |
+| Systems Bio | FBA of central carbon metabolism, RK4 ODEs, phase plane and nullclines, genetic toggle switch |
+| Phylogenetics | UPGMA, neighbor joining, dN/dS, 4-chain Bayesian K2P MCMC |
+| RNA / De Bruijn / BWT | Zuker MFE folding, Eulerian assembly, forward and inverse BWT, FM-index |
+| CS & Graph Lab | Aho–Corasick automaton, A* vs Dijkstra |
+| PopGen & SMILES | Hardy–Weinberg, Wright–Fisher drift, Lipinski Rule of 5 |
+
+---
+
+## Tests
 
 ```bash
 python -u -m unittest tests.test_helixforge.TestBioEngines -v
 python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
 ```
 
-## What's New in `v1.2`
-- **Zero-Install Standalone HTML Edition**: Pure client-side engine (`standalone/engine_core.js` + `standalone/engine_bio2.js`) compiled into [`helixforge-standalone.html`](helixforge-standalone.html) via `scripts/build_standalone.py`.
-- **Editorial Workbench UI & Collapsible Sidebar**: Warm archival paper theme by default (with **Paper / Dark** toggle), `Source Serif 4` / `Inter` / `IBM Plex Mono` typography, `Ctrl+B` collapsible sidebar for wide views, print-ready white-paper reports, and rich **How it works & math / Why This Design / Tradeoffs / Help / References** drawers across all 15 modules.
-- **By-Hand HMM Arithmetic & Trellis Workbench**: 4-step interactive tab inside **Hidden Markov Models** with DNA/Protein/custom alphabets, live row-sum matrix validation ($\pi, A, B$), weighted SVG trellis graphs, probability heatmaps, and expandable step-by-step arithmetic logs.
-- **Deep Gibbs Motif Math & Early Stopping**: Configurable patience early-stopping, Laplace pseudocounts ($\alpha$), base-2 log-odds PWM & convergence score $L$, $\beta$-annealing with $\pm 1$ phase-shift moves, optional Target Motif % match, IUPAC planted-motif benchmark (`TATAWAWR`), and full **Iteration 1 Step-by-Step Derivation** tables (raw counts, $+\alpha$ formulas, and window $Q(w)/P(w)$ roulette weights).
-- **Complete BWT, Inverse BWT & Bio RLE Suite**: Custom priority-0 sentinel `$` sort key, `AUTO`/`DNA`/`RNA`/`PROTEIN`/`TEXT` type auto-detection, **Inverse BWT (`IBWT`)** decoder from `(BWT, Primary Index)`, complete **C-table & `LF[i] = C[L[i]] + rank` mapping tables**, `Occ(c, row)` checkpoint tables, DNA/Protein/Text RLE run-length clustering & homopolymer / repeated $k$-mer diagnostics, and a 6-case verification suite.
-- **Multi-Scale Monte Carlo, REMC, Tau-Leaping & K2P MCMC**: Added **3D Off-Lattice Protein REMC** (Parallel Tempering + Rodrigues pivot + Heat Capacity $C_v(T)$ + Shrake-Rupley SASA & MC Volume), **Telegraph Autoregulatory Promoter** + **Hybrid Poisson $\tau$-Leaping vs Exact SSA** with Fano factors, **Classical/Statistical MC** (Polar cardioid area, Antithetic Variates Integration with VRF, Brownian MSD diffusion, Permutation & Bootstrap tests), **4-Chain Bayesian K2P Phylogenetic MCMC** estimating joint $(d, \kappa)$, and **MC Convergence Diagnostics** (Split-Chain Gelman–Rubin $\hat{R}$, Geyer ESS, Lag Autocorrelation $\rho(k)$ curves, 95% HPD intervals).
+CI runs these on every push and pull request, plus JavaScript syntax checks and a standalone-bundle smoke test.
 
-## Capabilities Overview
-- **Sequences & Algorithms**: Needleman–Wunsch (linear & Gotoh affine), Smith–Waterman, Levenshtein Edit Distance, Word-Level Text Diff, Clickable DP Cell Inspector, Progressive MSA, BLAST (`blastp`/`blastn`), MMseqs2-style k-mer clustering, Aho–Corasick multi-pattern automaton, A\* vs Dijkstra pathfinding.
-- **Probabilistic & Stochastic**: HMM (Viterbi Trellis, Forward–Backward, By-Hand Arithmetic & Trellis wizard, Baum–Welch EM, Profile HMM + Casino/Weather/Finance presets), Gibbs Sampler (Log-Odds PWM, Patience, $\beta$-Annealing + Phase-Shift, Step-1 Math Derivation, Sequence Logo), Monte Carlo (2D HP Lattice & 3D Off-Lattice REMC + SASA/Volume, Telegraph Tau-Leaping vs Gillespie SSA, TSP 2-opt Annealing, 2D Ising Phase Transitions, Polar Area / Antithetic Integration / Brownian MSD / Permutation-Bootstrap, Multi-Chain 2D MCMC with Split $\hat{R}$, Geyer ESS & HPD).
-- **3D Structure & AlphaFold 3**: WebGL `3Dmol.js` + local 3D engine, ChimeraX CLI, MatchMaker Kabsch 3D superposition (RMSD & TM-score), KVFinder 3D cavity detection, Ligand Docking affinity scorer, AlphaFold DB + ESMFold + `pLDDT`/`pTM`/`ipTM`/PAE, 20xL Deep Mutational Scanning, Inverse Folding Sequence Design, Verlet Polymer MD.
-- **Omics, NGS & Systems Biology**: DNA/ORFs/GC Skew, Restriction Gel, CRISPR gRNA, FASTQ QC, scRNA-seq/Tabular PCA + k-Means, Volcano DE + Pathways, NGS Pileup VCF Variant Caller, GWAS Manhattan/Q-Q Plot, ChIP-seq Peak Caller, Metabolic Flux Balance Analysis (FBA), RK4 ODE Integrator (Repressilator, Michaelis–Menten, Lotka–Volterra), Phylogenetics (`NJ`/`UPGMA`, `dN/dS`, 4-Chain Bayesian K2P MCMC), RNA MFE Folding, De Bruijn Graph Assembly, Forward & Inverse BWT/FM-Index + RLE Stats, PopGen, SMILES Cheminformatics.
+---
+
+## Citation
+
+```bibtex
+@software{helixforge2026,
+  title   = {HelixForge: an interactive course platform for bioinformatics, structural biology, systems biology and computational algorithms},
+  author  = {{Alphalite07}},
+  year    = {2026},
+  version = {1.0.0},
+  license = {MIT},
+  url     = {https://alphalite07.github.io/Helixforge/}
+}
+```
+
+Machine-readable metadata: [`CITATION.cff`](CITATION.cff). Released under the [MIT License](LICENSE).

@@ -2,6 +2,20 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    /* Pre-paint theme sync: no light/dark flash on reload. */
+    (function () {
+      try {
+        var saved = localStorage.getItem("helixforge-theme");
+        if (saved !== "light" && saved !== "dark") {
+          saved = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", saved);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HelixForge — Bioinformatics &amp; Computational Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,56 +25,64 @@
 /* HelixForge — Editorial Scientific Workbench Stylesheet (Markov Bench Aesthetic) */
 
 :root {
-  /* Warm Editorial Paper (Default — Markov Bench Palette) */
-  --paper: #FAF9F4;
-  --panel: #FFFFFF;
-  --panel-soft: #F3F0E6;
+  /* Archival Paper — warm canvas, crisp raised cards */
+  --paper: #F8F6EF;
+  --panel: #FFFEFB;
+  --panel-soft: #F1EDE2;
   --bg: var(--paper);
-  --bg-rail: #FFFFFF;
+  --bg-canvas: #F8F6EF;
+  --bg-rail: #FDFBF5;
   --bg-surface: var(--panel);
-  --bg-elevated: #F4F2EA;
-  --bg-input: var(--paper);
-  --bg-plot: #FFFFFF;
+  --bg-elevated: #F3EFE4;
+  --bg-input: #FFFDF8;
+  --bg-plot: #FFFEFB;
 
-  --ink: #1C2321;
-  --ink-soft: #4B5450;
-  --muted: #8B8D89;
+  --ink: #17201E;
+  --ink-soft: #414B47;
+  --muted: #6D7671;
   --text: var(--ink);
   --text-secondary: var(--ink-soft);
   --text-muted: var(--muted);
 
-  --line: #DDD8CC;
-  --line-strong: #C9C2B3;
+  --line: #E1DCCD;
+  --line-strong: #CBC4B3;
   --border: var(--line);
   --border-strong: var(--line-strong);
 
-  --teal: #2A6F6F;
-  --teal-deep: #1D4E4E;
-  --teal-wash: #E7F0EF;
-  --rust: #C1652F;
-  --rust-wash: #FBEAE0;
-  --error: #B3432B;
+  --teal: #1F6B67;
+  --teal-deep: #144A47;
+  --teal-wash: #E6F0EE;
+  --rust: #B45A28;
+  --rust-wash: #FAEADF;
+  --error: #A63723;
 
   --primary-bg: var(--teal);
   --primary-fg: #FFFFFF;
   --accent: var(--teal);
   --accent-muted: var(--teal-wash);
 
-  --ok: #2A6F6F;
-  --ok-muted: #E7F0EF;
-  --warn: #C1652F;
-  --warn-muted: #FBEAE0;
-  --bad: #B3432B;
-  --bad-muted: #FCECE8;
+  /* Colourblind-tolerant scientific accents (teal / vermillion / blue / amber / violet) */
+  --ok: #1C7250;
+  --ok-muted: #E4F2EA;
+  --warn: #A8620F;
+  --warn-muted: #FBEEDA;
+  --bad: #A63723;
+  --bad-muted: #FBE9E4;
+  --info: #2A5E8C;
+  --info-muted: #E6EEF6;
+  --violet: #6B4E8E;
 
-  --log-bg: #1C2321;
-  --log-fg: #E6E4DC;
-  --log-marker: #9ED0C9;
+  --log-bg: #17201E;
+  --log-fg: #E8E5DC;
+  --log-marker: #8FD0C8;
 
-  --plot-grid: #EAE5D9;
-  --plot-axis: #9E9B92;
-  --plot-text: #4B5450;
-  --plot-surface: #FAF9F4;
+  --plot-grid: #ECE7DA;
+  --plot-axis: #7E867F;
+  --plot-text: #4A544F;
+  --plot-surface: #FFFEFB;
+  --heat-lo: #E6F0EE;
+  --heat-mid: #4E9A93;
+  --heat-hi: #144A47;
 
   --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -68,66 +90,81 @@
   --font-sans: var(--sans);
   --font-mono: var(--mono);
 
-  --shadow-sm: 0 1px 2px rgba(28, 35, 33, 0.04);
-  --shadow-md: 0 10px 30px rgba(28, 35, 33, 0.08);
-  --shadow-lg: 0 24px 60px rgba(28, 35, 33, 0.18);
+  --shadow-sm: 0 1px 2px rgba(23, 32, 30, 0.05), 0 1px 1px rgba(23, 32, 30, 0.03);
+  --shadow-md: 0 12px 32px rgba(23, 32, 30, 0.09);
+  --shadow-lg: 0 26px 64px rgba(23, 32, 30, 0.20);
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  color-scheme: light;
 }
 
 [data-theme="dark"] {
-  /* Refined Studio Ink Dark (Optional Toggle) */
-  --paper: #111514;
-  --panel: #181D1B;
-  --panel-soft: #1F2624;
+  /* Obsidian Lab — layered slate, soft-luminous accents, no pure black */
+  --paper: #0F1413;
+  --panel: #161C1A;
+  --panel-soft: #1C2422;
   --bg: var(--paper);
-  --bg-rail: #141917;
+  --bg-canvas: #0F1413;
+  --bg-rail: #121816;
   --bg-surface: var(--panel);
-  --bg-elevated: #202725;
-  --bg-input: #111514;
-  --bg-plot: #121716;
+  --bg-elevated: #1D2523;
+  --bg-input: #101615;
+  --bg-plot: #121917;
 
-  --ink: #ECEAE2;
-  --ink-soft: #B2B9B4;
-  --muted: #7C847F;
+  --ink: #EDEAE1;
+  --ink-soft: #B7BFBA;
+  --muted: #8C968F;
   --text: var(--ink);
   --text-secondary: var(--ink-soft);
   --text-muted: var(--muted);
 
-  --line: #28312E;
-  --line-strong: #394541;
+  --line: #26302D;
+  --line-strong: #38443F;
   --border: var(--line);
   --border-strong: var(--line-strong);
 
-  --teal: #49A09B;
-  --teal-deep: #6AC2BD;
-  --teal-wash: rgba(73, 160, 155, 0.14);
-  --rust: #DE804B;
-  --rust-wash: rgba(222, 128, 75, 0.15);
-  --error: #E56B55;
+  --teal: #58B8B1;
+  --teal-deep: #7DD2CB;
+  --teal-wash: rgba(88, 184, 177, 0.13);
+  --rust: #E08A57;
+  --rust-wash: rgba(224, 138, 87, 0.14);
+  --error: #F07B62;
 
-  --primary-bg: #2A6F6F;
+  --primary-bg: #1F6B67;
   --primary-fg: #FFFFFF;
-  --accent: #49A09B;
-  --accent-muted: rgba(73, 160, 155, 0.14);
+  --accent: #58B8B1;
+  --accent-muted: rgba(88, 184, 177, 0.13);
 
-  --ok: #5AC29E;
-  --ok-muted: rgba(90, 194, 158, 0.14);
-  --warn: #E59D53;
-  --warn-muted: rgba(229, 157, 83, 0.14);
-  --bad: #E56B55;
-  --bad-muted: rgba(229, 107, 85, 0.15);
+  --ok: #6FD3A8;
+  --ok-muted: rgba(111, 211, 168, 0.13);
+  --warn: #E9B367;
+  --warn-muted: rgba(233, 179, 103, 0.13);
+  --bad: #F07B62;
+  --bad-muted: rgba(240, 123, 98, 0.14);
+  --info: #7FB2E0;
+  --info-muted: rgba(127, 178, 224, 0.13);
+  --violet: #B49BE0;
 
-  --log-bg: #0D1110;
-  --log-fg: #E6E4DC;
+  --log-bg: #0B100F;
+  --log-fg: #E8E5DC;
   --log-marker: #82CFC8;
 
-  --plot-grid: #222B28;
-  --plot-axis: #4E5B56;
-  --plot-text: #9BA59F;
-  --plot-surface: #0F1413;
+  --plot-grid: #222C29;
+  --plot-axis: #55635D;
+  --plot-text: #A6B0AA;
+  --plot-surface: #121917;
+  --heat-lo: #16211F;
+  --heat-mid: #2E7E78;
+  --heat-hi: #7DD2CB;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 26px 64px rgba(0, 0, 0, 0.58);
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -907,16 +944,472 @@ details.advanced-box > summary::after { content: "+"; font-family: var(--mono); 
 details.advanced-box[open] > summary::after { content: "−"; }
 details.advanced-box[open] > summary { margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 
+/* ---------- v1 Courseware Layer ---------- */
+.mode-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--panel-soft);
+  font-family: var(--sans); font-size: 11px; font-weight: 600; color: var(--ink-soft);
+  white-space: nowrap;
+}
+.mode-pill.mode-standalone { border-color: var(--teal); background: var(--teal-wash); color: var(--teal-deep); }
+
+.offline-banner {
+  margin: 0 0 16px; padding: 10px 14px; border-radius: 8px;
+  border: 1px solid var(--warn); background: var(--warn-muted);
+  color: var(--ink-soft); font-size: 12.5px;
+}
+
+.hf-toast {
+  position: fixed; right: 20px; bottom: 20px; z-index: 4000;
+  max-width: 360px; padding: 12px 16px; border-radius: 9px;
+  background: var(--ink); color: #F6F4EC; font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+  opacity: 0; transform: translateY(10px); pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+}
+.hf-toast.show { opacity: 1; transform: translateY(0); }
+
+.link-btn {
+  background: none; border: none; padding: 0; margin-left: 6px;
+  color: var(--teal-deep); font: inherit; text-decoration: underline; cursor: pointer;
+}
+
+/* Course Tracks */
+.course-progress {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 18px; margin-bottom: 18px;
+}
+.course-progress-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; }
+.course-progress-note { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.progress-track { height: 9px; border-radius: 999px; background: var(--panel-soft); overflow: hidden; margin-top: 10px; border: 1px solid var(--line); }
+.progress-fill { height: 100%; background: var(--teal); transition: width 0.25s ease; }
+.track-card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 20px; margin-bottom: 18px;
+}
+.track-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
+.track-head h3 { margin: 4px 0 6px; font-family: var(--serif); font-size: 19px; }
+.track-head p { margin: 0; color: var(--ink-soft); font-size: 13px; line-height: 1.5; }
+.unit-list { display: flex; flex-direction: column; gap: 10px; }
+.unit-card {
+  display: grid; grid-template-columns: 92px 1fr; gap: 12px;
+  border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px;
+  background: var(--paper);
+}
+.unit-card.unit-done { border-color: var(--teal); background: var(--teal-wash); }
+.unit-check { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.unit-check input { width: 17px; height: 17px; accent-color: var(--teal); cursor: pointer; }
+.unit-title { font-weight: 700; font-size: 13.5px; margin-bottom: 3px; }
+.unit-meta { font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+.unit-obj ul { margin: 4px 0 8px; padding-left: 18px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+.unit-obj b, .unit-preset b { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--teal-deep); }
+.unit-preset { font-size: 12.5px; color: var(--ink-soft); margin-bottom: 8px; }
+
+/* Practice challenges */
+details.challenge-card {
+  border: 1px solid var(--line); border-left: 3px solid var(--rust);
+  border-radius: 9px; background: var(--panel); margin: 0 0 18px; padding: 0 16px;
+}
+details.challenge-card > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px;
+  padding: 12px 0; font-size: 13px; font-weight: 600;
+}
+details.challenge-card > summary::-webkit-details-marker { display: none; }
+details.challenge-card[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.challenge-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  background: var(--rust-wash); color: var(--rust); font-size: 10px;
+  text-transform: uppercase; letter-spacing: 0.07em; font-weight: 700;
+}
+.challenge-best { margin-left: auto; font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.challenge-body { padding-bottom: 14px; }
+.challenge-brief { font-size: 13px; color: var(--ink-soft); line-height: 1.55; margin: 0 0 12px; }
+.challenge-form { display: grid; gap: 10px; }
+.challenge-hint { margin-top: 10px; padding: 10px 12px; border-radius: 7px; background: var(--panel-soft); font-size: 12.5px; }
+.challenge-result { margin-top: 12px; padding: 12px 14px; border-radius: 8px; font-size: 12.5px; line-height: 1.55; border: 1px solid var(--line); }
+.challenge-pass { border-color: var(--teal); background: var(--teal-wash); }
+.challenge-fail { border-color: var(--warn); background: var(--warn-muted); }
+.challenge-verdict { font-weight: 700; margin-bottom: 6px; font-family: var(--mono); font-size: 12px; }
+.challenge-explain { margin-top: 10px; font-size: 12px; color: var(--ink-soft); line-height: 1.55; }
+
+/* Playback */
+details.pb-card {
+  border: 1px solid var(--line); border-left: 3px solid var(--teal);
+  border-radius: 9px; background: var(--panel); margin: 0 0 18px; padding: 0 16px;
+}
+details.pb-card > summary {
+  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px;
+  padding: 12px 0; font-size: 13px; font-weight: 600;
+}
+details.pb-card > summary::-webkit-details-marker { display: none; }
+details.pb-card[open] > summary { border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.pb-body { padding-bottom: 14px; }
+.pb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.pb-speed { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin: 0; }
+.pb-speed input { width: 110px; }
+.pb-labels { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 11px; color: var(--muted); margin: 6px 0; }
+.pb-stage { min-height: 120px; }
+
+/* Matrix explorer */
+.mx-select { max-width: 150px; }
+.mx-grid-wrap { display: grid; gap: 14px; margin-top: 10px; }
+
+/* Printable lab report */
+#lab-report-print { display: none; }
+body.printing-report #lab-report-print { display: block; position: fixed; inset: 0; z-index: 9000; background: #fff; color: #111; padding: 32px; overflow: auto; }
+body.printing-report .lab-report-pre { font-family: var(--mono); font-size: 11.5px; line-height: 1.6; white-space: pre-wrap; margin: 0; }
+
+@media print {
+  body.printing-report > .app-shell, body.printing-report > .hf-toast { display: none !important; }
+  body.printing-report #lab-report-print { position: static; padding: 0; }
+  body.printing-report .lab-report-pre { font-size: 10.5pt; }
+}
+
+/* ==================================================================
+   v1 UI refinement — typography, chrome, courseware, overflow safety
+   ================================================================== */
+
+body {
+  background: var(--bg-canvas);
+  overflow-x: hidden;
+}
+.topbar, .sidebar, .card, .stat-box, .viz-wrap, .mod-drawer, .cmd-modal,
+.info-modal, details.challenge-card, details.pb-card, .track-card, .unit-card,
+input, textarea, select, .mono-box, .hf-toast {
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+/* Tabular numerals everywhere numbers move or animate */
+.stat-val, .mono-box, .log-box, table.data-table, table.matrix, .pb-counter,
+.pb-labels, .challenge-best, .unit-meta, .badge, .path-chip, .ref-doi, .kbd,
+.result-card .rc-value, .stat-label, .bookmark, .cmd-item-sub, output {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus rings: only for keyboard users, always visible */
+:focus { outline: none; }
+textarea:focus, input:focus, select:focus {
+  outline: none;
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-wash);
+}
+:focus-visible,
+button:focus-visible, .nav-btn:focus-visible, .subtab:focus-visible,
+.inner-tab:focus-visible, .guide-pill:focus-visible, .top-link-btn:focus-visible,
+.cmd-item:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+/* Slim, theme-aware scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 10px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--muted); background-clip: content-box; }
+
+/* Readable measure inside drawers and long explanations */
+.mod-drawer > div, .mod-drawer li, .info-modal-body p, .info-modal-body li,
+.challenge-explain, .algo-explain, .mod-desc { max-width: 68ch; }
+.mod-drawer, .challenge-brief, .unit-obj li { line-height: 1.62; }
+
+/* ---------- Top bar balance ---------- */
+.topbar { padding: 10px 22px; gap: 12px; }
+.topbar-left { flex: 1 1 auto; flex-wrap: nowrap; gap: 8px; min-width: 0; overflow: hidden; }
+.topbar-left > .sidebar-toggle-btn, .topbar-left > .crumb-root, .topbar-left > .crumb-sep { flex: none; }
+.topbar-right { flex: 0 0 auto; gap: 8px; min-width: 0; }
+.topbar-title { flex: 0 0 auto; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.topbar-sub { flex: 0 1 auto; min-width: 0; max-width: 340px; }
+.mode-pill { letter-spacing: 0.01em; }
+.mode-pill.mode-standalone::before {
+  content: "";
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 3px var(--teal-wash);
+}
+#btn-share-link, #btn-export-report, #btn-download-standalone { white-space: nowrap; }
+
+@media (max-width: 1560px) {
+  /* Keep primary actions on one line: drop secondary status read-outs first. */
+  #server-status, #viewer-backend-pill { display: none; }
+}
+@media (max-width: 1500px) {
+  #btn-open-help, #btn-open-refs { display: none; }
+}
+@media (max-width: 1200px) {
+  .topbar-sub { display: none; }
+}
+@media (max-width: 1180px) {
+  .crumb-root, .crumb-sep { display: none; }
+  #btn-download-standalone { display: none; }
+}
+@media (max-width: 1040px) {
+  #btn-export-report { display: none; }
+  .status-dot-wrap { display: none; }
+}
+@media (max-width: 900px) {
+  .topbar { flex-wrap: wrap; row-gap: 8px; }
+  .topbar-right { width: 100%; justify-content: flex-end; flex-wrap: wrap; row-gap: 6px; }
+  .topbar-title { max-width: 60vw; font-size: 16.5px; }
+  .cmd-trigger span:first-child { display: none; }
+  .cmd-trigger { padding: 7px 9px; }
+}
+@media (max-width: 560px) {
+  #btn-open-refs { display: none; }
+  .mode-pill { font-size: 10px; padding: 3px 8px; }
+  /* Icon-only theme toggle keeps the action row on one line on phones. */
+  #theme-label { display: none; }
+  #btn-theme-toggle { padding: 6px 9px; }
+  .topbar-title { font-size: 16px; }
+  .topbar-right { gap: 6px; }
+}
+
+/* ---------- Sidebar: indicator, hover, slide-over drawer ---------- */
+.nav-btn { border-left: 0; position: relative; padding-left: 13px; }
+.nav-btn::before {
+  content: "";
+  position: absolute; left: 0; top: 7px; bottom: 7px; width: 3px;
+  border-radius: 3px; background: transparent;
+  transition: background 0.14s ease;
+}
+.nav-btn.active::before { background: var(--teal); }
+.nav-btn:hover { background: var(--bg-elevated); }
+.nav-count {
+  margin-left: auto; font-family: var(--mono); font-size: 10px;
+  color: var(--muted); border: 1px solid var(--line);
+  border-radius: 9px; padding: 0 5px; line-height: 1.5;
+}
+.nav-btn.active .nav-count { color: var(--teal-deep); border-color: var(--teal); }
+
+.sidebar-backdrop {
+  position: fixed; inset: 0; z-index: 55;
+  background: rgba(10, 15, 13, 0.42);
+  backdrop-filter: blur(2px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sidebar-backdrop.open { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 900px) {
+  .sidebar, .app-shell.sidebar-collapsed .sidebar {
+    left: 0;
+    transform: translateX(-104%);
+    transition: transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+    will-change: transform;
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+}
+
+/* ---------- Cards, layout and overflow guards ---------- */
+.card { min-width: 0; }
+.split-studio > *, .grid-2 > *, .grid-3 > *, .grid-4 > * { min-width: 0; }
+.workspace { overflow-x: hidden; }
+.viz-wrap, .trellis-wrap, .matrix-wrap, .cmd-list, .pb-stage { max-width: 100%; }
+.card > .data-table, .card > div > div[style*="overflow-x"] { max-width: 100%; }
+table.data-table { font-variant-numeric: tabular-nums; }
+.matrix-wrap { scrollbar-gutter: stable; }
+
+/* ---------- Course Tracks hub ---------- */
+.track-card {
+  position: relative; overflow: hidden;
+  transition: box-shadow 0.18s ease, transform 0.18s ease, border-color 0.18s ease, background-color 0.22s ease;
+}
+.track-card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--track-accent, var(--teal));
+}
+.track-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--line-strong); }
+.track-head { padding-left: 4px; }
+.track-chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.track-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 2px 9px; color: var(--ink-soft); background: var(--panel-soft);
+  font-variant-numeric: tabular-nums;
+}
+.track-chip.accent { border-color: var(--track-accent, var(--teal)); color: var(--track-accent, var(--teal)); background: transparent; }
+.continue-cue {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin: 0 0 12px; padding: 10px 14px;
+  border: 1px dashed var(--line-strong); border-radius: 9px;
+  background: var(--panel-soft);
+}
+.continue-cue strong { font-size: 12.5px; }
+.continue-cue .card-hint { margin: 0; }
+.continue-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.unit-card { transition: border-color 0.16s ease, background-color 0.22s ease, box-shadow 0.16s ease; }
+.unit-card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
+.unit-card.unit-done .unit-title::after {
+  content: "✓"; margin-left: 8px; color: var(--teal); font-weight: 700;
+}
+.progress-fill { background: linear-gradient(90deg, var(--teal), var(--teal-deep)); }
+
+/* ---------- Practice challenges ---------- */
+details.challenge-card { transition: border-color 0.18s ease, box-shadow 0.18s ease; }
+details.challenge-card:hover { box-shadow: var(--shadow-sm); }
+.challenge-verdict { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.challenge-icon {
+  width: 18px; height: 18px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex: none;
+  border: 1px solid currentColor;
+}
+.challenge-pass .challenge-icon { color: var(--ok); background: var(--ok-muted); }
+.challenge-fail .challenge-icon { color: var(--warn); background: var(--warn-muted); }
+.challenge-hint {
+  border: 1px solid var(--line);
+  animation: hf-reveal 0.2s ease;
+}
+.challenge-hint::before {
+  content: "HINT"; display: inline-block;
+  font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em;
+  color: var(--warn); background: var(--warn-muted);
+  border-radius: 4px; padding: 1px 5px; margin-right: 7px;
+}
+.challenge-result { animation: hf-reveal 0.22s ease; }
+.challenge-solved { box-shadow: 0 0 0 1px var(--ok) inset, var(--shadow-md); }
+.challenge-solved .challenge-badge { background: var(--ok-muted); color: var(--ok); }
+@keyframes hf-reveal {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes hf-celebrate {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+.challenge-celebrate { animation: hf-celebrate 0.42s ease; }
+
+/* ---------- Playback control bar ---------- */
+.pb-bar {
+  display: grid; gap: 8px;
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  background: var(--panel-soft); padding: 10px 12px; margin: 10px 0;
+}
+.pb-bar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pb-transport { display: inline-flex; gap: 4px; }
+.pb-transport .btn { border-radius: var(--radius-sm); }
+.pb-counter {
+  font-family: var(--mono); font-size: 11px; color: var(--ink-soft);
+  margin-left: auto; padding: 2px 8px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--panel);
+}
+.pb-scrub { width: 100%; accent-color: var(--teal); height: 18px; margin: 0; }
+.pb-hints { display: flex; gap: 10px; flex-wrap: wrap; font-size: 10.5px; color: var(--muted); align-items: center; }
+.pb-hints .kbd { font-size: 9.5px; padding: 0 4px; }
+.pb-speed { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); margin: 0; }
+.pb-speed input[type="range"] { width: 96px; accent-color: var(--teal); }
+.pb-scrub {
+  -webkit-appearance: none; appearance: none;
+  height: 6px; border-radius: 999px; border: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--teal) 0 var(--pb-progress, 0%), var(--line) var(--pb-progress, 0%) 100%);
+}
+.pb-scrub::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--teal); cursor: pointer;
+}
+.pb-scrub::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--panel); border: 2px solid var(--teal); cursor: pointer;
+}
+
+/* ---------- Command palette & modals ---------- */
+.cmd-backdrop, .modal-backdrop {
+  background: rgba(18, 24, 22, 0.46);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+[data-theme="dark"] .cmd-backdrop, [data-theme="dark"] .modal-backdrop {
+  background: rgba(4, 8, 7, 0.66);
+}
+.cmd-modal { border-radius: 14px; box-shadow: var(--shadow-lg); }
+.cmd-input { font-size: 14.5px; padding: 16px 18px; }
+.cmd-list { max-height: min(430px, 62vh); padding: 6px 8px 10px; }
+.cmd-group-label {
+  font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.09em; color: var(--muted);
+  padding: 10px 12px 4px;
+}
+.cmd-item {
+  position: relative; border: 1px solid transparent;
+  padding: 8px 12px; transition: background 0.12s ease, border-color 0.12s ease;
+}
+.cmd-item.active, .cmd-item:hover {
+  background: var(--teal-wash); color: var(--teal-deep); border-color: var(--teal);
+}
+.cmd-item mark { background: var(--warn-muted); color: var(--ink); border-radius: 3px; padding: 0 1px; }
+.cmd-empty { padding: 18px 14px; color: var(--muted); font-size: 13px; text-align: center; }
+
+/* ---------- Toasts ---------- */
+.hf-toast {
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  border-left: 3px solid var(--teal);
+}
+.hf-toast[data-tone="warn"] { border-left-color: var(--warn); }
+.hf-toast[data-tone="ok"] { border-left-color: var(--ok); }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .workspace { padding: 16px 14px 44px; }
+  .mod-intro h2 { font-size: 24px; }
+  .card { padding: 16px 16px; }
+  .unit-card { grid-template-columns: 1fr; }
+  .unit-check { flex-direction: row; justify-content: flex-start; gap: 8px; }
+  .challenge-best { display: none; }
+  .pb-labels { flex-direction: column; gap: 2px; }
+  .pb-counter { margin-left: 0; }
+  .track-head { flex-direction: column; gap: 8px; }
+  .mod-guide-actions { gap: 6px; }
+  .guide-pill { padding: 4px 10px; font-size: 11.5px; }
+}
+
 </style>
+  <meta name="description" content="HelixForge v1 — an interactive, zero-install course platform for bioinformatics, structural biology, systems biology and computational algorithms." />
+  <meta property="og:title" content="HelixForge v1 — Interactive Bioinformatics Course Platform" />
+  <meta property="og:description" content="15 modules, 50+ algorithms, course tracks, practice challenges and lab reports. Runs fully in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="HelixForge" />
+  <meta property="og:url" content="https://alphalite07.github.io/Helixforge/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="HelixForge v1 — Interactive Bioinformatics Course Platform" />
+  <meta name="twitter:description" content="15 modules, 50+ algorithms, course tracks, practice challenges and lab reports. Runs fully in your browser." />
+  <meta name="twitter:image" content="https://alphalite07.github.io/Helixforge/og-image.png" />
+  <meta name="theme-color" content="#f6f1e7" />
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <meta property="og:image" content="https://alphalite07.github.io/Helixforge/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="HelixForge v1 — interactive bioinformatics course platform" />
   <script src="https://3Dmol.org/build/3Dmol-min.js" defer></script>
 </head>
 <body>
+<div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
 <div class="app-shell" id="app-shell">
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="brand-mark">HF</span>
       <span class="brand-title">HelixForge</span>
-      <span class="brand-ver">v1.2</span>
+      <span class="brand-ver">v1</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Course Mode</div>
+      <button class="nav-btn" data-mod="mod-course">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7h8M8 11h6"/></svg>
+        Course Tracks
+        <span class="nav-count" aria-hidden="true">4</span>
+      </button>
     </div>
 
     <div class="nav-group">
@@ -1011,6 +1504,10 @@ details.advanced-box[open] > summary { margin-bottom: 12px; padding-bottom: 8px;
         <span class="topbar-sub" id="topbar-sub">Needleman-Wunsch, Smith-Waterman, Levenshtein Edit Distance, Word Diff &amp; MSA</span>
       </div>
       <div class="topbar-right">
+        <span class="mode-pill" id="mode-pill" title="Runtime mode">HelixForge v1</span>
+        <button class="top-link-btn" id="btn-share-link" title="Copy a deep link that restores this module, tab, preset and inputs">Share Link</button>
+        <button class="top-link-btn" id="btn-export-report" title="Download a Markdown lab report for this module">Export Lab Report</button>
+        <button class="top-link-btn" id="btn-download-standalone" title="Download the standalone HTML for offline study">Download Offline</button>
         <button class="top-link-btn" id="btn-open-help">Help</button>
         <button class="top-link-btn" id="btn-open-refs">References</button>
         <button class="cmd-trigger" id="btn-open-cmd" title="Quick Jump (Ctrl+K)">
@@ -1112,6 +1609,7 @@ details.advanced-box[open] > summary { margin-bottom: 12px; padding-bottom: 8px;
                   <div id="aln-cell-formula" class="algo-explain">Click any cell in the DP table to inspect <code>Diag</code>, <code>Up</code>, and <code>Left</code> arithmetic.</div>
                   <div id="aln-viz" class="viz-wrap"><div class="viz-empty">Run Global NW, Affine NW, Local SW, Edit Distance, or Dot Plot to render the matrix.</div></div>
                 </div>
+                <div class="card" id="aln-matrix-explorer"><div class="viz-empty">Loading substitution matrix…</div></div>
               </div>
             </div>
           </div>
@@ -1192,6 +1690,8 @@ MSLSDKDKAAVKALWAKIGPKADEIGADALSRMLTVYPQTKTYFSHWADLSPGSGPVKKHGGTIMGAVGDAVSKIDDLVG
                 <div id="blast-table-wrap"><div class="viz-empty">Submit a query to view ranked hits, Bit Scores, and E-values.</div></div>
                 <div id="blast-aln-detail" class="mono-box" style="margin-top:14px">Run BLAST to inspect seed hits, Bit Score, E-value, and gapped alignment.</div>
               </div>
+            </div>
+            <div class="card" id="blast-stats" style="margin-top:16px"><div class="viz-empty">Karlin–Altschul calculator loading…</div>
             </div>
           </div>
 
@@ -2051,6 +2551,7 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
                   <select id="ode-model">
                     <option value="repressilator">Bio: Synthetic Repressilator</option>
                     <option value="michaelis_menten">Bio: Michaelis-Menten Kinetics</option>
+                    <option value="genetic_toggle_switch">Bio: Genetic Toggle Switch (bistable)</option>
                     <option value="lotka_volterra">Sandbox: Lotka-Volterra</option>
                   </select>
                 </div>
@@ -2064,6 +2565,7 @@ CGTTGAACCCCCTCTGAGTCAGGAAA</textarea></div>
                   <div id="ode-viz" class="viz-wrap"><div class="viz-empty">4th-order Runge-Kutta numerical integration.</div></div>
                   <div id="ode-out" class="mono-box" style="margin-top:12px">Model parameters will display here.</div>
                 </div>
+                <div class="card" id="sys-phase"><div class="viz-empty">Phase plane loading…</div></div>
               </div>
             </div>
           </div>
@@ -2373,6 +2875,24 @@ CTGAA</textarea></div>
           </div>
         </section>
 
+        <!-- COURSE MODE -->
+        <section class="module-view" id="mod-course">
+          <div class="mod-intro">
+            <div class="mod-intro-head">
+              <div>
+                <div class="mod-eyebrow">Course Mode &amp; Study Tracks</div>
+                <h2>Structured University-Style Study Tracks</h2>
+                <p class="mod-desc">Every module is organised into four study tracks with learning objectives, estimated duration, a recommended preset and a completion checkbox. Progress is saved in this browser.</p>
+              </div>
+            </div>
+            <div class="mod-guide-actions">
+              <button class="guide-pill" id="btn-print-report">Print lab report</button>
+              <button class="guide-pill" id="btn-export-report-2" onclick="document.getElementById('btn-export-report').click()">Export lab report</button>
+            </div>
+          </div>
+          <div id="course-tracks"></div>
+        </section>
+
         <!-- 15. DOCS & COOKBOOK -->
         <section class="module-view" id="mod-docs">
           <div class="mod-intro" data-guide="mod-docs"></div>
@@ -2603,6 +3123,138 @@ CTGAA</textarea></div>
     if (matrix === "blosum62") { const v = BLOSUM62[au + bu]; return v !== undefined ? v : (au !== bu ? -4 : 4); }
     if (matrix === "pam250") { const v = PAM250[au + bu]; return v !== undefined ? v : (au !== bu ? -4 : 4); }
     return au === bu ? match : mismatch;
+  }
+
+  /* ---------------- Substitution Matrix Explorer ---------------- */
+  const AA_BACKGROUND_FREQ = {
+    A: 0.074, R: 0.052, N: 0.045, D: 0.054, C: 0.025, Q: 0.034, E: 0.054, G: 0.074, H: 0.026, I: 0.068,
+    L: 0.099, K: 0.058, M: 0.025, F: 0.047, P: 0.039, S: 0.057, T: 0.051, W: 0.013, Y: 0.032, V: 0.073,
+  };
+
+  function substitutionMatrixExplorer(name = "blosum62") {
+    const key = String(name || "blosum62").toLowerCase() === "pam250" ? "pam250" : "blosum62";
+    const mat = key === "pam250" ? PAM250 : BLOSUM62;
+    const label = key === "pam250" ? "PAM250 (percent accepted mutation, 250 MY)" : "BLOSUM62 (blocks, 62% identity clustering)";
+    const order = BLOSUM62_ORDER.split("");
+    const p = AA_BACKGROUND_FREQ;
+    const matrix = [], cells = [];
+    for (const a of order) {
+      const row = [];
+      for (const b of order) {
+        const s = mat[a + b] ?? 0;
+        row.push(s);
+        const bits = s / 2;
+        const pI = p[a] ?? 0.05, pJ = p[b] ?? 0.05;
+        cells.push({ row: a, col: b, score: s, bits: roundN(bits, 2), odds: roundN(Math.pow(2, bits), 3), expected_pair_freq: roundN(Math.min(1, pI * pJ * Math.pow(2, bits)), 4) });
+      }
+      matrix.push(row);
+    }
+    const flat = matrix.flat();
+    const expectedScore = order.reduce((acc, a, i) => acc + order.reduce((s2, b, j) => s2 + (p[a] ?? 0.05) * (p[b] ?? 0.05) * matrix[i][j], 0), 0);
+    let informationBits = 0;
+    order.forEach((a, i) => order.forEach((b, j) => {
+      const bits = matrix[i][j] / 2;
+      informationBits += (p[a] ?? 0.05) * (p[b] ?? 0.05) * Math.pow(2, bits) * bits;
+    }));
+    return {
+      name: key, label, order, matrix,
+      diagonal: order.map((a) => mat[a + a] ?? 0),
+      min_score: Math.min(...flat), max_score: Math.max(...flat),
+      mean_score: roundN(flat.reduce((a, b) => a + b, 0) / flat.length, 3),
+      expected_score: roundN(expectedScore, 3),
+      information_bits: roundN(informationBits, 3),
+      most_frequent_residue: order.reduce((best, a) => ((p[a] ?? 0) > (p[best] ?? 0) ? a : best), order[0]),
+      background_freq: Object.fromEntries(order.map((a) => [a, p[a] ?? 0.05])),
+      cells,
+      formula: "score_ij = 2 * log2( q_ij / (p_i * p_j) )  [half-bit units]",
+    };
+  }
+
+  /* ---------------- Karlin-Altschul Statistics ---------------- */
+  const KARLIN_ALTSCHUL_PARAMS = {
+    blastp: { lambda: 0.318, K: 0.134, H: 0.40, matrix: "BLOSUM62, gap 11/1" },
+    blastn: { lambda: 1.33, K: 0.621, H: 0.78, matrix: "blastn reward 2 / penalty -3" },
+  };
+
+  function karlinAltschulStats(rawScore = 50, queryLength = 100, dbLength = 5000000, program = "blastp", evalueCutoff = 10) {
+    const prog = String(program).toLowerCase() === "blastn" ? "blastn" : "blastp";
+    const params = KARLIN_ALTSCHUL_PARAMS[prog];
+    const lam = params.lambda, kStat = params.K, hStat = params.H;
+    const m = Math.max(1, Math.round(queryLength)), n = Math.max(1, Math.round(dbLength));
+    const score = +rawScore, ln2 = Math.log(2);
+    const bitScore = (lam * score - Math.log(kStat)) / ln2;
+    const eValue = m * n * Math.exp(-lam * score);
+    const requiredRaw = (Math.log(m * n / Math.max(evalueCutoff, 1e-300)) + Math.log(kStat)) / lam;
+    const requiredBit = Math.log(m * n / Math.max(evalueCutoff, 1e-300)) / ln2;
+    const maxScore = Math.max(score * 2, requiredRaw * 1.3, 40);
+    const scoreCurve = [];
+    for (let step = 0; step <= 40; step++) {
+      const s = roundN((maxScore * step) / 40, 2);
+      const e = m * n * Math.exp(-lam * s);
+      scoreCurve.push({ raw_score: s, e_value: Number(e.toPrecision(3)), neg_log10_e: roundN(-Math.log10(Math.max(e, 1e-300)), 3) });
+    }
+    const dbCurve = [];
+    for (let expo = 2; expo <= 10; expo++) {
+      const d = Math.pow(10, expo);
+      const e = m * d * Math.exp(-lam * score);
+      dbCurve.push({ db_length: d, e_value: Number(e.toPrecision(3)), neg_log10_e: roundN(-Math.log10(Math.max(e, 1e-300)), 3) });
+    }
+    const verdict = eValue <= evalueCutoff
+      ? "Significant hit at the chosen E-value cutoff"
+      : (eValue <= 10 ? "Suggestive hit; confirm with a larger database or profile method" : "Not significant; score is consistent with random chance");
+    return {
+      program: prog, lambda: lam, k: kStat, h: hStat, scoring_scheme: params.matrix,
+      raw_score: score, query_length: m, db_length: n, search_space: m * n,
+      bit_score: roundN(bitScore, 2), e_value: Number(eValue.toPrecision(3)),
+      p_value: Number((1 - Math.exp(-Math.min(eValue, 50))).toPrecision(3)),
+      evalue_cutoff: evalueCutoff, required_bit_score: roundN(requiredBit, 2), required_raw_score: roundN(requiredRaw, 2),
+      verdict, score_curve: scoreCurve, db_curve: dbCurve,
+      formula: "S' = (lambda*S - ln K)/ln2   |   E = m*n*exp(-lambda*S)",
+    };
+  }
+
+  /* ---------------- Phase Plane & Nullclines ---------------- */
+  function phasePlane(model = "genetic_toggle_switch", grid = 21, xMax = null, yMax = null, params = {}) {
+    const p = params || {};
+    let names, rhs;
+    if (model === "genetic_toggle_switch") {
+      const alpha1 = +(p.alpha1 ?? 6), alpha2 = +(p.alpha2 ?? 6), hill = +(p.hill_n ?? 3);
+      names = ["Repressor_U", "Repressor_V"];
+      rhs = (x, y) => [alpha1 / (1 + Math.pow(Math.max(y, 0), hill)) - x, alpha2 / (1 + Math.pow(Math.max(x, 0), hill)) - y];
+    } else {
+      const alpha = +(p.alpha ?? 0.9), beta = +(p.beta ?? 0.05), delta = +(p.delta ?? 0.025), gamma = +(p.gamma ?? 0.6);
+      names = ["Prey", "Predator"];
+      rhs = (x, y) => [alpha * x - beta * x * y, delta * x * y - gamma * y];
+    }
+    const n = Math.max(9, Math.min(Math.round(grid), 41));
+    const xm = Math.max(1e-3, +(xMax ?? (model === "genetic_toggle_switch" ? +(p.alpha1 ?? 6) * 1.3 : 70)));
+    const ym = Math.max(1e-3, +(yMax ?? (model === "genetic_toggle_switch" ? +(p.alpha2 ?? 6) * 1.3 : 22)));
+    const field = [];
+    for (let i = 0; i < n; i++) {
+      const x = (xm * i) / (n - 1);
+      for (let j = 0; j < n; j++) {
+        const y = (ym * j) / (n - 1);
+        const [dx, dy] = rhs(x, y);
+        field.push({ x: roundN(x, 4), y: roundN(y, 4), dx: roundN(dx, 4), dy: roundN(dy, 4) });
+      }
+    }
+    const xNull = [], yNull = [];
+    const steps = 60;
+    for (let k = 0; k <= steps; k++) {
+      const val = (model === "genetic_toggle_switch" ? xm : ym) * k / steps;
+      if (model === "genetic_toggle_switch") {
+        const hill = +(p.hill_n ?? 3);
+        xNull.push([roundN(+(p.alpha1 ?? 6) / (1 + Math.pow(val, hill)), 4), roundN(val, 4)]);
+        yNull.push([roundN(val, 4), roundN(+(p.alpha2 ?? 6) / (1 + Math.pow(val, hill)), 4)]);
+      } else {
+        xNull.push([roundN(+(p.gamma ?? 0.6) / +(p.delta ?? 0.025), 4), roundN(val, 4)]);
+        yNull.push([roundN(val, 4), roundN(+(p.alpha ?? 0.9) / +(p.beta ?? 0.05), 4)]);
+      }
+    }
+    const equilibria = model === "genetic_toggle_switch"
+      ? [{ u: roundN(+(p.alpha1 ?? 6), 3), v: 0, stability: "stable" }, { u: 0, v: roundN(+(p.alpha2 ?? 6), 3), stability: "stable" }, { u: 1, v: 1, stability: "unstable saddle" }]
+      : [{ x: roundN(+(p.gamma ?? 0.6) / +(p.delta ?? 0.025), 3), y: roundN(+(p.alpha ?? 0.9) / +(p.beta ?? 0.05), 3), stability: "neutral centre" }, { x: 0, y: 0, stability: "unstable saddle" }];
+    return { model, species: names, x_max: roundN(xm, 3), y_max: roundN(ym, 3), grid: n, field, x_nullcline: xNull, y_nullcline: yNull, equilibria, axes: { x: names[0], y: names[1] } };
   }
 
   /* ---------------- Alignment & MSA ---------------- */
@@ -4447,7 +5099,8 @@ CTGAA</textarea></div>
 
   Object.assign(HF, {
     createRng, roundN, parseSequencesPayload, CODON_TABLE, AA_1_TO_3, AA_3_TO_1, AA_WEIGHTS,
-    KYTE_DOOLITTLE, CHOU_FASMAN, BLOSUM62_ORDER, BLOSUM62, scorePair, erfcApprox,
+    KYTE_DOOLITTLE, CHOU_FASMAN, BLOSUM62_ORDER, BLOSUM62, PAM250, scorePair, erfcApprox,
+    AA_BACKGROUND_FREQ, substitutionMatrixExplorer, karlinAltschulStats, phasePlane,
     needlemanWunsch, smithWaterman, dotPlot, multipleSequenceAlignment, runBlast,
     HMM_PRESETS, viterbiDecode, forwardBackward, baumWelchTrain, buildProfileHmm,
     generatePlantedMotifBenchmark, gibbsMotifSampler, emMotifFinder, computeMcDiagnostics, offLatticeProteinRemc, bayesianPhyloK2pMcmc, hpLatticeFoldingMc, gillespieSsa, mcmcJukesCantor,
@@ -5219,6 +5872,11 @@ CTGAA</textarea></div>
       const alpha = +(p.alpha ?? 0.9), beta = +(p.beta ?? 0.05), delta = +(p.delta ?? 0.025), gamma = +(p.gamma ?? 0.6);
       rhs = (_, st) => { const x = Math.max(0, st[0]), z = Math.max(0, st[1]); return [alpha * x - beta * x * z, delta * x * z - gamma * z]; };
       extra = { equilibrium_prey: roundN(gamma / delta, 2), equilibrium_predator: roundN(alpha / beta, 2) };
+    } else if (model === "genetic_toggle_switch") {
+      species = ["Repressor_U", "Repressor_V"]; y = [+(p.u0 ?? 0.2), +(p.v0 ?? 5.5)];
+      const alpha1 = +(p.alpha1 ?? 6), alpha2 = +(p.alpha2 ?? 6), hill = +(p.hill_n ?? 3);
+      rhs = (_, st) => { const u = Math.max(0, st[0]), v = Math.max(0, st[1]); return [alpha1 / (1 + Math.pow(v, hill)) - u, alpha2 / (1 + Math.pow(u, hill)) - v]; };
+      extra = { alpha1, alpha2, hill_n: hill, bistable: true, fixed_points: [{ u: roundN(alpha1, 2), v: 0, type: "stable (U high / V low)" }, { u: 0, v: roundN(alpha2, 2), type: "stable (U low / V high)" }, { u: 1, v: 1, type: "unstable saddle (separatrix)" }] };
     } else {
       species = ["LacI", "TetR", "cI"]; y = [2, 0.5, 0.2, 1, 0.2, 0.2];
       const alpha = +(p.alpha ?? 25), alpha0 = 0.02, beta = +(p.beta ?? 0.4), n = +(p.hill_n ?? 2.5);
@@ -5757,7 +6415,7 @@ CTGAA</textarea></div>
   async function handle(url, b = {}) {
     switch (url) {
       case "/api/health":
-        return { service: "HelixForge Standalone — Pure Client-Side Workbench", version: "1.2", modules: ["alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc", "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms", "inverse_folding", "molecular_dynamics", "genomics", "scrnaseq_pca", "volcano_de", "ngs_variants", "gwas", "chipseq", "fba_metabolism", "ode_rk4", "aho_corasick", "pathfinding", "phylogenetics", "rna_folding", "assembly", "bwt", "popgen", "cheminformatics"] };
+        return { service: "HelixForge Standalone — Pure Client-Side Workbench", version: "1.0.0", modules: ["alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc", "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms", "inverse_folding", "molecular_dynamics", "genomics", "scrnaseq_pca", "volcano_de", "ngs_variants", "gwas", "chipseq", "fba_metabolism", "ode_rk4", "aho_corasick", "pathfinding", "phylogenetics", "rna_folding", "assembly", "bwt", "popgen", "cheminformatics"] };
       case "/api/samples": {
         const s = getSampleStructures();
         return { structures: Object.entries(s).map(([id, v]) => ({ id, name: v.name, source: v.source })), hmm_presets: HMM_PRESETS };
@@ -5880,6 +6538,12 @@ CTGAA</textarea></div>
         return solveFbaCentralCarbon(+(b.glucose_max ?? 10), +(b.oxygen_max ?? 20));
       case "/api/systems/ode":
         return simulateOdeRk4(b.model ?? "repressilator", +(b.t_max ?? 40), b.params);
+      case "/api/systems/phaseplane":
+        return HF.phasePlane(b.model ?? "genetic_toggle_switch", +(b.grid ?? 21), b.x_max ?? null, b.y_max ?? null, b.params ?? {});
+      case "/api/align/matrix":
+        return HF.substitutionMatrixExplorer(b.matrix ?? "blosum62");
+      case "/api/blast/stats":
+        return HF.karlinAltschulStats(+(b.raw_score ?? 50), +(b.query_length ?? 100), +(b.db_length ?? 5000000), b.program ?? "blastp", +(b.evalue_cutoff ?? 10));
       case "/api/design/inverse_fold":
         return inverseFoldingDesign(b.target_ss ?? "CCHHHHHHHHHCCCCEEEEECCCCEEEEECCCC", +(b.steps ?? 1000));
       case "/api/design/md":
@@ -5928,6 +6592,60 @@ const BioViz = (() => {
 
   function clearEl(el) {
     while (el.firstChild) el.removeChild(el.firstChild);
+  }
+
+  /* Theme parity: canvas charts repaint from live CSS tokens. */
+  const redrawRegistry = new Map();
+
+  function cssToken(name, fallback) {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function hexToRgb(hex) {
+    const h = String(hex || "").replace("#", "").trim();
+    if (h.length === 3) return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+    if (h.length >= 6) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    return [78, 154, 147];
+  }
+
+  function heatRamp() {
+    return [
+      hexToRgb(cssToken("--heat-lo", "#E6F0EE")),
+      hexToRgb(cssToken("--heat-mid", "#4E9A93")),
+      hexToRgb(cssToken("--heat-hi", "#144A47")),
+    ];
+  }
+
+  function rampColor(t, ramp) {
+    const x = Math.max(0, Math.min(1, t));
+    const [a, b, c] = ramp;
+    const lo = x < 0.5 ? a : b;
+    const hi = x < 0.5 ? b : c;
+    const k = x < 0.5 ? x * 2 : (x - 0.5) * 2;
+    return [
+      Math.round(lo[0] + (hi[0] - lo[0]) * k),
+      Math.round(lo[1] + (hi[1] - lo[1]) * k),
+      Math.round(lo[2] + (hi[2] - lo[2]) * k),
+    ];
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("hf:theme", () => {
+      redrawRegistry.forEach((fn, el) => {
+        if (!el || !el.isConnected) {
+          redrawRegistry.delete(el);
+          return;
+        }
+        try {
+          fn();
+        } catch (_) {}
+      });
+    });
   }
 
   function escSvg(s) {
@@ -6322,7 +7040,7 @@ const BioViz = (() => {
     }
     if (opts.refY !== undefined) {
       const ry = sy(opts.refY);
-      html += `<line x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}" stroke="#C1652F" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+      html += `<line x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}" stroke="var(--rust)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
     }
     html += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="var(--plot-axis)"/>`;
     html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="var(--plot-axis)"/>`;
@@ -6408,18 +7126,21 @@ const BioViz = (() => {
     canvas.width = sizeW; canvas.height = sizeH;
     canvas.style.cssText = `border-radius:6px;border:1px solid var(--line);cursor:${onClickCell ? "crosshair" : "default"};display:block;`;
     const ctx = canvas.getContext("2d");
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < m; j++) {
-        let t = (matrix[i][j] - minV) / span;
-        if (reverseColor) t = 1 - t;
-        // Paper-wash (#E7F0EF) -> Teal (#2A6F6F) -> Deep Forest (#1D4E4E) vs Rust (#C1652F)
-        const r = Math.round(231 + (29 - 231) * t);
-        const g = Math.round(240 + (78 - 240) * t);
-        const b = Math.round(239 + (78 - 239) * t);
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-        ctx.fillRect(j * cw, i * ch, Math.ceil(cw), Math.ceil(ch));
+
+    const paint = () => {
+      const ramp = heatRamp();
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < m; j++) {
+          let t = (matrix[i][j] - minV) / span;
+          if (reverseColor) t = 1 - t;
+          const [r, g, b] = rampColor(t, ramp);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(j * cw, i * ch, Math.ceil(cw), Math.ceil(ch));
+        }
       }
-    }
+    };
+    paint();
+    redrawRegistry.set(container, paint);
     clearEl(container);
     const title = document.createElement("div");
     title.style.cssText = "font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;font-family:var(--mono);";
@@ -6468,7 +7189,7 @@ const BioViz = (() => {
     svg += `<rect x="${pad.l}" y="${pad.t}" width="${iw}" height="${ih}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
     if (opts.circleUnit) {
       const cx = sx(0), cy = sy(0), rx = Math.abs(sx(1) - sx(0)), ry = Math.abs(sy(0) - sy(1));
-      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2A6F6F" stroke-width="1.6"/>`;
+      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="var(--teal)" stroke-width="1.6"/>`;
     }
     if (opts.vLines) {
       for (const vx of opts.vLines) {
@@ -6505,7 +7226,7 @@ const BioViz = (() => {
     if (tour && tour.length > 1) {
       for (let i = 0; i < tour.length; i++) {
         const a = cities[tour[i]], b = cities[tour[(i + 1) % tour.length]];
-        svg += `<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="#2A6F6F" stroke-width="1.9"/>`;
+        svg += `<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="var(--teal)" stroke-width="1.9"/>`;
       }
     }
     cities.forEach((c, idx) => {
@@ -6532,12 +7253,18 @@ const BioViz = (() => {
     canvas.width = size; canvas.height = size;
     canvas.style.cssText = "border-radius:6px;border:1px solid var(--line);display:block;";
     const ctx = canvas.getContext("2d");
-    for (let i = 0; i < L; i++) {
-      for (let j = 0; j < L; j++) {
-        ctx.fillStyle = grid[i][j] === 1 ? "#2A6F6F" : "#C1652F";
-        ctx.fillRect(j * cell, i * cell, Math.ceil(cell), Math.ceil(cell));
+    const paint = () => {
+      const up = cssToken("--teal", "#1F6B67");
+      const down = cssToken("--rust", "#B45A28");
+      for (let i = 0; i < L; i++) {
+        for (let j = 0; j < L; j++) {
+          ctx.fillStyle = grid[i][j] === 1 ? up : down;
+          ctx.fillRect(j * cell, i * cell, Math.ceil(cell), Math.ceil(cell));
+        }
       }
-    }
+    };
+    paint();
+    redrawRegistry.set(container, paint);
     clearEl(container);
     container.appendChild(canvas);
   }
@@ -6583,7 +7310,7 @@ const BioViz = (() => {
 
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     for (const [i, j] of contacts) {
-      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="#D99B26" stroke-width="2" stroke-dasharray="4 3"/>`;
+      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
     for (let i = 0; i < coords.length - 1; i++) {
       svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[i + 1][0])}" y2="${py(coords[i + 1][1])}" stroke="var(--muted)" stroke-width="3"/>`;
@@ -6608,14 +7335,22 @@ const BioViz = (() => {
     svg += `<rect x="${sx(-165)}" y="${sy(170)}" width="${sx(-85) - sx(-165)}" height="${sy(90) - sy(170)}" fill="rgba(217,155,38,0.16)" rx="6"/>`;
     svg += `<line x1="${sx(0)}" y1="${pad}" x2="${sx(0)}" y2="${size - pad}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
     svg += `<line x1="${pad}" y1="${sy(0)}" x2="${size - pad}" y2="${sy(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
-    for (const p of points) {
+    points.forEach((p, idx) => {
       const col = p.ss === "H" ? "#C1652F" : (p.ss === "E" ? "#D99B26" : "#2A6F6F");
-      svg += `<circle cx="${sx(p.phi).toFixed(1)}" cy="${sy(p.psi).toFixed(1)}" r="3.3" fill="${col}"><title>${escSvg(p.resname)}${p.resseq} (${p.phi}, ${p.psi})</title></circle>`;
-    }
+      svg += `<circle cx="${sx(p.phi).toFixed(1)}" cy="${sy(p.psi).toFixed(1)}" r="3.3" fill="${col}" data-rama="${idx}" style="cursor:pointer"><title>${escSvg(p.resname)}${p.resseq} (${p.phi}, ${p.psi}) — click to highlight in 3D</title></circle>`;
+    });
     svg += `<text x="${size / 2}" y="${size - 6}" fill="var(--plot-text)" font-size="10" text-anchor="middle">Phi (&phi;)</text>`;
     svg += `<text x="11" y="${size / 2}" fill="var(--plot-text)" font-size="10" text-anchor="middle" transform="rotate(-90 11 ${size / 2})">Psi (&psi;)</text>`;
     svg += `</svg>`;
     container.innerHTML = svg;
+    container.querySelectorAll("circle[data-rama]").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const pt = points[Number(dot.dataset.rama)];
+        if (!pt) return;
+        if (typeof window.__hfSelectResidue === "function") window.__hfSelectResidue(pt.resseq, pt.chain);
+        window.dispatchEvent(new CustomEvent("hf:residue", { detail: pt }));
+      });
+    });
   }
 
   /* 11. Virtual Agarose Gel (Authentic UV Transilluminator) */
@@ -6700,7 +7435,7 @@ const BioViz = (() => {
       const a = (2 * Math.PI * i) / Math.max(n, 1);
       pos.set(nd, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
     });
-    let svg = `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:${h}px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2A6F6F"/></marker></defs>`;
+    let svg = `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:${h}px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/></marker></defs>`;
     for (const e of edges) {
       const p1 = pos.get(e.from), p2 = pos.get(e.to);
       if (!p1 || !p2) continue;
@@ -6837,7 +7572,7 @@ const BioViz = (() => {
     });
     if (opts.refX !== undefined && opts.refX >= minX && opts.refX <= maxX) {
       const rx = padL + ((opts.refX - minX) / spanX) * innerW;
-      svg += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + innerH}" stroke="#C1652F" stroke-width="2" stroke-dasharray="4 3"/>`;
+      svg += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + innerH}" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
     svg += `<text x="${padL}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5">${minX.toFixed(2)}</text>`;
     svg += `<text x="${w - padR}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5" text-anchor="end">${maxX.toFixed(2)}</text>`;
@@ -8138,6 +8873,1818 @@ const BioViz = (() => {
 })();
 
 </script>
+<!-- Inlined: static/js/course.js -->
+<script>
+/* HelixForge Courseware Layer
+ * Course Tracks, Practice Challenges, Step Playback, Deep Links,
+ * Lab Report Export, Command Palette Index & Shortcuts.
+ * Works in both server mode and the zero-install standalone build.
+ */
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  const LS_DONE = "helixforge-course-done";
+  const LS_CHAL = "helixforge-challenge-best";
+  const LS_SPEED = "helixforge-playback-speed";
+
+  const isStandalone = () => Boolean(window.HelixForgeLocalEngine);
+
+  async function post(url, payload) {
+    if (window.HelixForgeLocalEngine) return await window.HelixForgeLocalEngine.handle(url, payload || {});
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload || {}),
+    });
+    const json = await resp.json();
+    if (!resp.ok || !json.ok) throw new Error(json.error || `Request failed (${resp.status})`);
+    return json.data;
+  }
+
+  function val(id) {
+    const el = $(id);
+    return el ? el.value : "";
+  }
+  function num(id, fallback) {
+    const v = parseFloat(val(id));
+    return Number.isFinite(v) ? v : fallback;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 1. COURSE TRACKS
+   * ------------------------------------------------------------------ */
+  const TRACK_ACCENTS = ["#1F6B67", "#B45A28", "#6B4E8E", "#2A5E8C"];
+
+  const TRACKS = [
+    {
+      id: "track-1",
+      title: "Track 1 — Sequence Alignment, Search & String Indexing",
+      blurb:
+        "Dynamic programming, substitution statistics, heuristic search and compressed indexes. The core of every read mapper and homology search pipeline.",
+      units: [
+        {
+          mod: "mod-align",
+          title: "Pairwise Alignment & Dynamic Programming",
+          minutes: 90,
+          preset: "Bio preset: HEAGAWGHEE vs PAWHEAE with BLOSUM62, then switch to Text / Edit Distance.",
+          objectives: [
+            "Write the Needleman–Wunsch recurrence and explain each of its three moves.",
+            "Trace a Gotoh affine-gap alignment through the M, X and Y state tables.",
+            "Explain why Smith–Waterman floors the matrix at zero.",
+          ],
+          action: () => {
+            $("aln-mode-bio")?.click();
+            $("btn-nw")?.click();
+          },
+        },
+        {
+          mod: "mod-blast",
+          title: "BLAST, Bit Scores & Karlin–Altschul E-values",
+          minutes: 75,
+          preset: "Ubiquitin query against the built-in protein database, then the Karlin–Altschul calculator.",
+          objectives: [
+            "Describe seed, extend and refine in the BLAST heuristic.",
+            "Convert a raw score to a bit score and an E-value.",
+            "Predict how database size changes statistical significance.",
+          ],
+          action: () => {
+            $("btn-blast")?.click();
+          },
+        },
+        {
+          mod: "mod-rna-asm",
+          title: "Burrows–Wheeler Transform & FM-Index",
+          minutes: 90,
+          preset: "BANANA with pattern ANA, then the Inverse BWT decoder.",
+          objectives: [
+            "Build cyclic rotations and the sorted BWT matrix by hand.",
+            "Apply LF-mapping to invert the transform in O(N).",
+            "Run backward search with the C-table and Occ checkpoints.",
+          ],
+          action: () => {
+            document.querySelector('#mod-rna-asm .subtab[data-tab="asm-bwt-tab"]')?.click();
+            $("btn-bwt")?.click();
+          },
+        },
+        {
+          mod: "mod-algolab",
+          title: "Aho–Corasick Automaton & A* vs Dijkstra",
+          minutes: 60,
+          preset: "DNA adapter patterns, then the 16×16 pathfinding grid.",
+          objectives: [
+            "Explain BFS failure links and the O(n + z) scan.",
+            "Compare A* and Dijkstra on the same obstacle grid.",
+            "State the conditions for an admissible heuristic.",
+          ],
+          action: () => {
+            $("btn-ac-run")?.click();
+          },
+        },
+      ],
+    },
+    {
+      id: "track-2",
+      title: "Track 2 — Probabilistic Models, Sampling & Statistical Physics",
+      blurb:
+        "Hidden state inference, stochastic search and Markov chain Monte Carlo. Includes convergence diagnostics that real analyses depend on.",
+      units: [
+        {
+          mod: "mod-hmm",
+          title: "Hidden Markov Models",
+          minutes: 120,
+          preset: "CpG island detector, then the By-Hand Arithmetic & Trellis workbench.",
+          objectives: [
+            "Decode a state path with Viterbi in log space.",
+            "Compute Forward–Backward posterior state probabilities.",
+            "Train transition and emission matrices with Baum–Welch EM.",
+          ],
+          action: () => {
+            document.querySelector('#mod-hmm .subtab[data-tab="hmm-byhand"]')?.click();
+          },
+        },
+        {
+          mod: "mod-motif",
+          title: "Gibbs Sampling & Motif Discovery",
+          minutes: 90,
+          preset: "4-Seq Lecture Demo, then Planted TATAWAWR with annealing.",
+          objectives: [
+            "Explain the held-out predictive update and why it avoids data leakage.",
+            "Compute a log-odds PWM and interpret information content in bits.",
+            "Justify Laplace pseudocounts and patience early stopping.",
+          ],
+          action: () => {
+            $("btn-motif-lecture")?.click();
+            $("btn-motif")?.click();
+          },
+        },
+        {
+          mod: "mod-mc",
+          title: "Monte Carlo, MCMC & Statistical Physics",
+          minutes: 150,
+          preset: "Telegraph tau-leaping vs SSA, then 2D Ising at T ≈ 2.1.",
+          objectives: [
+            "Implement Metropolis acceptance and measure mixing.",
+            "Compare exact SSA with Poisson tau-leaping.",
+            "Read R-hat, ESS and HPD intervals as convergence evidence.",
+          ],
+          action: () => {
+            document.querySelector('#mod-mc .subtab[data-tab="mc-ising"]')?.click();
+            $("btn-ising-run")?.click();
+          },
+        },
+        {
+          mod: "mod-pop-chem",
+          title: "Population Genetics & Wright–Fisher Drift",
+          minutes: 60,
+          preset: "Exact 1:2:1 Hardy–Weinberg, then the N=15 bottleneck.",
+          objectives: [
+            "Test genotype counts against Hardy–Weinberg equilibrium.",
+            "Relate effective population size to fixation time.",
+            "Explain why drift dominates in small populations.",
+          ],
+          action: () => {
+            $("btn-pop-hwe-preset")?.click();
+            $("btn-popgen")?.click();
+          },
+        },
+      ],
+    },
+    {
+      id: "track-3",
+      title: "Track 3 — Structural Biology, Folding & Protein Engineering",
+      blurb:
+        "From torsion angles and contact maps to predicted confidence, cavity detection and sequence design.",
+      units: [
+        {
+          mod: "mod-alphafold",
+          title: "AlphaFold Confidence, DMS & Design",
+          minutes: 120,
+          preset: "Insulin A/B complex for ipTM and PAE, then a 20×L mutational scan.",
+          objectives: [
+            "Separate pLDDT (local) from PAE (pairwise) confidence.",
+            "Interpret inter-domain PAE as an orientation uncertainty.",
+            "Score a saturation mutagenesis matrix and rank variants.",
+          ],
+          action: () => {
+            $("btn-af3-complex")?.click();
+          },
+        },
+        {
+          mod: "mod-chimerax",
+          title: "Ramachandran, Contact Map & 3D Superposition",
+          minutes: 90,
+          preset: "1UBQ_AF sample, then MatchMaker against TIM_BARREL.",
+          objectives: [
+            "Read phi/psi clusters as secondary-structure evidence.",
+            "Relate contact-map off-diagonal density to tertiary contacts.",
+            "Interpret RMSD and TM-score after Kabsch superposition.",
+          ],
+          action: () => {
+            $("btn-cx-load-sample")?.click();
+          },
+        },
+        {
+          mod: "mod-systems",
+          title: "Phase Planes, Nullclines & Bistability",
+          minutes: 90,
+          preset: "Genetic toggle switch phase plane, then the Repressilator time course.",
+          objectives: [
+            "Locate nullclines and fixed points on a phase plane.",
+            "Classify stable nodes against saddle points.",
+            "Explain bistability and hysteresis in a toggle switch.",
+          ],
+          action: () => {
+            document.querySelector('#mod-systems .subtab[data-tab="sys-ode-tab"]')?.click();
+            if ($("ode-model")) $("ode-model").value = "genetic_toggle_switch";
+            $("btn-phase-run")?.click();
+          },
+        },
+        {
+          mod: "mod-chimerax",
+          title: "Pockets, Docking & Druggability",
+          minutes: 60,
+          preset: "Detect cavities on 1UBQ_AF, then score aspirin docking.",
+          objectives: [
+            "Describe voxel-probe cavity detection.",
+            "Read an estimated ΔG and Kd as a relative ranking only.",
+            "List the interactions that drive a docking score.",
+          ],
+          action: () => {
+            document.querySelector('#mod-chimerax .subtab[data-tab="cx-docking-tab"]')?.click();
+            $("btn-dock-run")?.click();
+          },
+        },
+      ],
+    },
+    {
+      id: "track-4",
+      title: "Track 4 — Omics, NGS, Phylogenetics & Systems Biology",
+      blurb:
+        "Variant calling, association testing, dimensionality reduction, tree building and constraint-based metabolism.",
+      units: [
+        {
+          mod: "mod-genomics",
+          title: "Genomics, PCA & Differential Expression",
+          minutes: 90,
+          preset: "scRNA PBMC PCA with k=4, then the Volcano DE cohort.",
+          objectives: [
+            "Explain covariance PCA and Jacobi eigendecomposition.",
+            "Interpret Benjamini–Hochberg FDR control.",
+            "Read a volcano plot with fold-change and significance thresholds.",
+          ],
+          action: () => {
+            document.querySelector('#mod-genomics .subtab[data-tab="gen-pca"]')?.click();
+            $("btn-pca-run")?.click();
+          },
+        },
+        {
+          mod: "mod-ngs",
+          title: "NGS Variant Calling & GWAS",
+          minutes: 90,
+          preset: "BRCA1 exon preset, then a 360-SNP Manhattan plot.",
+          objectives: [
+            "Compute VAF and genotype quality from a pileup.",
+            "Use λ_GC to diagnose test-statistic inflation.",
+            "Explain the genome-wide significance threshold 5×10⁻⁸.",
+          ],
+          action: () => {
+            $("btn-ngs-brca-preset")?.click();
+            $("btn-ngs-vcf")?.click();
+          },
+        },
+        {
+          mod: "mod-phylo",
+          title: "Phylogenetics, dN/dS & Bayesian K2P",
+          minutes: 120,
+          preset: "NJ tree on the five taxa, then the 4-chain K2P MCMC.",
+          objectives: [
+            "Describe how UPGMA and NJ differ on unequal rates.",
+            "Classify selection from an ω = dN/dS ratio.",
+            "Read a joint posterior with R-hat and HPD intervals.",
+          ],
+          action: () => {
+            $("btn-phylo")?.click();
+          },
+        },
+        {
+          mod: "mod-systems",
+          title: "Metabolic Flux Balance Analysis",
+          minutes: 60,
+          preset: "Aerobic (O₂ = 20) against anaerobic (O₂ = 0).",
+          objectives: [
+            "State the steady-state constraint S·v = 0.",
+            "Explain why aerobic yield exceeds fermentation yield.",
+            "Identify the flux that limits ATP production.",
+          ],
+          action: () => {
+            document.querySelector('#mod-systems .subtab[data-tab="sys-fba-tab"]')?.click();
+            $("btn-fba-run")?.click();
+          },
+        },
+      ],
+    },
+  ];
+
+  function loadJSON(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+  function saveJSON(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (_) {}
+  }
+
+  function renderCourseTracks() {
+    const host = $("course-tracks");
+    if (!host) return;
+    const done = loadJSON(LS_DONE, {});
+    const total = TRACKS.reduce((n, t) => n + t.units.length, 0);
+    const complete = Object.values(done).filter(Boolean).length;
+    const pct = total ? (complete / total) * 100 : 0;
+
+    host.innerHTML =
+      `<div class="course-progress">
+        <div class="course-progress-head">
+          <span><b>Overall progress</b> · ${complete} of ${total} units complete</span>
+          <span class="badge badge-neutral">${pct.toFixed(0)}%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
+        <div class="course-progress-note">Progress is stored in this browser only. <button class="link-btn" id="course-reset">Reset progress</button></div>
+      </div>` +
+      TRACKS.map((track, ti) => {
+        const tDone = track.units.filter((_, ui) => done[`${track.id}:${ui}`]).length;
+        const accent = TRACK_ACCENTS[ti % TRACK_ACCENTS.length];
+        const minutes = track.units.reduce((n, u) => n + u.minutes, 0);
+        const nextIdx = track.units.findIndex((_, ui) => !done[`${track.id}:${ui}`]);
+        const nextUnit = nextIdx >= 0 ? track.units[nextIdx] : null;
+        return `<div class="track-card" data-track="${track.id}" style="--track-accent:${accent}">
+          <div class="track-head">
+            <div>
+              <div class="mod-eyebrow">University-style study track ${ti + 1}</div>
+              <h3>${esc(track.title)}</h3>
+              <p>${esc(track.blurb)}</p>
+              <div class="track-chip-row">
+                <span class="track-chip accent">${track.units.length} units</span>
+                <span class="track-chip">≈ ${Math.round(minutes / 60)} h total</span>
+                <span class="track-chip">${tDone === track.units.length ? "Track complete" : `${minutes - track.units.filter((_, ui) => done[`${track.id}:${ui}`]).reduce((n, u) => n + u.minutes, 0)} min left`}</span>
+              </div>
+            </div>
+            <span class="badge ${tDone === track.units.length ? "badge-ok" : "badge-neutral"}">${tDone}/${track.units.length}</span>
+          </div>
+          ${nextUnit ? `<div class="continue-cue"><strong>Continue learning →</strong><span class="card-hint">Next: ${esc(nextUnit.title)} · ${nextUnit.minutes} min</span><span class="continue-row"><button class="btn btn-sm" data-open-next="${ti}:${nextIdx}">Open next unit</button></span></div>` : `<div class="continue-cue"><strong>Track complete ✓</strong><span class="card-hint">All ${track.units.length} units are marked complete.</span></div>`}
+          <div class="unit-list">
+            ${track.units
+              .map((u, ui) => {
+                const key = `${track.id}:${ui}`;
+                const checked = Boolean(done[key]);
+                return `<div class="unit-card ${checked ? "unit-done" : ""}">
+                  <label class="unit-check">
+                    <input type="checkbox" data-unit="${key}" ${checked ? "checked" : ""} />
+                    <span>Complete</span>
+                  </label>
+                  <div class="unit-body">
+                    <div class="unit-title">${esc(u.title)}</div>
+                    <div class="unit-meta">Module: <code>${esc(u.mod)}</code> · <span class="track-chip">≈ ${u.minutes} min</span></div>
+                    <div class="unit-obj"><b>Learning objectives</b><ul>${u.objectives.map((o) => `<li>${esc(o)}</li>`).join("")}</ul></div>
+                    <div class="unit-preset"><b>Recommended preset:</b> ${esc(u.preset)}</div>
+                    <div class="btn-row">
+                      <button class="btn btn-sm" data-open="${esc(u.mod)}">Open module</button>
+                      <button class="btn btn-secondary btn-sm" data-run="${ti}:${ui}">Run preset</button>
+                    </div>
+                  </div>
+                </div>`;
+              })
+              .join("")}
+          </div>
+        </div>`;
+      }).join("");
+
+    host.querySelectorAll('input[data-unit]').forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const state = loadJSON(LS_DONE, {});
+        state[cb.dataset.unit] = cb.checked;
+        saveJSON(LS_DONE, state);
+        renderCourseTracks();
+      });
+    });
+    host.querySelectorAll("button[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => openModule(btn.dataset.open));
+    });
+    host.querySelectorAll("button[data-open-next]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [ti, ui] = btn.dataset.openNext.split(":").map(Number);
+        const unit = TRACKS[ti]?.units[ui];
+        if (!unit) return;
+        openModule(unit.mod);
+        setTimeout(() => {
+          try {
+            unit.action();
+          } catch (_) {}
+        }, 180);
+      });
+    });
+    host.querySelectorAll("button[data-run]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const [ti, ui] = btn.dataset.run.split(":").map(Number);
+        const unit = TRACKS[ti]?.units[ui];
+        if (!unit) return;
+        openModule(unit.mod);
+        setTimeout(() => {
+          try {
+            unit.action();
+          } catch (_) {}
+        }, 180);
+      });
+    });
+    $("course-reset")?.addEventListener("click", () => {
+      saveJSON(LS_DONE, {});
+      renderCourseTracks();
+    });
+  }
+
+  function openModule(modId) {
+    document.querySelector(`.nav-btn[data-mod="${modId}"]`)?.click();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 2. PRACTICE CHALLENGES
+   * ------------------------------------------------------------------ */
+  function norm(s) {
+    return String(s ?? "").trim().toUpperCase().replace(/\s+/g, " ");
+  }
+  function same(a, b) {
+    return norm(a) === norm(b);
+  }
+
+  const CHALLENGES = {
+    "mod-align": {
+      title: "Challenge 1 — DP cell score and traceback move",
+      brief:
+        "Use the sequences and the substitution matrix in the left panel. Predict one cell of the global Needleman–Wunsch matrix before you run it, then check your arithmetic.",
+      fields: [
+        { key: "row", label: "Row i (1-based, first residue = 1)", placeholder: "3" },
+        { key: "col", label: "Column j (1-based)", placeholder: "4" },
+        { key: "score", label: "DP[i][j] score", placeholder: "0" },
+        { key: "move", label: "Chosen move: D (diag), U (up) or L (left)", placeholder: "D" },
+      ],
+      hints: [
+        "The recurrence is DP[i][j] = max(diag, up, left). Diag adds the BLOSUM62 score of the two residues.",
+        "Row 0 and Column 0 are gap penalties: i × gap_open and j × gap_open.",
+        "Count residues from 1, not from the matrix border. DP[i][j] uses A[i-1] and B[j-1].",
+      ],
+      explain:
+        "equation at the module guide: DP[i][j] = max(DP[i-1][j-1] + s(Aᵢ,Bⱼ), DP[i-1][j] + g, DP[i][j-1] + g). Ties resolve to diag, then up, then left.",
+      async check(v) {
+        const r = parseInt(v.row, 10);
+        const c = parseInt(v.col, 10);
+        if (!Number.isFinite(r) || !Number.isFinite(c)) throw new Error("Enter a row and a column.");
+        const d = await post("/api/align/global", {
+          seq1: val("aln-s1"),
+          seq2: val("aln-s2"),
+          matrix: val("aln-matrix") || "blosum62",
+          token_mode: val("aln-token-mode") || "char",
+          gap_open: num("aln-gap-open", -5),
+          gap_extend: num("aln-gap-ext", -1),
+          affine: false,
+        });
+        const dp = d.dp_matrix;
+        const details = d.cell_details || [];
+        if (!dp || r < 0 || c < 0 || r >= dp.length || c >= dp[0].length) {
+          throw new Error(`Cell (${r}, ${c}) is outside the ${dp ? dp.length : 0} × ${dp ? dp[0].length : 0} matrix.`);
+        }
+        const dirMap = { diag: "D", up: "U", left: "L", init: "START" };
+        const truthDir = dirMap[details[r]?.[c]?.dir] || "?";
+        const scoreOk = Number(v.score) === dp[r][c];
+        const moveOk = norm(v.move).startsWith(truthDir);
+        const points = (scoreOk ? 1 : 0) + (moveOk ? 1 : 0);
+        return {
+          points,
+          max: 2,
+          pass: points === 2,
+          detail:
+            `DP[${r}][${c}] = <b>${dp[r][c]}</b> and the chosen move is <b>${truthDir}</b>. ` +
+            (scoreOk ? "Score correct. " : "Score differs. ") +
+            (moveOk ? "Move correct." : "Move differs.") +
+            `<br/><code>${esc(details[r]?.[c]?.formula || "")}</code>`,
+        };
+      },
+    },
+    "mod-hmm": {
+      title: "Challenge 2 — Masked Viterbi arithmetic",
+      brief:
+        "Take the CpG island model and the observation sequence GCGC. Without running the decoder, decide the hidden state at observation 3 and the Viterbi log-probability.",
+      fields: [
+        { key: "state", label: "Most probable state at t = 3 (CpG_Island or AT_Rich)", placeholder: "CpG_Island" },
+        { key: "logp", label: "Viterbi log-probability, rounded to 2 decimals", placeholder: "-4.20" },
+      ],
+      hints: [
+        "Viterbi uses max, not sum: δ_t(i) = max_j[δ_{t-1}(j) · A(j,i)] · B(i,o_t).",
+        "In log space this becomes a sum of log transitions and log emissions. Compare the two predecessors at every step.",
+        "Round only at the end, then round to 2 decimals for the answer.",
+      ],
+      explain:
+        "The trellis equation in the module guide is δ_t(i) = max_j[δ_{t-1}(j)·A(j,i)]·B(i,o_t). The reported value is the log of the best final δ.",
+      async check(v) {
+        const d = await post("/api/hmm/decode", { preset: "cpg_island", sequence: "GCGC" });
+        const truthState = d.viterbi_path[2];
+        const truthLogp = Number(d.viterbi_log_prob);
+        const stateOk = same(v.state, truthState);
+        const logpOk = Math.abs(num("__none__", Number(v.logp)) - truthLogp) <= 0.06;
+        const points = (stateOk ? 1 : 0) + (logpOk ? 1 : 0);
+        return {
+          points,
+          max: 2,
+          pass: points === 2,
+          detail:
+            `Viterbi path: <code>${esc(d.viterbi_path.join(" → "))}</code>. State at t=3 is <b>${esc(truthState)}</b>; log-probability is <b>${truthLogp.toFixed(2)}</b>. ` +
+            (stateOk ? "State correct. " : "State differs. ") +
+            (logpOk ? "Log-probability correct." : "Log-probability differs."),
+        };
+      },
+    },
+    "mod-motif": {
+      title: "Challenge 3 — Planted motif recovery",
+      brief:
+        "The lecture dataset (ACCATGACAG / GAGTATACCT / CATGCTTACT / CGGAATGCAT) is sampled with width 7, 20 restarts and pseudocount 1.0. Predict the consensus 7-mer that the sampler converges on, then let the grader rescore it.",
+      fields: [{ key: "consensus", label: "Predicted consensus 7-mer", placeholder: "CATGCCT" }],
+      hints: [
+        "Consensus is the highest-probability base at every PWM position, after Laplace smoothing.",
+        "With only four sequences and alpha = 1.0, the smoothed matrix is nearly uniform. Look for the base that appears in most windows.",
+        "The graded score is positional agreement against the recovered consensus, so a near miss still earns partial credit. The acceptance line is 70%.",
+      ],
+      explain:
+        "Consensus_j = argmax_c Q_j(c), where Q_j(c) = (count_j(c) + α) / (N + |Σ|·α). The grader compares your string to the recovered consensus position by position.",
+      async check(v) {
+        const seqs = "ACCATGACAG\nGAGTATACCT\nCATGCTTACT\nCGGAATGCAT";
+        const d = await post("/api/motif", {
+          sequences: seqs,
+          method: "gibbs",
+          width: 7,
+          iterations: 240,
+          restarts: 20,
+          pseudocount: 1.0,
+          patience: 60,
+          raw_text: false,
+        });
+        const truth = norm(d.consensus);
+        const guess = norm(v.consensus);
+        let hits = 0;
+        for (let i = 0; i < Math.min(truth.length, guess.length); i++) if (truth[i] === guess[i]) hits++;
+        const score = truth.length ? Math.round((hits / truth.length) * 100) : 0;
+        const pass = score >= 70;
+        return {
+          points: score,
+          max: 100,
+          pass,
+          detail:
+            `Recovered consensus: <code>${esc(d.consensus)}</code> (IC ${d.total_information_bits} bits). ` +
+            `Your match score is <b>${score}%</b> (${hits}/${truth.length} positions). ` +
+            (pass ? "Recovery accepted." : "Below the 70% acceptance line. Re-run with more restarts and check the site table."),
+        };
+      },
+    },
+    "mod-rna-asm": {
+      title: "Challenge 4 — LF-mapping and backward search",
+      brief:
+        "For the string GATTACA with sentinel $ and pattern AC, predict the BWT string, the primary index and the final backward-search interval size.",
+      fields: [
+        { key: "bwt", label: "BWT string, including $", placeholder: "A$ATTAC..." },
+        { key: "idx", label: "Primary index (0-based)", placeholder: "0" },
+        { key: "hits", label: "Number of pattern matches found by backward search", placeholder: "1" },
+      ],
+      hints: [
+        "The sentinel $ sorts before every letter. Row 0 of the sorted matrix is $GATTACA, so L[0] = A.",
+        "The primary index is the row whose rotation is the original string with $ at the end.",
+        "Backward search reads the pattern from right to left and updates [top, bottom) with C[c] + Occ(c, ·).",
+      ],
+      explain:
+        "LF[i] = C[L[i]] + rank₀(L[i]) and [top, bottom) = [C[c]+Occ(c,top-1), C[c]+Occ(c,bottom)). The interval width equals the number of occurrences.",
+      async check(v) {
+        const d = await post("/api/assembly/bwt", { text: "GATTACA", pattern: "AC", seq_type: "DNA" });
+        const bwtOk = same(v.bwt, d.bwt);
+        const idxOk = Number(v.idx) === Number(d.primary_index);
+        const hitsOk = Number(v.hits) === Number(d.match_count);
+        const points = (bwtOk ? 1 : 0) + (idxOk ? 1 : 0) + (hitsOk ? 1 : 0);
+        return {
+          points,
+          max: 3,
+          pass: points === 3,
+          detail:
+            `BWT(L) = <code>${esc(d.bwt)}</code>, primary index = <b>${d.primary_index}</b>, matches = <b>${d.match_count}</b> at 1-based positions ${JSON.stringify(d.match_positions_1based)}. ` +
+            `${bwtOk ? "BWT correct. " : "BWT differs. "}${idxOk ? "Index correct. " : "Index differs. "}${hitsOk ? "Match count correct." : "Match count differs."}`,
+        };
+      },
+    },
+    "mod-phylo": {
+      title: "Challenge 5 — UPGMA merge step",
+      brief:
+        "Use this distance matrix (p-distances): A–B 0.10, A–C 0.40, A–D 0.50, B–C 0.42, B–D 0.52, C–D 0.20. Decide the first UPGMA merge and the height of that merge node.",
+      fields: [
+        { key: "pair", label: "First merged pair", placeholder: "C-D" },
+        { key: "height", label: "Merge height (branch length from each leaf)", placeholder: "0.10" },
+      ],
+      hints: [
+        "UPGMA merges the pair with the smallest distance in the current matrix.",
+        "The merge height is half of that smallest distance.",
+        "Break ties by alphabetical order of the pair label.",
+      ],
+      explain:
+        "UPGMA height h = d(i,j)/2 for the closest pair, then the new cluster distance is the size-weighted average d((ij),k) = (n_i·d(i,k) + n_j·d(j,k)) / (n_i + n_j).",
+      check(v) {
+        const pair = norm(v.pair).replace(/[\s,;]+/g, "-").replace(/-+/g, "-");
+        const pairOk = pair === "C-D" || pair === "D-C";
+        const h = parseFloat(v.height);
+        const heightOk = Math.abs(h - 0.10) <= 0.005;
+        const points = (pairOk ? 1 : 0) + (heightOk ? 1 : 0);
+        return {
+          points,
+          max: 2,
+          pass: points === 2,
+          detail:
+            "The smallest entry is C–D = 0.20, so UPGMA merges C and D first at height 0.20/2 = <b>0.10</b>. " +
+            `${pairOk ? "Pair correct. " : "Pair differs. "}${heightOk ? "Height correct." : "Height differs."}`,
+        };
+      },
+    },
+    "mod-alphafold": {
+      title: "Challenge 6 — Read the PAE and pLDDT confidence",
+      brief:
+        "A predicted complex has pLDDT 92 inside each chain, a PAE of 2.1 Å within each chain, and a PAE of 24.6 Å between the two chains. Choose the correct interpretation of each statement.",
+      fields: [
+        {
+          key: "local",
+          label: "What does pLDDT 92 tell you about each chain?",
+          type: "choice",
+          choices: [
+            "The local backbone geometry is predicted with high confidence",
+            "The two chains are oriented correctly relative to each other",
+            "The binding affinity is high",
+          ],
+        },
+        {
+          key: "domain",
+          label: "What does PAE 2.1 Å inside a chain mean?",
+          type: "choice",
+          choices: [
+            "Residues in that domain are positioned consistently relative to each other",
+            "Every residue is experimentally resolved",
+            "The domain is disordered",
+          ],
+        },
+        {
+          key: "interface",
+          label: "What does inter-chain PAE 24.6 Å mean?",
+          type: "choice",
+          choices: [
+            "The relative orientation of the two chains is uncertain",
+            "The chains certainly do not interact",
+            "The interface residues are mispredicted in sequence",
+          ],
+        },
+      ],
+      hints: [
+        "pLDDT is a per-residue local score. It says nothing about how two domains sit together.",
+        "PAE is a pairwise expected positional error after alignment. Small values mean the two positions move together.",
+        "A large inter-chain PAE means the rigid-body placement of the chains is unreliable, not that contact is impossible.",
+      ],
+      explain:
+        "pTM and ipTM summarise global and interface confidence, pLDDT is local, and PAE is pairwise. A high intra-domain pLDDT with a high inter-domain PAE is the classic signature of confident domains with an uncertain orientation.",
+      check(v) {
+        const answers = {
+          local: "The local backbone geometry is predicted with high confidence",
+          domain: "Residues in that domain are positioned consistently relative to each other",
+          interface: "The relative orientation of the two chains is uncertain",
+        };
+        let points = 0;
+        Object.entries(answers).forEach(([k, truth]) => {
+          if (same(v[k], truth)) points++;
+        });
+        return {
+          points,
+          max: 3,
+          pass: points === 3,
+          detail:
+            "Correct reading: high pLDDT = confident local geometry; low intra-domain PAE = confident domain; high inter-chain PAE = uncertain chain orientation. " +
+            `Score ${points}/3.`,
+        };
+      },
+    },
+  };
+
+  function challengeScoreStore() {
+    return loadJSON(LS_CHAL, {});
+  }
+  function saveChallengeScore(modId, points, max) {
+    const store = challengeScoreStore();
+    const best = store[modId] || { points: 0, max };
+    if (points > best.points || best.max !== max) store[modId] = { points, max };
+    saveJSON(LS_CHAL, store);
+  }
+
+  function mountChallenge(modId) {
+    const def = CHALLENGES[modId];
+    const section = $(modId);
+    if (!def || !section || section.querySelector(".challenge-card")) return;
+    const intro = section.querySelector(".mod-intro");
+    if (!intro) return;
+
+    const best = challengeScoreStore()[modId];
+    const card = document.createElement("details");
+    card.className = "challenge-card";
+    card.innerHTML = `
+      <summary>
+        <span class="challenge-badge">Practice</span>
+        <span class="challenge-summary-title">${esc(def.title)}</span>
+        <span class="challenge-best">${best ? `best ${best.points}/${best.max}` : "not attempted"}</span>
+      </summary>
+      <div class="challenge-body">
+        <p class="challenge-brief">${esc(def.brief)}</p>
+        <form class="challenge-form">
+          ${def.fields
+            .map((f) =>
+              f.type === "choice"
+                ? `<div class="field"><label>${esc(f.label)}</label><select data-ch="${esc(f.key)}">
+                    <option value="">Choose one…</option>
+                    ${f.choices.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
+                  </select></div>`
+                : `<div class="field"><label>${esc(f.label)}</label><input type="text" data-ch="${esc(f.key)}" placeholder="${esc(f.placeholder || "")}" /></div>`
+            )
+            .join("")}
+          <div class="btn-row">
+            <button class="btn btn-sm" type="submit">Grade my answer</button>
+            <button class="btn btn-secondary btn-sm" type="button" data-hint>Show a hint</button>
+          </div>
+        </form>
+        <div class="challenge-hint" style="display:none"></div>
+        <div class="challenge-result" style="display:none"></div>
+        <div class="challenge-explain"><b>Links back to the module equations.</b> ${esc(def.explain)}</div>
+      </div>`;
+    intro.insertAdjacentElement("afterend", card);
+
+    let hintIndex = 0;
+    const hintBox = card.querySelector(".challenge-hint");
+    const resultBox = card.querySelector(".challenge-result");
+    card.querySelector("[data-hint]").addEventListener("click", () => {
+      hintBox.style.display = "block";
+      hintBox.innerHTML = `<b>Hint ${Math.min(hintIndex + 1, def.hints.length)} of ${def.hints.length}:</b> ${esc(def.hints[hintIndex % def.hints.length])}`;
+      hintIndex++;
+    });
+
+    card.querySelector(".challenge-form").addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      const values = {};
+      card.querySelectorAll("[data-ch]").forEach((el) => {
+        values[el.dataset.ch] = el.value;
+      });
+      resultBox.style.display = "block";
+      resultBox.innerHTML = `<span class="card-hint">Grading…</span>`;
+      try {
+        const res = await def.check(values);
+        saveChallengeScore(modId, res.points, res.max);
+        resultBox.className = `challenge-result ${res.pass ? "challenge-pass" : "challenge-fail"}`;
+        resultBox.innerHTML =
+          `<div class="challenge-verdict"><span class="challenge-icon" aria-hidden="true">${res.pass ? "✓" : "!"}</span>
+             <span>${res.pass ? "Correct" : "Not yet"} · ${res.points}/${res.max} points</span></div>
+           <div>${res.detail}</div>
+           <div class="challenge-explain"><b>Why this works.</b> ${esc(def.explain)}</div>`;
+        card.classList.toggle("challenge-solved", Boolean(res.pass));
+        if (res.pass) {
+          card.classList.remove("challenge-celebrate");
+          void card.offsetWidth;
+          card.classList.add("challenge-celebrate");
+          setTimeout(() => card.classList.remove("challenge-celebrate"), 600);
+        }
+        card.querySelector(".challenge-best").textContent = `best ${res.points}/${res.max}`;
+        toast(res.pass ? `Challenge solved — ${res.points}/${res.max} points.` : `Scored ${res.points}/${res.max}. Use a hint and try again.`, res.pass ? "ok" : "warn");
+      } catch (e) {
+        resultBox.className = "challenge-result challenge-fail";
+        resultBox.textContent = e.message;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 3. STEP-BY-STEP PLAYBACK
+   * ------------------------------------------------------------------ */
+  const PlaybackDefs = {
+    "mod-align": {
+      mount: "#align-pair",
+      title: "DP table fill playback",
+      note: "Fills the global alignment matrix cell by cell in row-major order.",
+      async load() {
+        const d = await post("/api/align/global", {
+          seq1: val("aln-s1"),
+          seq2: val("aln-s2"),
+          matrix: val("aln-matrix") || "blosum62",
+          token_mode: val("aln-token-mode") || "char",
+          gap_open: num("aln-gap-open", -5),
+          gap_extend: num("aln-gap-ext", -1),
+          affine: false,
+        });
+        const dp = d.dp_matrix;
+        if (!dp) throw new Error("Enable sequences with at least 2 residues.");
+        return { rows: dp.length, cols: dp[0].length, dp, t1: d.tokens1, t2: d.tokens2 };
+      },
+      frameCount(data) {
+        return Math.min(data.rows * data.cols, 400);
+      },
+      labels(data, i) {
+        const total = data.rows * data.cols;
+        const stride = Math.max(1, Math.ceil(total / 400));
+        const k = Math.min(i * stride, total - 1);
+        return { row: Math.floor(k / data.cols), col: k % data.cols, k: k + 1, total };
+      },
+      render(host, data, i) {
+        const total = data.rows * data.cols;
+        const stride = Math.max(1, Math.ceil(total / 400));
+        const filled = Math.min(i * stride, total);
+        let svg = `<svg viewBox="0 0 ${data.cols * 34 + 40} ${data.rows * 26 + 34}" width="100%" style="max-height:340px">`;
+        for (let r = 0; r < data.rows; r++) {
+          for (let c = 0; c < data.cols; c++) {
+            const idx = r * data.cols + c;
+            const on = idx < filled;
+            const x = 38 + c * 34;
+            const y = 30 + r * 26;
+            svg += `<rect x="${x}" y="${y}" width="32" height="24" rx="3" fill="${on ? "rgba(42,111,111,0.20)" : "transparent"}" stroke="var(--line)"/>`;
+            if (on) {
+              svg += `<text x="${x + 16}" y="${y + 16}" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink)">${data.dp[r][c]}</text>`;
+            }
+          }
+          svg += `<text x="30" y="${30 + r * 26 + 16}" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--muted)">${r === 0 ? "·" : esc((data.t1[r - 1] || "").slice(0, 2))}</text>`;
+        }
+        for (let c = 0; c < data.cols; c++) {
+          svg += `<text x="${38 + c * 34 + 16}" y="22" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">${c === 0 ? "·" : esc((data.t2[c - 1] || "").slice(0, 2))}</text>`;
+        }
+        svg += `</svg>`;
+        host.innerHTML = svg;
+      },
+    },
+    "mod-hmm": {
+      mount: "#hmm-decode",
+      title: "Viterbi trellis walkthrough",
+      note: "Steps through the trellis one observation at a time.",
+      async load() {
+        const d = await post("/api/hmm/decode", { preset: val("hmm-preset") || "cpg_island", sequence: val("hmm-seq") });
+        return d;
+      },
+      frameCount(data) {
+        return data.trellis.length;
+      },
+      labels(data, i) {
+        const tr = data.trellis[i];
+        return { left: `t = ${tr.t}`, right: `${tr.obs} → ${tr.chosen_state}` };
+      },
+      render(host, data, i) {
+        const states = data.states;
+        let html = `<div style="overflow-x:auto"><table class="data-table"><thead><tr><th>t</th><th>obs</th>${states.map((s) => `<th>δ ${esc(s)}</th>`).join("")}<th>chosen</th></tr></thead><tbody>`;
+        data.trellis.slice(0, i + 1).forEach((tr, k) => {
+          html += `<tr ${k === i ? 'style="background:rgba(42,111,111,0.12)"' : ""}><td>${tr.t}</td><td><code>${esc(tr.obs)}</code></td>${states
+            .map((s) => `<td>${typeof tr.scores[s] === "number" ? tr.scores[s].toFixed(3) : esc(tr.scores[s])}</td>`)
+            .join("")}<td><b>${esc(tr.chosen_state)}</b></td></tr>`;
+        });
+        html += `</tbody></table></div>`;
+        host.innerHTML = html;
+      },
+    },
+    "mod-motif": {
+      mount: "#motif-pane-steps",
+      title: "Gibbs sampling iterations",
+      note: "Plays the information-content trajectory sample by sample.",
+      async load() {
+        const d = await post("/api/motif", {
+          sequences: val("motif-seqs"),
+          method: "gibbs",
+          width: parseInt(val("motif-width") || "8", 10),
+          iterations: parseInt(val("motif-iter") || "200", 10),
+          restarts: parseInt(val("motif-restarts") || "5", 10),
+          pseudocount: num("motif-alpha", 0.5),
+          patience: parseInt(val("motif-patience") || "50", 10),
+          raw_text: $("motif-mode-text")?.classList.contains("active") || false,
+        });
+        return d;
+      },
+      frameCount(data) {
+        return data.ic_history.length;
+      },
+      labels(data, i) {
+        return { left: `sample ${i + 1}/${data.ic_history.length}`, right: `${data.ic_history[i].toFixed(2)} bits` };
+      },
+      render(host, data, i) {
+        if (!window.BioViz) return;
+        window.BioViz.renderLineChart(
+          host,
+          [{ label: "Information content (bits)", color: "#7D5BA6", points: data.ic_history.slice(0, i + 1).map((v, k) => [k + 1, v]) }],
+          { xLabel: "Gibbs sample step", height: 240 }
+        );
+      },
+    },
+    "mod-mc-ssa": {
+      mount: "#mc-ssa",
+      title: "Gillespie / tau-leaping trajectory playback",
+      note: "Draws the stochastic trajectory point by point.",
+      async load() {
+        return await post("/api/mc/gillespie", {
+          model: val("mc-ssa-model") || "telegraph_autoreg",
+          solver: val("mc-ssa-solver") || "compare",
+          t_max: num("mc-ssa-tmax", 80),
+        });
+      },
+      frameCount(data) {
+        return data.trajectory.length;
+      },
+      labels(data, i) {
+        const pt = data.trajectory[i];
+        return { left: `t = ${pt.t}`, right: data.species.map((s) => `${s}=${pt[s]}`).join(" · ") };
+      },
+      render(host, data, i) {
+        if (!window.BioViz) return;
+        const palette = ["#2A6F6F", "#C1652F", "#7D5BA6", "#D99B26"];
+        window.BioViz.renderLineChart(
+          host,
+          data.species.map((sp, k) => ({
+            label: sp,
+            color: palette[k % palette.length],
+            points: data.trajectory.slice(0, i + 1).map((pt) => [pt.t, pt[sp]]),
+          })),
+          { xLabel: "Time t", height: 260 }
+        );
+      },
+    },
+    "mod-mc-ising": {
+      mount: "#mc-ising",
+      title: "2D Ising thermalization playback",
+      note: "Plays the magnetization and energy trace of the lattice.",
+      async load() {
+        return await post("/api/mc/ising", {
+          temperature: num("ising-temp", 2.1),
+          size: parseInt(val("ising-size") || "24", 10),
+          sweeps: parseInt(val("ising-sweeps") || "80", 10),
+        });
+      },
+      frameCount(data) {
+        return data.trace.length;
+      },
+      labels(data, i) {
+        return { left: `sweep ${data.trace[i].sweep}`, right: `|M| = ${data.trace[i].abs_magnetization}` };
+      },
+      render(host, data, i) {
+        if (!window.BioViz) return;
+        host.innerHTML = "";
+        const grid = document.createElement("div");
+        const chart = document.createElement("div");
+        host.appendChild(grid);
+        host.appendChild(chart);
+        window.BioViz.renderIsingGrid(grid, data.grid);
+        window.BioViz.renderLineChart(
+          chart,
+          [
+            { label: "|Magnetization|", color: "#2A6F6F", points: data.trace.slice(0, i + 1).map((p) => [p.sweep, p.abs_magnetization]) },
+            { label: "Energy/spin", color: "#C1652F", points: data.trace.slice(0, i + 1).map((p) => [p.sweep, p.energy_per_spin]) },
+          ],
+          { xLabel: "MC sweep", height: 220 }
+        );
+      },
+    },
+    "mod-algolab": {
+      mount: "#algo-pf-tab",
+      title: "A* vs Dijkstra frontier playback",
+      note: "Adds explored nodes one by one and then draws the final path.",
+      async load() {
+        const d = await post("/api/algo/pathfind", {
+          size: 16,
+          algorithm: val("pf-algo") || "astar",
+          start: [1, 1],
+          goal: [14, 14],
+        });
+        return d;
+      },
+      frameCount(data) {
+        return data.visited_order.length;
+      },
+      labels(data, i) {
+        return { left: `explored ${i + 1}/${data.visited_order.length}`, right: data.algorithm };
+      },
+      render(host, data, i) {
+        if (!window.BioViz) return;
+        window.BioViz.renderGridPathfinding(host, 16, [], [1, 1], [14, 14], data.visited_order.slice(0, i + 1), null, null);
+      },
+    },
+  };
+
+  function mountPlayback(key) {
+    const def = PlaybackDefs[key];
+    if (!def) return;
+    const mountEl = document.querySelector(def.mount);
+    if (!mountEl || mountEl.querySelector(`.pb-card[data-pb="${key}"]`)) return;
+
+    const card = document.createElement("details");
+    card.className = "pb-card";
+    card.dataset.pb = key;
+    card.innerHTML = `
+      <summary><span class="challenge-badge">Playback</span> ${esc(def.title)}</summary>
+      <div class="pb-body">
+        <div class="card-hint">${esc(def.note)}</div>
+        <div class="btn-row"><button class="btn btn-sm" data-pb-load>Load animation</button></div>
+        <div class="pb-controls pb-bar" style="display:none">
+          <div class="pb-bar-row">
+            <div class="pb-transport" role="group" aria-label="Playback transport">
+              <button class="btn btn-secondary btn-sm" data-pb-back title="Step back (Left arrow)" aria-label="Step back">◀</button>
+              <button class="btn btn-sm" data-pb-play aria-label="Play or pause">▶ Play</button>
+              <button class="btn btn-secondary btn-sm" data-pb-next title="Step forward (Right arrow)" aria-label="Step forward">▶</button>
+            </div>
+            <span class="pb-counter" data-pb-counter>Frame 1 / 1</span>
+          </div>
+          <input type="range" class="pb-scrub" data-pb-scrub min="0" max="0" value="0" aria-label="Animation timeline" />
+          <div class="pb-bar-row">
+            <div class="pb-hints"><span class="kbd">Space</span> play/pause <span class="kbd">←</span> <span class="kbd">→</span> step</div>
+            <label class="pb-speed">Speed <input type="range" min="0.25" max="4" step="0.25" value="${parseFloat(localStorage.getItem(LS_SPEED) || "1")}" data-pb-speed aria-label="Playback speed" /></label>
+          </div>
+        </div>
+        <div class="pb-labels"><span data-pb-left></span><span data-pb-right></span></div>
+        <div class="pb-stage viz-wrap"></div>
+      </div>`;
+    mountEl.appendChild(card);
+
+    const stage = card.querySelector(".pb-stage");
+    const controls = card.querySelector(".pb-controls");
+    const counter = card.querySelector("[data-pb-counter]");
+    const scrub = card.querySelector("[data-pb-scrub]");
+    const left = card.querySelector("[data-pb-left]");
+    const right = card.querySelector("[data-pb-right]");
+    const playBtn = card.querySelector("[data-pb-play]");
+    const speed = card.querySelector("[data-pb-speed]");
+
+    let data = null;
+    let frame = 0;
+    let count = 0;
+    let timer = null;
+
+    const draw = () => {
+      if (!data) return;
+      def.render(stage, data, frame);
+      const lbl = def.labels(data, frame);
+      left.textContent = lbl.left || "";
+      right.textContent = lbl.right || "";
+      counter.textContent = `Frame ${frame + 1} / ${count}`;
+      scrub.max = String(Math.max(0, count - 1));
+      scrub.value = String(frame);
+      scrub.style.setProperty("--pb-progress", `${count > 1 ? (frame / (count - 1)) * 100 : 100}%`);
+    };
+    const stop = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+      playBtn.textContent = "▶ Play";
+    };
+    const advance = () => {
+      frame = Math.min(count - 1, frame + 1);
+      draw();
+      if (frame >= count - 1) stop();
+    };
+
+    playBtn.addEventListener("click", () => {
+      if (!data) return;
+      if (timer) return stop();
+      if (frame >= count - 1) frame = 0;
+      playBtn.textContent = "❚❚ Pause";
+      const delay = Math.max(24, 160 / (parseFloat(speed.value) || 1));
+      timer = setInterval(advance, delay);
+    });
+    card.querySelector("[data-pb-next]").addEventListener("click", () => {
+      if (!data) return;
+      stop();
+      frame = Math.min(count - 1, frame + 1);
+      draw();
+    });
+    card.querySelector("[data-pb-back]").addEventListener("click", () => {
+      if (!data) return;
+      stop();
+      frame = Math.max(0, frame - 1);
+      draw();
+    });
+    speed.addEventListener("input", () => {
+      localStorage.setItem(LS_SPEED, speed.value);
+      if (timer) {
+        stop();
+        playBtn.click();
+      }
+    });
+    scrub.addEventListener("input", () => {
+      if (!data) return;
+      stop();
+      frame = Math.max(0, Math.min(count - 1, parseInt(scrub.value, 10) || 0));
+      draw();
+    });
+    card.querySelector("[data-pb-load]").addEventListener("click", async () => {
+      stop();
+      stage.innerHTML = `<div class="viz-empty">Computing frames…</div>`;
+      try {
+        data = await def.load();
+        count = Math.max(1, def.frameCount(data));
+        frame = 0;
+        controls.style.display = "flex";
+        draw();
+        card.open = true;
+      } catch (e) {
+        stage.innerHTML = `<div class="viz-empty">${esc(e.message)}</div>`;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4. DEEP LINKS
+   * ------------------------------------------------------------------ */
+  const DEEP_FIELDS = {
+    "mod-align": ["aln-s1", "aln-s2", "aln-matrix", "aln-token-mode", "aln-gap-open", "aln-gap-ext"],
+    "mod-blast": ["blast-query", "blast-prog", "blast-eval"],
+    "mod-hmm": ["hmm-preset", "hmm-seq"],
+    "mod-motif": ["motif-method", "motif-width", "motif-iter", "motif-seqs", "motif-target", "motif-alpha"],
+    "mod-mc": ["mc-hp-mode", "mc-hp-seq", "mc-hp-steps", "mc-ssa-model", "mc-ssa-solver", "mc-ssa-tmax", "mc-app-mode", "ising-temp", "ising-size", "mcmc2d-target"],
+    "mod-alphafold": ["af-seq", "af-uniprot", "dms-seq", "inv-ss"],
+    "mod-chimerax": ["cx-sample", "cx-rcsb", "cx-style", "cx-color", "dock-smiles"],
+    "mod-genomics": ["gen-dna-seq", "gen-prot-seq", "pca-preset", "pca-k", "gen-crispr-nuc"],
+    "mod-ngs": ["ngs-ref", "ngs-reads", "gwas-n", "chip-z"],
+    "mod-systems": ["fba-glc", "fba-o2", "ode-model", "ode-tmax", "phase-model"],
+    "mod-phylo": ["phylo-method", "phylo-model", "k2p-mode", "k2p-true-d", "k2p-true-k"],
+    "mod-rna-asm": ["bwt-text", "bwt-pat", "bwt-raw", "dbg-k", "rna-seq"],
+    "mod-algolab": ["ac-text", "ac-pats", "pf-algo"],
+    "mod-pop-chem": ["pop-aa", "pop-n", "pop-gen", "pop-p", "chem-smiles"],
+  };
+
+  function activeModule() {
+    return document.querySelector(".module-view.active")?.id || "mod-align";
+  }
+  function activeTab(modId) {
+    const section = $(modId);
+    return section?.querySelector(".subtab.active")?.dataset.tab || "";
+  }
+
+  function buildHash() {
+    const mod = activeModule();
+    const parts = [`m=${encodeURIComponent(mod)}`];
+    const tab = activeTab(mod);
+    if (tab) parts.push(`tab=${encodeURIComponent(tab)}`);
+    (DEEP_FIELDS[mod] || []).forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      const v = String(el.value ?? "");
+      if (v && v.length <= 400) parts.push(`${encodeURIComponent(id)}=${encodeURIComponent(v)}`);
+    });
+    return "#" + parts.join("&");
+  }
+
+  function syncHash() {
+    const hash = buildHash();
+    if (location.hash !== hash) history.replaceState(null, "", hash);
+  }
+
+  function applyHash() {
+    const raw = location.hash.replace(/^#/, "");
+    if (!raw) return;
+    const params = new URLSearchParams(raw);
+    const mod = params.get("m");
+    if (mod && $(mod)) openModule(mod);
+    const tab = params.get("tab");
+    if (tab) {
+      setTimeout(() => {
+        const sub = document.querySelector(`.subtab[data-tab="${tab}"]`);
+        if (sub) sub.click();
+        const inner = document.querySelector(`.inner-tab[data-pane="${tab}"]`);
+        if (inner) inner.click();
+      }, 80);
+    }
+    // Selects first: a change handler may load a preset and overwrite text fields,
+    // so restore the text and number inputs after those handlers settle.
+    const deferred = [];
+    (DEEP_FIELDS[mod] || []).forEach((id) => {
+      const v = params.get(id);
+      const el = $(id);
+      if (!el || v === null) return;
+      if (el.tagName === "SELECT") {
+        el.value = v;
+        el.dispatchEvent(new Event("change"));
+      } else {
+        deferred.push([el, v]);
+      }
+    });
+    setTimeout(() => deferred.forEach(([el, v]) => { el.value = v; }), 420);
+    if (mod) setTimeout(() => openModule(mod), 0);
+  }
+
+  async function copyShareLink() {
+    const url = location.origin === "null" ? location.href.split("#")[0] + buildHash() : location.origin + location.pathname + buildHash();
+    try {
+      await navigator.clipboard.writeText(url);
+      toast("Shareable link copied. It restores the module, tab, preset and inputs.");
+    } catch (_) {
+      toast("Copy failed. The link is in the address bar and can be copied manually.");
+    }
+    syncHash();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. LAB REPORT EXPORT
+   * ------------------------------------------------------------------ */
+  const EQUATIONS = {
+    "mod-align": "DP[i][j] = max(DP[i−1][j−1] + s(Aᵢ,Bⱼ), DP[i−1][j] + g, DP[i][j−1] + g)",
+    "mod-blast": "S' = (λS − ln K)/ln 2 ; E = m·n·e^(−λS)",
+    "mod-hmm": "δₜ(i) = maxⱼ[δₜ₋₁(j)·A(j,i)]·B(i,oₜ) ; γₜ(i) = αₜ(i)βₜ(i)/P(O)",
+    "mod-motif": "R(w) = Π Qⱼ(wⱼ)/P_bg(wⱼ) ; L = Σ log₂ R(wᵢ)",
+    "mod-mc": "P_swap = min(1, e^((βᵢ−βⱼ)(Eᵢ−Eⱼ))) ; R̂ < 1.05",
+    "mod-alphafold": "pTM = maxᵢ (1/L) Σⱼ [1 + (d_ij/d₀)²]⁻¹ ; PAE(i,j) in Å",
+    "mod-chimerax": "RMSD = √[(1/N) Σ ‖R·xᵢ + t − yᵢ‖²]",
+    "mod-genomics": "GC skew = (G−C)/(G+C) ; FDRᵢ = min_{k≥i}(m·p_k/k)",
+    "mod-ngs": "VAF = alt/depth ; λ_GC = median(χ²)/0.4549",
+    "mod-systems": "max cᵀv s.t. S·v = 0 ; yₙ₊₁ = yₙ + (h/6)(k₁+2k₂+2k₃+k₄)",
+    "mod-phylo": "ω = dN/dS ; d_JC = −¾ ln(1 − ⁴⁄₃p)",
+    "mod-rna-asm": "LF[i] = C[L[i]] + rank₀(L[i])",
+    "mod-algolab": "f(n) = g(n) + h(n) ; AC time O(n + z)",
+    "mod-pop-chem": "p² + 2pq + q² = 1 ; Lipinski MW ≤ 500, LogP ≤ 5",
+  };
+
+  function collectReport() {
+    const mod = activeModule();
+    const title = $("topbar-title")?.textContent || mod;
+    const sub = $("topbar-sub")?.textContent || "";
+    const section = $(mod);
+    const rows = [];
+    (DEEP_FIELDS[mod] || []).forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      const label = section.querySelector(`label[for="${id}"]`)?.textContent?.trim() || id;
+      let v = String(el.value ?? "").replace(/\s+/g, " ").trim();
+      if (v.length > 220) v = v.slice(0, 220) + "…";
+      if (v) rows.push([label, v]);
+    });
+    const stats = [];
+    section.querySelectorAll(".stat-box").forEach((box) => {
+      const k = box.querySelector(".stat-label")?.textContent?.trim();
+      const v = box.querySelector(".stat-val")?.textContent?.trim();
+      if (k && v) stats.push([k, v]);
+    });
+    const challenge = challengeScoreStore()[mod];
+    return { mod, title, sub, rows, stats, challenge, equation: EQUATIONS[mod] || "" };
+  }
+
+  function reportMarkdown(rep) {
+    const lines = [];
+    lines.push(`# HelixForge Lab Report`);
+    lines.push("");
+    lines.push(`- **Module:** ${rep.title} (${rep.mod})`);
+    lines.push(`- **Scope:** ${rep.sub}`);
+    lines.push(`- **Generated:** ${new Date().toISOString()}`);
+    lines.push(`- **Mode:** ${isStandalone() ? "Standalone / Live Demo (no server)" : "Local Python server"}`);
+    lines.push("");
+    lines.push(`## Inputs and parameters`);
+    lines.push("");
+    if (rep.rows.length) {
+      lines.push("| Parameter | Value |");
+      lines.push("|---|---|");
+      rep.rows.forEach(([k, v]) => lines.push(`| ${k.replace(/\|/g, "/")} | ${v.replace(/\|/g, "/")} |`));
+    } else lines.push("_No serialisable inputs in this module._");
+    lines.push("");
+    lines.push(`## Computed metrics`);
+    lines.push("");
+    if (rep.stats.length) {
+      lines.push("| Metric | Value |");
+      lines.push("|---|---|");
+      rep.stats.forEach(([k, v]) => lines.push(`| ${k} | ${v} |`));
+    } else lines.push("_Run the module to populate metrics._");
+    lines.push("");
+    if (rep.equation) {
+      lines.push(`## Key equation`);
+      lines.push("");
+      lines.push("```");
+      lines.push(rep.equation);
+      lines.push("```");
+      lines.push("");
+    }
+    lines.push(`## Practice challenge`);
+    lines.push("");
+    lines.push(rep.challenge ? `Best recorded score: **${rep.challenge.points}/${rep.challenge.max}**.` : "_No challenge attempted for this module._");
+    lines.push("");
+    lines.push(`## Reflection`);
+    lines.push("");
+    lines.push("1. What did the computed metrics show that you did not expect?");
+    lines.push("2. Which parameter changed the result most, and why?");
+    lines.push("3. Write the recurrence or score formula from memory and check it against the module.");
+    lines.push("");
+    return lines.join("\n");
+  }
+
+  function downloadReport() {
+    const rep = collectReport();
+    const md = reportMarkdown(rep);
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `helixforge-lab-report-${rep.mod.replace("mod-", "")}.md`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Lab report downloaded as Markdown.");
+  }
+
+  function printReport() {
+    const rep = collectReport();
+    const md = reportMarkdown(rep);
+    let overlay = $("lab-report-print");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "lab-report-print";
+      document.body.appendChild(overlay);
+    }
+    overlay.innerHTML = `<pre class="lab-report-pre">${esc(md)}</pre>`;
+    document.body.classList.add("printing-report");
+    const cleanup = () => document.body.classList.remove("printing-report");
+    window.addEventListener("afterprint", cleanup, { once: true });
+    window.print();
+    setTimeout(cleanup, 1500);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6. COMMAND PALETTE INDEX & SHORTCUTS
+   * ------------------------------------------------------------------ */
+  const ALGORITHMS = [
+    ["Needleman–Wunsch alignment", "mod-align", "align-pair", "dynamic programming"],
+    ["Smith–Waterman local alignment", "mod-align", "align-pair", "local alignment"],
+    ["Gotoh affine gaps", "mod-align", "align-pair", "affine gap"],
+    ["Levenshtein edit distance", "mod-align", "align-pair", "string distance"],
+    ["Progressive MSA", "mod-align", "align-msa", "multiple alignment"],
+    ["BLOSUM62 matrix explorer", "mod-align", "align-pair", "substitution matrix"],
+    ["BLAST search", "mod-blast", "blast-search-tab", "heuristic search"],
+    ["k-mer clustering", "mod-blast", "blast-cluster-tab", "MMseqs2"],
+    ["Karlin–Altschul E-value", "mod-blast", "blast-search-tab", "statistics"],
+    ["Viterbi decoding", "mod-hmm", "hmm-decode", "HMM"],
+    ["Forward–Backward posteriors", "mod-hmm", "hmm-decode", "HMM"],
+    ["Baum–Welch EM", "mod-hmm", "hmm-train", "EM"],
+    ["Profile HMM", "mod-hmm", "hmm-profile", "profile"],
+    ["Gibbs motif sampler", "mod-motif", "motif-pane-steps", "sampling"],
+    ["EM motif finder", "mod-motif", "motif-pane-logo", "MEME"],
+    ["HP lattice folding", "mod-mc", "mc-hp", "Monte Carlo"],
+    ["Off-lattice REMC", "mod-mc", "mc-hp", "parallel tempering"],
+    ["Gillespie SSA", "mod-mc", "mc-ssa", "stochastic simulation"],
+    ["Tau-leaping", "mod-mc", "mc-ssa", "stochastic simulation"],
+    ["TSP annealing", "mod-mc", "mc-tsp", "simulated annealing"],
+    ["2D Ising model", "mod-mc", "mc-ising", "statistical physics"],
+    ["Monte Carlo integration", "mod-mc", "mc-pi", "variance reduction"],
+    ["2D MCMC diagnostics", "mod-mc", "mc-mcmc2d", "Metropolis-Hastings"],
+    ["AlphaFold pLDDT / pTM / PAE", "mod-alphafold", "af3-fold-tab", "structure prediction"],
+    ["Deep mutational scanning", "mod-alphafold", "af3-dms-tab", "variant effect"],
+    ["Inverse folding design", "mod-alphafold", "af3-design-tab", "ProteinMPNN"],
+    ["Verlet molecular dynamics", "mod-alphafold", "af3-md-tab", "MD"],
+    ["ChimeraX 3D viewport", "mod-chimerax", "cx-viewport-tab", "3Dmol"],
+    ["Ramachandran plot", "mod-chimerax", "cx-viewport-tab", "torsion angles"],
+    ["Contact map", "mod-chimerax", "cx-viewport-tab", "contacts"],
+    ["Kabsch MatchMaker", "mod-chimerax", "cx-matchmaker-tab", "RMSD"],
+    ["Ligand docking", "mod-chimerax", "cx-docking-tab", "affinity"],
+    ["DNA ORF finder", "mod-genomics", "gen-dna", "genomics"],
+    ["Restriction digest", "mod-genomics", "gen-gel", "gel"],
+    ["CRISPR gRNA design", "mod-genomics", "gen-crispr", "Cas9"],
+    ["FASTQ quality control", "mod-genomics", "gen-fastq", "Phred"],
+    ["PCA + k-Means", "mod-genomics", "gen-pca", "dimensionality reduction"],
+    ["Volcano differential expression", "mod-genomics", "gen-volcano", "FDR"],
+    ["Variant caller", "mod-ngs", "ngs-vcf-tab", "VCF"],
+    ["GWAS Manhattan plot", "mod-ngs", "ngs-gwas-tab", "association"],
+    ["ChIP-seq peaks", "mod-ngs", "ngs-chip-tab", "peak calling"],
+    ["Flux balance analysis", "mod-systems", "sys-fba-tab", "metabolism"],
+    ["RK4 ODE integrator", "mod-systems", "sys-ode-tab", "dynamics"],
+    ["Phase plane and nullclines", "mod-systems", "sys-ode-tab", "bistability"],
+    ["UPGMA / Neighbor-Joining", "mod-phylo", "phylo-tree-tab", "phylogenetics"],
+    ["dN/dS selection", "mod-phylo", "phylo-dnds-tab", "Ka/Ks"],
+    ["Bayesian K2P MCMC", "mod-phylo", "phylo-k2p-tab", "posterior"],
+    ["RNA MFE folding", "mod-rna-asm", "rna-fold-tab", "Zuker"],
+    ["De Bruijn assembly", "mod-rna-asm", "asm-debruijn-tab", "Eulerian path"],
+    ["BWT and FM-Index", "mod-rna-asm", "asm-bwt-tab", "suffix array"],
+    ["Inverse BWT", "mod-rna-asm", "asm-bwt-tab", "LF-mapping"],
+    ["Aho–Corasick automaton", "mod-algolab", "algo-ac-tab", "string matching"],
+    ["A* vs Dijkstra", "mod-algolab", "algo-pf-tab", "pathfinding"],
+    ["Hardy–Weinberg test", "mod-pop-chem", "pc-pop-tab", "population genetics"],
+    ["Wright–Fisher drift", "mod-pop-chem", "pc-pop-tab", "drift"],
+    ["SMILES Lipinski rules", "mod-pop-chem", "pc-chem-tab", "cheminformatics"],
+  ];
+
+  const GLOSSARY = [
+    ["Half-bit score", "Substitution matrix unit. BLOSUM62 entry 4 means odds 2² = 4."],
+    ["E-value", "Expected number of equally good hits by chance in a search space of size m·n."],
+    ["pLDDT", "Per-residue predicted local distance difference test score, 0–100."],
+    ["PAE", "Predicted aligned error: expected positional error in Å after alignment."],
+    ["LF-mapping", "Maps row i of the BWT last column to row LF[i] in the first column."],
+    ["Nullcline", "Curve where one derivative of a two-variable ODE equals zero."],
+    ["R-hat", "Gelman–Rubin convergence diagnostic. Values below 1.05 are acceptable."],
+    ["ESS", "Effective sample size after correcting for autocorrelation."],
+    ["Fano factor", "Variance divided by mean. Above 1 indicates bursting."],
+    ["Information content", "Bits of conservation: log₂|Σ| minus the position entropy."],
+  ];
+
+  function openTab(modId, tabId) {
+    openModule(modId);
+    if (!tabId) return;
+    setTimeout(() => {
+      const inner = document.querySelector(`.inner-tab[data-pane="${tabId}"]`);
+      if (inner) return inner.click();
+      const sub = document.querySelector(`.subtab[data-tab="${tabId}"]`);
+      if (sub) sub.click();
+    }, 120);
+  }
+
+  function buildPaletteIndex() {
+    const items = [];
+    document.querySelectorAll(".nav-btn[data-mod]").forEach((btn) => {
+      const meta = btn.textContent.trim().replace(/\s+/g, " ");
+      items.push({ title: meta, sub: "Module", action: () => btn.click() });
+    });
+    TRACKS.forEach((t) => {
+      items.push({
+        title: t.title,
+        sub: "Course track",
+        action: () => {
+          openModule("mod-course");
+          setTimeout(() => document.querySelector(`[data-track="${t.id}"]`)?.scrollIntoView({ behavior: "smooth" }), 200);
+        },
+      });
+      t.units.forEach((u) => {
+        items.push({ title: u.title, sub: `Track unit · ${u.mod}`, action: () => openTab(u.mod, "") });
+      });
+    });
+    ALGORITHMS.forEach(([name, mod, tab, tag]) => {
+      items.push({ title: name, sub: `Algorithm · ${tag}`, action: () => openTab(mod, tab) });
+    });
+    GLOSSARY.forEach(([term, def]) => {
+      items.push({ title: term, sub: `Glossary · ${def}`, action: () => toast(`${term}: ${def}`) });
+    });
+    items.push({ title: "Copy shareable link", sub: "Workspace", action: copyShareLink });
+    items.push({ title: "Export lab report (Markdown)", sub: "Workspace", action: downloadReport });
+    items.push({ title: "Print lab report", sub: "Workspace", action: printReport });
+    items.push({ title: "Course Tracks hub", sub: "Course mode", action: () => openModule("mod-course") });
+    items.push({ title: "Keyboard shortcuts", sub: "Help", action: openShortcuts });
+    return items;
+  }
+
+  window.HelixCourseIndex = [];
+
+  function openShortcuts() {
+    let modal = $("shortcuts-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "shortcuts-modal";
+      modal.className = "modal-backdrop";
+      modal.innerHTML = `<div class="info-modal">
+        <div class="info-modal-head"><h3>Keyboard shortcuts</h3><button class="btn btn-secondary btn-sm" data-close>Close</button></div>
+        <div class="info-modal-body">
+          <table class="data-table">
+            <thead><tr><th>Keys</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><span class="kbd">Ctrl</span> + <span class="kbd">K</span></td><td>Command palette: modules, algorithms, tracks, glossary</td></tr>
+              <tr><td><span class="kbd">?</span></td><td>Open this shortcuts list</td></tr>
+              <tr><td><span class="kbd">Ctrl</span> + <span class="kbd">B</span></td><td>Collapse or expand the sidebar</td></tr>
+              <tr><td><span class="kbd">Esc</span></td><td>Close any dialog</td></tr>
+              <tr><td>Space</td><td>Play or pause the visible playback animation</td></tr>
+              <tr><td>← / →</td><td>Step the visible playback animation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+      document.body.appendChild(modal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal || e.target.hasAttribute("data-close")) modal.classList.remove("open");
+      });
+    }
+    modal.classList.add("open");
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 7. TOASTS, MODE PILL & DOWNLOAD
+   * ------------------------------------------------------------------ */
+  function toast(message, tone) {
+    let el = $("hf-toast");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "hf-toast";
+      el.className = "hf-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    if (tone) el.dataset.tone = tone;
+    else delete el.dataset.tone;
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 3200);
+  }
+
+  function setupModeChrome() {
+    const pill = $("mode-pill");
+    if (pill) {
+      pill.textContent = isStandalone() ? "Live Demo · Standalone" : "Local server";
+      pill.classList.toggle("mode-standalone", isStandalone());
+      pill.title = isStandalone()
+        ? "You are running the zero-install build. All computation happens in this browser tab."
+        : "You are running the Python/Tornado server locally.";
+    }
+    const dl = $("btn-download-standalone");
+    if (dl) {
+      dl.addEventListener("click", () => {
+        const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "helixforge-standalone.html";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        toast("Standalone HTML downloaded. Open it in any browser for offline study.");
+      });
+    }
+    const offline = () => {
+      let banner = $("offline-banner");
+      if (!navigator.onLine) {
+        if (!banner) {
+          banner = document.createElement("div");
+          banner.id = "offline-banner";
+          banner.className = "offline-banner";
+          banner.textContent =
+            "Offline mode: live PDB and AlphaFold DB fetches are unavailable. Use the built-in sample structures and local folding instead.";
+          document.querySelector(".workspace-inner")?.prepend(banner);
+        }
+      } else if (banner) banner.remove();
+    };
+    window.addEventListener("online", offline);
+    window.addEventListener("offline", offline);
+    offline();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 8. NEW SCIENTIFIC PANELS
+   * ------------------------------------------------------------------ */
+  function mountMatrixExplorer() {
+    const host = $("aln-matrix-explorer");
+    if (!host) return;
+    host.innerHTML = `
+      <div class="card-header">
+        <span class="card-title">Substitution Matrix Explorer</span>
+        <select id="mx-name" class="mx-select"><option value="blosum62">BLOSUM62</option><option value="pam250">PAM250</option></select>
+      </div>
+      <div class="card-hint" id="mx-meta">Loading matrix…</div>
+      <div class="mx-grid-wrap">
+        <div id="mx-heatmap" class="viz-wrap"></div>
+        <div id="mx-inspect" class="algo-explain">Click any cell to inspect its derivation.</div>
+      </div>`;
+    const heat = $("mx-heatmap");
+    const meta = $("mx-meta");
+    const inspect = $("mx-inspect");
+
+    async function load() {
+      try {
+        const name = $("mx-name").value;
+        const d = await post("/api/align/matrix", { matrix: name });
+        meta.innerHTML = `${esc(d.label)} · expected score <code>${d.expected_score}</code> · relative entropy <code>${d.information_bits}</code> bits · range <code>${d.min_score}</code> to <code>${d.max_score}</code>`;
+        const n = d.matrix.length;
+        const cell = 22;
+        let svg = `<svg viewBox="0 0 ${n * cell + 42} ${n * cell + 42}" width="100%" style="max-height:420px">`;
+        d.order.forEach((a, i) => {
+          svg += `<text x="${38 + i * cell + cell / 2}" y="16" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="var(--muted)">${a}</text>`;
+          svg += `<text x="30" y="${38 + i * cell + cell / 2 + 3}" text-anchor="end" font-family="var(--mono)" font-size="9" fill="var(--muted)">${a}</text>`;
+        });
+        d.matrix.forEach((row, i) => {
+          row.forEach((v, j) => {
+            const t = Math.max(0, Math.min(1, (v + 8) / 20));
+            // Live theme tokens so the ramp stays legible in Archival Paper and Obsidian Lab.
+            const fill = v >= 0 ? "var(--teal)" : "var(--rust)";
+            const opacity = (v >= 0 ? 0.12 + t * 0.72 : 0.12 + (1 - t) * 0.5).toFixed(2);
+            svg += `<rect x="${38 + j * cell}" y="${38 + i * cell}" width="${cell - 2}" height="${cell - 2}" rx="3" fill="${fill}" fill-opacity="${opacity}" stroke="var(--line)" data-mx="${i}:${j}"/>`;
+            svg += `<text x="${38 + j * cell + cell / 2 - 1}" y="${38 + i * cell + cell / 2 + 3}" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="var(--ink)">${v}</text>`;
+          });
+        });
+        svg += `</svg>`;
+        heat.innerHTML = svg;
+        heat.querySelectorAll("rect[data-mx]").forEach((rect) => {
+          rect.style.cursor = "pointer";
+          rect.addEventListener("click", () => {
+            const [i, j] = rect.dataset.mx.split(":").map(Number);
+            const c = d.cells.find((x) => x.row === d.order[i] && x.col === d.order[j]);
+            if (!c) return;
+            inspect.innerHTML = `<b>${esc(c.row)} ↔ ${esc(c.col)}</b><br/>
+              raw score = <code>${c.score}</code> half-bits → bits = <code>${c.bits}</code><br/>
+              odds q<sub>ij</sub>/(p<sub>i</sub>p<sub>j</sub>) = 2<sup>${c.bits}</sup> = <code>${c.odds}</code><br/>
+              background p<sub>${esc(c.row)}</sub> = ${d.background_freq[c.row]}, p<sub>${esc(c.col)}</sub> = ${d.background_freq[c.col]}<br/>
+              expected pair frequency q<sub>ij</sub> = <code>${c.expected_pair_freq}</code><br/>
+              <span class="card-hint">${esc(d.formula)}</span>`;
+          });
+        });
+        inspect.innerHTML = `Click a cell. <span class="card-hint">${esc(d.formula)}</span>`;
+      } catch (e) {
+        meta.textContent = e.message;
+      }
+    }
+    $("mx-name").addEventListener("change", load);
+    load();
+  }
+
+  function mountKarlinAltschul() {
+    const host = $("blast-stats");
+    if (!host) return;
+    host.innerHTML = `
+      <div class="card-header"><span class="card-title">Karlin–Altschul E-Value &amp; Bit-Score Calculator</span></div>
+      <div class="grid-3">
+        <div class="field"><label for="ks-score">Raw score S</label><input type="number" id="ks-score" value="45" /></div>
+        <div class="field"><label for="ks-query">Query length m</label><input type="number" id="ks-query" value="100" /></div>
+        <div class="field"><label for="ks-db">Database residues n</label><input type="number" id="ks-db" value="50000000" /></div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="ks-program">Program</label><select id="ks-program"><option value="blastp">blastp (BLOSUM62)</option><option value="blastn">blastn</option></select></div>
+        <div class="field"><label for="ks-cut">E-value cutoff</label><input type="number" id="ks-cut" value="0.001" step="0.001" /></div>
+      </div>
+      <div class="btn-row"><button class="btn" id="btn-ks-run">Compute significance</button><button class="btn btn-secondary btn-sm" id="btn-ks-db">Scale database ×10</button></div>
+      <div id="ks-stats" class="grid-3" style="margin-top:12px"></div>
+      <div id="ks-verdict" class="algo-explain"></div>
+      <div class="grid-2" style="margin-top:12px">
+        <div class="card"><div class="card-header"><span class="card-title">E-value vs raw score</span></div><div id="ks-score-viz" class="viz-wrap"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">E-value vs database size</span></div><div id="ks-db-viz" class="viz-wrap"></div></div>
+      </div>`;
+
+    async function run() {
+      try {
+        const d = await post("/api/blast/stats", {
+          raw_score: num("ks-score", 45),
+          query_length: parseInt(val("ks-query") || "100", 10),
+          db_length: parseInt(val("ks-db") || "50000000", 10),
+          program: val("ks-program"),
+          evalue_cutoff: num("ks-cut", 0.001),
+        });
+        $("ks-stats").innerHTML = [
+          ["Bit score S'", d.bit_score],
+          ["E-value", d.e_value],
+          ["p-value", d.p_value],
+        ]
+          .map(([k, v]) => `<div class="stat-box"><div class="stat-label">${k}</div><div class="stat-val">${v}</div></div>`)
+          .join("");
+        $("ks-verdict").innerHTML = `<b>${esc(d.verdict)}</b>. For this cutoff you need at least <code>${d.required_raw_score}</code> raw score (bit score <code>${d.required_bit_score}</code>). Search space m·n = ${d.search_space.toLocaleString()}. λ = ${d.lambda}, K = ${d.k}. <span class="card-hint">${esc(d.formula)}</span>`;
+        if (window.BioViz) {
+          window.BioViz.renderLineChart(
+            $("ks-score-viz"),
+            [{ label: "−log10 E", color: "#2A6F6F", points: d.score_curve.map((p) => [p.raw_score, p.neg_log10_e]) }],
+            { xLabel: "Raw score S", height: 220 }
+          );
+          window.BioViz.renderLineChart(
+            $("ks-db-viz"),
+            [{ label: "E-value", color: "#C1652F", points: d.db_curve.map((p) => [Math.log10(p.db_length), p.e_value]) }],
+            { xLabel: "log10 database residues", height: 220 }
+          );
+        }
+      } catch (e) {
+        $("ks-verdict").textContent = e.message;
+      }
+    }
+    $("btn-ks-run").addEventListener("click", run);
+    $("btn-ks-db").addEventListener("click", () => {
+      $("ks-db").value = String(parseInt(val("ks-db") || "50000000", 10) * 10);
+      run();
+    });
+    run();
+  }
+
+  function mountPhasePlane() {
+    const host = $("sys-phase");
+    if (!host) return;
+    host.innerHTML = `
+      <div class="card-header"><span class="card-title">Phase Plane, Nullclines &amp; Bistability</span></div>
+      <div class="grid-2">
+        <div class="field"><label for="phase-model">Two-variable system</label>
+          <select id="phase-model">
+            <option value="genetic_toggle_switch">Genetic Toggle Switch (bistable)</option>
+            <option value="lotka_volterra">Lotka–Volterra predator–prey</option>
+          </select>
+        </div>
+        <div class="field"><label for="phase-grid">Grid resolution</label><input type="number" id="phase-grid" value="21" min="9" max="37" /></div>
+      </div>
+      <div class="btn-row"><button class="btn" id="btn-phase-run">Plot phase plane</button></div>
+      <div id="phase-viz" class="viz-wrap" style="margin-top:12px"><div class="viz-empty">Vector field, nullclines and fixed points appear here.</div></div>
+      <div id="phase-out" class="algo-explain">A fixed point is stable when nearby trajectories converge to it.</div>`;
+
+    function draw(d) {
+      const w = 520, h = 380, pad = 46;
+      const sx = (x) => pad + (x / d.x_max) * (w - pad - 16);
+      const sy = (y) => h - pad - (y / d.y_max) * (h - pad - 20);
+      const mag = Math.sqrt(d.x_max * d.y_max) || 1;
+      let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:400px">`;
+      svg += `<rect x="${pad}" y="20" width="${w - pad - 16}" height="${h - pad - 20}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
+      d.field.forEach((p) => {
+        const len = Math.sqrt(p.dx * p.dx + p.dy * p.dy);
+        const scale = 9 / (mag / 6 || 1);
+        const nx = (p.dx / (len || 1)) * Math.min(scale, 9);
+        const ny = (p.dy / (len || 1)) * Math.min(scale, 9);
+        const x1 = sx(p.x), y1 = sy(p.y);
+        svg += `<line x1="${(x1 - nx).toFixed(1)}" y1="${(y1 + ny).toFixed(1)}" x2="${(x1 + nx).toFixed(1)}" y2="${(y1 - ny).toFixed(1)}" stroke="var(--teal)" stroke-opacity="0.35" stroke-width="0.8"/>`;
+      });
+      const poly = (pts, color, width) =>
+        `<polyline fill="none" stroke="${color}" stroke-width="${width}" points="${pts.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(" ")}"/>`;
+      svg += poly(d.x_nullcline, "var(--rust)", 2.2);
+      svg += poly(d.y_nullcline, "var(--info)", 2.2);
+      d.equilibria.forEach((eq) => {
+        const x = eq.u ?? eq.x ?? 0;
+        const y = eq.v ?? eq.y ?? 0;
+        svg += `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="4.5" fill="${String(eq.stability).includes("stable") ? "var(--teal)" : "var(--muted)"}" stroke="var(--panel)" stroke-width="1.5"/>`;
+      });
+      svg += `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" font-size="10" fill="var(--plot-text)">${esc(d.axes.x)}</text>`;
+      svg += `<text x="12" y="${h / 2}" text-anchor="middle" font-size="10" fill="var(--plot-text)" transform="rotate(-90 12 ${h / 2})">${esc(d.axes.y)}</text>`;
+      svg += `<text x="${pad + 8}" y="34" font-size="9.5" fill="var(--plot-text)">orange = dx/dt = 0 · blue = dy/dt = 0 · filled dot = stable</text>`;
+      svg += `</svg>`;
+      $("phase-viz").innerHTML = svg;
+      $("phase-out").innerHTML =
+        `<b>${esc(d.model === "genetic_toggle_switch" ? "Bistable toggle switch" : "Neutral predator–prey cycles")}</b>: ` +
+        d.equilibria.map((e) => `(${e.u ?? e.x}, ${e.v ?? e.y}) ${esc(e.stability)}`).join(" · ") +
+        `<br/><span class="card-hint">Toggle switch ODEs: du/dt = α₁/(1+vⁿ) − u and dv/dt = α₂/(1+uⁿ) − v. The separatrix through the saddle decides which state wins.</span>`;
+    }
+
+    async function run() {
+      try {
+        const d = await post("/api/systems/phaseplane", {
+          model: val("phase-model"),
+          grid: parseInt(val("phase-grid") || "21", 10),
+        });
+        draw(d);
+      } catch (e) {
+        $("phase-viz").innerHTML = `<div class="viz-empty">${esc(e.message)}</div>`;
+      }
+    }
+    $("btn-phase-run").addEventListener("click", run);
+    $("phase-model").addEventListener("change", run);
+    $("btn-phase-run").click();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 9. WIRE EVERYTHING
+   * ------------------------------------------------------------------ */
+  function hookHashSync() {
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".nav-btn") || e.target.closest(".subtab") || e.target.closest(".inner-tab")) {
+        setTimeout(syncHash, 120);
+      }
+    });
+    document.addEventListener("change", (e) => {
+      if (e.target.closest(".module-view")) setTimeout(syncHash, 60);
+    });
+    window.addEventListener("hashchange", applyHash);
+  }
+
+  function hookPlaybackHotkeys() {
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      const card = document.querySelector(".pb-card[open]");
+      if (!card) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        card.querySelector("[data-pb-play]")?.click();
+      } else if (e.key === "ArrowRight") {
+        card.querySelector("[data-pb-next]")?.click();
+      } else if (e.key === "ArrowLeft") {
+        card.querySelector("[data-pb-back]")?.click();
+      }
+    });
+    window.addEventListener("keydown", (e) => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "?") {
+        e.preventDefault();
+        openShortcuts();
+      }
+    });
+  }
+
+  function boot() {
+    renderCourseTracks();
+    Object.keys(CHALLENGES).forEach(mountChallenge);
+    Object.keys(PlaybackDefs).forEach(mountPlayback);
+    mountMatrixExplorer();
+    mountKarlinAltschul();
+    mountPhasePlane();
+    setupModeChrome();
+    window.HelixCourseIndex = buildPaletteIndex();
+
+    $("btn-share-link")?.addEventListener("click", copyShareLink);
+    $("btn-export-report")?.addEventListener("click", downloadReport);
+    $("btn-print-report")?.addEventListener("click", printReport);
+
+    hookHashSync();
+    hookPlaybackHotkeys();
+    setTimeout(applyHash, 260);
+    setTimeout(syncHash, 400);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+
+  window.HelixCourse = { toast, openModule, openTab, downloadReport, printReport, copyShareLink };
+})();
+
+</script>
 <!-- Inlined: static/js/app.js -->
 <script>
 /* HelixForge Workstation Frontend Controller */
@@ -8165,6 +10712,7 @@ const BioViz = (() => {
     "mod-rna-asm": ["RNA Folding, De Bruijn & BWT", "Zuker/Nussinov MFE Arcs, De Bruijn Contigs & BWT Cyclic Matrix"],
     "mod-algolab": ["CS & Graph Algo Lab", "Aho-Corasick Multi-Pattern Automaton & A* vs Dijkstra Pathfinding"],
     "mod-pop-chem": ["PopGen & Cheminformatics", "Hardy-Weinberg Equilibrium, Wright-Fisher Drift & SMILES Lipinski Rules"],
+    "mod-course": ["Course Tracks", "Four study tracks, learning objectives, recommended presets & saved progress"],
     "mod-docs": ["Docs & Cookbook", "Algorithm Reference, Equations & 1-Click Worked Examples"],
   };
 
@@ -8615,6 +11163,7 @@ const BioViz = (() => {
     showErr("");
     const sb = $("sidebar");
     if (sb) sb.classList.remove("mobile-open");
+    if ($("sidebar-backdrop")) $("sidebar-backdrop").classList.remove("open");
     if (modId === "mod-chimerax" && viewer3d && !viewer3d.structure) {
       loadSampleStructure("1UBQ_AF");
     }
@@ -8625,6 +11174,9 @@ const BioViz = (() => {
     document.documentElement.setAttribute("data-theme", theme);
     $("theme-label").textContent = theme === "light" ? "Dark" : "Paper";
     localStorage.setItem("helixforge-theme", theme);
+    // Canvas-based charts cannot follow CSS variables; repaint them now.
+    // (Not inside rAF: background tabs throttle frames and the charts would stay stale.)
+    window.dispatchEvent(new CustomEvent("hf:theme", { detail: { theme } }));
   }
   $("btn-theme-toggle").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
@@ -8648,7 +11200,8 @@ const BioViz = (() => {
   }
   function toggleSidebar() {
     if (window.innerWidth <= 900) {
-      $("sidebar").classList.toggle("mobile-open");
+      const open = $("sidebar").classList.toggle("mobile-open");
+      if ($("sidebar-backdrop")) $("sidebar-backdrop").classList.toggle("open", open);
     } else {
       const shell = $("app-shell");
       setSidebarCollapsed(!shell.classList.contains("sidebar-collapsed"));
@@ -8656,6 +11209,12 @@ const BioViz = (() => {
   }
   if ($("btn-sidebar-toggle")) {
     $("btn-sidebar-toggle").addEventListener("click", toggleSidebar);
+  }
+  if ($("sidebar-backdrop")) {
+    $("sidebar-backdrop").addEventListener("click", () => {
+      $("sidebar").classList.remove("mobile-open");
+      $("sidebar-backdrop").classList.remove("open");
+    });
   }
 
   // Modals (Command Palette, References, Help)
@@ -8671,22 +11230,83 @@ const BioViz = (() => {
     if ($("ref-backdrop")) $("ref-backdrop").classList.remove("open");
     if ($("help-backdrop")) $("help-backdrop").classList.remove("open");
   }
+  let cmdActiveIdx = 0;
+  let cmdEntries = [];
+
+  function cmdHighlight(text, query) {
+    if (!query) return esc(text);
+    const i = text.toLowerCase().indexOf(query);
+    if (i < 0) return esc(text);
+    return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + query.length)) + "</mark>" + esc(text.slice(i + query.length));
+  }
+
+  function setCmdActive(idx) {
+    if (!cmdEntries.length) return;
+    cmdActiveIdx = Math.max(0, Math.min(cmdEntries.length - 1, idx));
+    document.querySelectorAll("#cmd-list .cmd-item").forEach((b) => {
+      b.classList.toggle("active", Number(b.dataset.idx) === cmdActiveIdx);
+    });
+    const active = document.querySelector("#cmd-list .cmd-item.active");
+    if (active) active.scrollIntoView({ block: "nearest" });
+  }
+
   function renderCmdList(q) {
     const query = q.trim().toLowerCase();
     const list = $("cmd-list");
     list.innerHTML = "";
+    cmdEntries = [];
+    const push = (category, title, sub, action) => {
+      if (query && !title.toLowerCase().includes(query) && !String(sub).toLowerCase().includes(query)) return;
+      cmdEntries.push({ category, title, sub, action });
+    };
     Object.entries(MOD_META).forEach(([id, [title, sub]]) => {
-      if (query && !title.toLowerCase().includes(query) && !sub.toLowerCase().includes(query)) return;
+      push("Workspace", title, sub, () => { switchModule(id); closeCmdPalette(); });
+    });
+    // Courseware entries: algorithms, tracks, glossary terms and actions.
+    (window.HelixCourseIndex || []).forEach((entry) => {
+      const sub = String(entry.sub || "");
+      const category = sub.startsWith("Course") || sub.startsWith("Track unit")
+        ? "Course"
+        : sub.startsWith("Algorithm")
+          ? "Algorithms"
+          : sub.startsWith("Glossary")
+            ? "Glossary"
+            : "Actions";
+      push(category, entry.title, sub, () => { entry.action(); closeCmdPalette(); });
+    });
+    cmdEntries = cmdEntries.slice(0, 60);
+    if (!cmdEntries.length) {
+      list.innerHTML = `<div class="cmd-empty">No match for “${esc(q)}”. Try “Viterbi”, “BWT”, “track” or “PAE”.</div>`;
+      return;
+    }
+    cmdActiveIdx = 0;
+    let lastCat = "";
+    cmdEntries.forEach((entry, idx) => {
+      if (entry.category !== lastCat) {
+        lastCat = entry.category;
+        const head = document.createElement("div");
+        head.className = "cmd-group-label";
+        head.textContent = entry.category;
+        list.appendChild(head);
+      }
       const btn = document.createElement("button");
-      btn.className = "cmd-item";
-      btn.innerHTML = `<span><b>${esc(title)}</b></span><span class="cmd-item-sub">${esc(sub.slice(0, 48))}</span>`;
-      btn.addEventListener("click", () => { switchModule(id); closeCmdPalette(); });
+      btn.type = "button";
+      btn.className = "cmd-item" + (idx === 0 ? " active" : "");
+      btn.dataset.idx = String(idx);
+      btn.innerHTML = `<span><b>${cmdHighlight(entry.title, query)}</b></span><span class="cmd-item-sub">${esc(String(entry.sub || "").slice(0, 52))}</span>`;
+      btn.addEventListener("click", entry.action);
+      btn.addEventListener("mousemove", () => setCmdActive(idx));
       list.appendChild(btn);
     });
   }
   $("btn-open-cmd").addEventListener("click", openCmdPalette);
   $("cmd-backdrop").addEventListener("click", (e) => { if (e.target === $("cmd-backdrop")) closeCmdPalette(); });
   $("cmd-input").addEventListener("input", (e) => renderCmdList(e.target.value));
+  $("cmd-input").addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setCmdActive(cmdActiveIdx + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setCmdActive(cmdActiveIdx - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); const entry = cmdEntries[cmdActiveIdx]; if (entry) entry.action(); }
+  });
 
   if ($("btn-open-refs")) $("btn-open-refs").addEventListener("click", () => $("ref-backdrop").classList.add("open"));
   if ($("btn-close-refs")) $("btn-close-refs").addEventListener("click", () => $("ref-backdrop").classList.remove("open"));
@@ -9273,6 +11893,7 @@ const BioViz = (() => {
     viewer3d.style = $("cx-style").value; viewer3d.colorMode = $("cx-color").value;
     viewer3d.setStructure(d);
     $("cx-struct-meta").textContent = `${d.title || "Structure"} | ${d.residue_count} res | ${d.atom_count} atoms`;
+    window.__hfSelectResidue = (resseq, chain) => logCx(viewer3d.runCommand(`select :${chain && chain !== "A" ? chain + "/" : ""}${resseq}`));
     BioViz.renderRamachandran($("cx-rama-viz"), d.ramachandran || []);
     BioViz.renderHeatmap($("cx-cmap-viz"), d.contact_map || [], "CA Contact Map (Å)", true);
     const chips = (d.backbone || []).slice(0, 140).map((b) => `<span class="aa-chip ss-${b.ss}" title="${b.chain}:${b.resname}${b.resseq} pLDDT=${b.bfactor}">${b.aa}</span>`).join("");

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="HelixForge v1 — interactive bioinformatics course platform">
+  <rect width="1200" height="630" fill="#FAF9F4"/>
+  <rect x="0" y="0" width="1200" height="10" fill="#1D4E4E"/>
+  <text x="80" y="150" font-family="Georgia, 'Times New Roman', serif" font-size="72" fill="#1C2321" font-weight="700">HelixForge v1</text>
+  <text x="80" y="214" font-family="Helvetica, Arial, sans-serif" font-size="30" fill="#4B5450">Interactive bioinformatics, structural biology and algorithms</text>
+  <text x="80" y="262" font-family="Helvetica, Arial, sans-serif" font-size="26" fill="#2A6F6F">15 modules · 50+ algorithms · course tracks and lab reports</text>
+  <g transform="translate(80 320)">
+    <rect x="0" y="0" width="300" height="76" rx="10" fill="#FFFFFF" stroke="#DDD8CC"/>
+    <text x="20" y="32" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#2A6F6F" font-weight="700">No install</text>
+    <text x="20" y="58" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#4B5450">Runs fully in your browser</text>
+    <rect x="322" y="0" width="300" height="76" rx="10" fill="#FFFFFF" stroke="#DDD8CC"/>
+    <text x="342" y="32" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#B45A28" font-weight="700">Course ready</text>
+    <text x="342" y="58" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#4B5450">Tracks, challenges, labs</text>
+    <rect x="644" y="0" width="330" height="76" rx="10" fill="#FFFFFF" stroke="#DDD8CC"/>
+    <text x="664" y="32" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#144A47" font-weight="700">Open source</text>
+    <text x="664" y="58" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#4B5450">MIT license · Python + pure JS</text>
+  </g>
+  <g transform="translate(1075 120)" stroke-linecap="round" fill="none">
+    <path d="M0 0c60 60-60 100 0 160s-60 100 0 160" stroke="#1D4E4E" stroke-width="10"/>
+    <path d="M90 0c-60 60 60 100 0 160s60 100 0 160" stroke="#C1652F" stroke-width="10"/>
+  </g>
+  <text x="80" y="590" font-family="Helvetica, Arial, sans-serif" font-size="20" fill="#8B8D89">https://alphalite07.github.io/Helixforge/</text>
+</svg>

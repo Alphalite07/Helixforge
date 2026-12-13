@@ -1,0 +1,75 @@
+name: Deploy GitHub Pages Live Demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test, build standalone bundle, publish artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run engine unit tests
+        run: python -u -m unittest tests.test_helixforge.TestBioEngines -v
+
+      - name: Run API unit tests
+        run: python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
+
+      - name: Rebuild standalone HTML bundle
+        run: python scripts/build_standalone.py
+
+      - name: Prepare publish directory
+        run: |
+          mkdir -p _site/static
+          cp helixforge-standalone.html _site/index.html
+          touch _site/.nojekyll
+          if [ -f static/favicon.svg ]; then cp static/favicon.svg _site/static/favicon.svg; fi
+          # Social preview must be a PNG at the site root (LinkedIn/X/Slack ignore SVG).
+          if [ -f static/og-image.png ]; then cp static/og-image.png _site/og-image.png; fi
+          if [ -f static/og-image.svg ]; then cp static/og-image.svg _site/static/og-image.svg; fi
+          cat > _site/README.txt <<'EOF'
+          HelixForge v1 Live Demo
+          Zero-install, pure client-side build. Open index.html directly for offline study.
+          https://github.com/Alphalite07/Helixforge
+          EOF
+          ls -la _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4

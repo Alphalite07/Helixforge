@@ -757,6 +757,11 @@
       const alpha = +(p.alpha ?? 0.9), beta = +(p.beta ?? 0.05), delta = +(p.delta ?? 0.025), gamma = +(p.gamma ?? 0.6);
       rhs = (_, st) => { const x = Math.max(0, st[0]), z = Math.max(0, st[1]); return [alpha * x - beta * x * z, delta * x * z - gamma * z]; };
       extra = { equilibrium_prey: roundN(gamma / delta, 2), equilibrium_predator: roundN(alpha / beta, 2) };
+    } else if (model === "genetic_toggle_switch") {
+      species = ["Repressor_U", "Repressor_V"]; y = [+(p.u0 ?? 0.2), +(p.v0 ?? 5.5)];
+      const alpha1 = +(p.alpha1 ?? 6), alpha2 = +(p.alpha2 ?? 6), hill = +(p.hill_n ?? 3);
+      rhs = (_, st) => { const u = Math.max(0, st[0]), v = Math.max(0, st[1]); return [alpha1 / (1 + Math.pow(v, hill)) - u, alpha2 / (1 + Math.pow(u, hill)) - v]; };
+      extra = { alpha1, alpha2, hill_n: hill, bistable: true, fixed_points: [{ u: roundN(alpha1, 2), v: 0, type: "stable (U high / V low)" }, { u: 0, v: roundN(alpha2, 2), type: "stable (U low / V high)" }, { u: 1, v: 1, type: "unstable saddle (separatrix)" }] };
     } else {
       species = ["LacI", "TetR", "cI"]; y = [2, 0.5, 0.2, 1, 0.2, 0.2];
       const alpha = +(p.alpha ?? 25), alpha0 = 0.02, beta = +(p.beta ?? 0.4), n = +(p.hill_n ?? 2.5);
@@ -1295,7 +1300,7 @@
   async function handle(url, b = {}) {
     switch (url) {
       case "/api/health":
-        return { service: "HelixForge Standalone — Pure Client-Side Workbench", version: "1.2", modules: ["alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc", "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms", "inverse_folding", "molecular_dynamics", "genomics", "scrnaseq_pca", "volcano_de", "ngs_variants", "gwas", "chipseq", "fba_metabolism", "ode_rk4", "aho_corasick", "pathfinding", "phylogenetics", "rna_folding", "assembly", "bwt", "popgen", "cheminformatics"] };
+        return { service: "HelixForge Standalone — Pure Client-Side Workbench", version: "1.0.0", modules: ["alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc", "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms", "inverse_folding", "molecular_dynamics", "genomics", "scrnaseq_pca", "volcano_de", "ngs_variants", "gwas", "chipseq", "fba_metabolism", "ode_rk4", "aho_corasick", "pathfinding", "phylogenetics", "rna_folding", "assembly", "bwt", "popgen", "cheminformatics"] };
       case "/api/samples": {
         const s = getSampleStructures();
         return { structures: Object.entries(s).map(([id, v]) => ({ id, name: v.name, source: v.source })), hmm_presets: HMM_PRESETS };
@@ -1418,6 +1423,12 @@
         return solveFbaCentralCarbon(+(b.glucose_max ?? 10), +(b.oxygen_max ?? 20));
       case "/api/systems/ode":
         return simulateOdeRk4(b.model ?? "repressilator", +(b.t_max ?? 40), b.params);
+      case "/api/systems/phaseplane":
+        return HF.phasePlane(b.model ?? "genetic_toggle_switch", +(b.grid ?? 21), b.x_max ?? null, b.y_max ?? null, b.params ?? {});
+      case "/api/align/matrix":
+        return HF.substitutionMatrixExplorer(b.matrix ?? "blosum62");
+      case "/api/blast/stats":
+        return HF.karlinAltschulStats(+(b.raw_score ?? 50), +(b.query_length ?? 100), +(b.db_length ?? 5000000), b.program ?? "blastp", +(b.evalue_cutoff ?? 10));
       case "/api/design/inverse_fold":
         return inverseFoldingDesign(b.target_ss ?? "CCHHHHHHHHHCCCCEEEEECCCCEEEEECCCC", +(b.steps ?? 1000));
       case "/api/design/md":

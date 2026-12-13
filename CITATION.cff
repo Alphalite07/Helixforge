@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use HelixForge in teaching, coursework or research, please cite it as below."
+title: "HelixForge: an interactive course platform for bioinformatics, structural biology, systems biology and computational algorithms"
+version: 1.0.0
+date-released: 2026-12-13
+license: MIT
+type: software
+repository-code: "https://github.com/Alphalite07/Helixforge"
+url: "https://alphalite07.github.io/Helixforge/"
+abstract: >-
+  HelixForge is a zero-install, browser-based teaching and analysis workbench for
+  bioinformatics, structural biology, systems biology and computational algorithms.
+  It contains fifteen modules with more than fifty algorithms, including pairwise and
+  multiple sequence alignment, BLAST with Karlin-Altschul statistics, hidden Markov
+  models, Gibbs motif sampling, Monte Carlo and Markov chain Monte Carlo methods,
+  AlphaFold confidence metrics with Ramachandran and contact-map views, NGS variant
+  calling, GWAS, flux balance analysis, phase-plane analysis, phylogenetics, RNA
+  folding, Burrows-Wheeler indexing and graph algorithms. Each module includes
+  equations, references, step playback, practice challenges and an exportable lab
+  report. The same algorithms run in a Python backend and in a pure client-side
+  standalone bundle that works offline from a single HTML file.
+keywords:
+  - bioinformatics
+  - structural biology
+  - systems biology
+  - algorithms
+  - education
+  - courseware
+  - sequence alignment
+  - hidden Markov model
+  - Monte Carlo
+  - phylogenetics
+  - interactive visualization
+authors:
+  - name: "Alphalite07"
+preferred-citation:
+  type: software
+  title: "HelixForge v1"
+  year: 2026
+  version: 1.0.0
+  license: MIT
+  url: "https://alphalite07.github.io/Helixforge/"

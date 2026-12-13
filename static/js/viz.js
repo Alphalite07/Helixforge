@@ -27,6 +27,60 @@ const BioViz = (() => {
     while (el.firstChild) el.removeChild(el.firstChild);
   }
 
+  /* Theme parity: canvas charts repaint from live CSS tokens. */
+  const redrawRegistry = new Map();
+
+  function cssToken(name, fallback) {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function hexToRgb(hex) {
+    const h = String(hex || "").replace("#", "").trim();
+    if (h.length === 3) return [parseInt(h[0] + h[0], 16), parseInt(h[1] + h[1], 16), parseInt(h[2] + h[2], 16)];
+    if (h.length >= 6) return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    return [78, 154, 147];
+  }
+
+  function heatRamp() {
+    return [
+      hexToRgb(cssToken("--heat-lo", "#E6F0EE")),
+      hexToRgb(cssToken("--heat-mid", "#4E9A93")),
+      hexToRgb(cssToken("--heat-hi", "#144A47")),
+    ];
+  }
+
+  function rampColor(t, ramp) {
+    const x = Math.max(0, Math.min(1, t));
+    const [a, b, c] = ramp;
+    const lo = x < 0.5 ? a : b;
+    const hi = x < 0.5 ? b : c;
+    const k = x < 0.5 ? x * 2 : (x - 0.5) * 2;
+    return [
+      Math.round(lo[0] + (hi[0] - lo[0]) * k),
+      Math.round(lo[1] + (hi[1] - lo[1]) * k),
+      Math.round(lo[2] + (hi[2] - lo[2]) * k),
+    ];
+  }
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("hf:theme", () => {
+      redrawRegistry.forEach((fn, el) => {
+        if (!el || !el.isConnected) {
+          redrawRegistry.delete(el);
+          return;
+        }
+        try {
+          fn();
+        } catch (_) {}
+      });
+    });
+  }
+
   function escSvg(s) {
     return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
@@ -419,7 +473,7 @@ const BioViz = (() => {
     }
     if (opts.refY !== undefined) {
       const ry = sy(opts.refY);
-      html += `<line x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}" stroke="#C1652F" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+      html += `<line x1="${pad.l}" y1="${ry}" x2="${w - pad.r}" y2="${ry}" stroke="var(--rust)" stroke-dasharray="4 3" stroke-width="1.3"/>`;
     }
     html += `<line x1="${pad.l}" y1="${h - pad.b}" x2="${w - pad.r}" y2="${h - pad.b}" stroke="var(--plot-axis)"/>`;
     html += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${h - pad.b}" stroke="var(--plot-axis)"/>`;
@@ -505,18 +559,21 @@ const BioViz = (() => {
     canvas.width = sizeW; canvas.height = sizeH;
     canvas.style.cssText = `border-radius:6px;border:1px solid var(--line);cursor:${onClickCell ? "crosshair" : "default"};display:block;`;
     const ctx = canvas.getContext("2d");
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < m; j++) {
-        let t = (matrix[i][j] - minV) / span;
-        if (reverseColor) t = 1 - t;
-        // Paper-wash (#E7F0EF) -> Teal (#2A6F6F) -> Deep Forest (#1D4E4E) vs Rust (#C1652F)
-        const r = Math.round(231 + (29 - 231) * t);
-        const g = Math.round(240 + (78 - 240) * t);
-        const b = Math.round(239 + (78 - 239) * t);
-        ctx.fillStyle = `rgb(${r},${g},${b})`;
-        ctx.fillRect(j * cw, i * ch, Math.ceil(cw), Math.ceil(ch));
+
+    const paint = () => {
+      const ramp = heatRamp();
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < m; j++) {
+          let t = (matrix[i][j] - minV) / span;
+          if (reverseColor) t = 1 - t;
+          const [r, g, b] = rampColor(t, ramp);
+          ctx.fillStyle = `rgb(${r},${g},${b})`;
+          ctx.fillRect(j * cw, i * ch, Math.ceil(cw), Math.ceil(ch));
+        }
       }
-    }
+    };
+    paint();
+    redrawRegistry.set(container, paint);
     clearEl(container);
     const title = document.createElement("div");
     title.style.cssText = "font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;font-family:var(--mono);";
@@ -565,7 +622,7 @@ const BioViz = (() => {
     svg += `<rect x="${pad.l}" y="${pad.t}" width="${iw}" height="${ih}" fill="var(--plot-surface)" stroke="var(--line)"/>`;
     if (opts.circleUnit) {
       const cx = sx(0), cy = sy(0), rx = Math.abs(sx(1) - sx(0)), ry = Math.abs(sy(0) - sy(1));
-      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="#2A6F6F" stroke-width="1.6"/>`;
+      svg += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="var(--teal)" stroke-width="1.6"/>`;
     }
     if (opts.vLines) {
       for (const vx of opts.vLines) {
@@ -602,7 +659,7 @@ const BioViz = (() => {
     if (tour && tour.length > 1) {
       for (let i = 0; i < tour.length; i++) {
         const a = cities[tour[i]], b = cities[tour[(i + 1) % tour.length]];
-        svg += `<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="#2A6F6F" stroke-width="1.9"/>`;
+        svg += `<line x1="${sx(a[0]).toFixed(1)}" y1="${sy(a[1]).toFixed(1)}" x2="${sx(b[0]).toFixed(1)}" y2="${sy(b[1]).toFixed(1)}" stroke="var(--teal)" stroke-width="1.9"/>`;
       }
     }
     cities.forEach((c, idx) => {
@@ -629,12 +686,18 @@ const BioViz = (() => {
     canvas.width = size; canvas.height = size;
     canvas.style.cssText = "border-radius:6px;border:1px solid var(--line);display:block;";
     const ctx = canvas.getContext("2d");
-    for (let i = 0; i < L; i++) {
-      for (let j = 0; j < L; j++) {
-        ctx.fillStyle = grid[i][j] === 1 ? "#2A6F6F" : "#C1652F";
-        ctx.fillRect(j * cell, i * cell, Math.ceil(cell), Math.ceil(cell));
+    const paint = () => {
+      const up = cssToken("--teal", "#1F6B67");
+      const down = cssToken("--rust", "#B45A28");
+      for (let i = 0; i < L; i++) {
+        for (let j = 0; j < L; j++) {
+          ctx.fillStyle = grid[i][j] === 1 ? up : down;
+          ctx.fillRect(j * cell, i * cell, Math.ceil(cell), Math.ceil(cell));
+        }
       }
-    }
+    };
+    paint();
+    redrawRegistry.set(container, paint);
     clearEl(container);
     container.appendChild(canvas);
   }
@@ -680,7 +743,7 @@ const BioViz = (() => {
 
     let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-height:${h}px">`;
     for (const [i, j] of contacts) {
-      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="#D99B26" stroke-width="2" stroke-dasharray="4 3"/>`;
+      svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[j][0])}" y2="${py(coords[j][1])}" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
     for (let i = 0; i < coords.length - 1; i++) {
       svg += `<line x1="${px(coords[i][0])}" y1="${py(coords[i][1])}" x2="${px(coords[i + 1][0])}" y2="${py(coords[i + 1][1])}" stroke="var(--muted)" stroke-width="3"/>`;
@@ -705,14 +768,22 @@ const BioViz = (() => {
     svg += `<rect x="${sx(-165)}" y="${sy(170)}" width="${sx(-85) - sx(-165)}" height="${sy(90) - sy(170)}" fill="rgba(217,155,38,0.16)" rx="6"/>`;
     svg += `<line x1="${sx(0)}" y1="${pad}" x2="${sx(0)}" y2="${size - pad}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
     svg += `<line x1="${pad}" y1="${sy(0)}" x2="${size - pad}" y2="${sy(0)}" stroke="var(--line)" stroke-dasharray="3 3"/>`;
-    for (const p of points) {
+    points.forEach((p, idx) => {
       const col = p.ss === "H" ? "#C1652F" : (p.ss === "E" ? "#D99B26" : "#2A6F6F");
-      svg += `<circle cx="${sx(p.phi).toFixed(1)}" cy="${sy(p.psi).toFixed(1)}" r="3.3" fill="${col}"><title>${escSvg(p.resname)}${p.resseq} (${p.phi}, ${p.psi})</title></circle>`;
-    }
+      svg += `<circle cx="${sx(p.phi).toFixed(1)}" cy="${sy(p.psi).toFixed(1)}" r="3.3" fill="${col}" data-rama="${idx}" style="cursor:pointer"><title>${escSvg(p.resname)}${p.resseq} (${p.phi}, ${p.psi}) — click to highlight in 3D</title></circle>`;
+    });
     svg += `<text x="${size / 2}" y="${size - 6}" fill="var(--plot-text)" font-size="10" text-anchor="middle">Phi (&phi;)</text>`;
     svg += `<text x="11" y="${size / 2}" fill="var(--plot-text)" font-size="10" text-anchor="middle" transform="rotate(-90 11 ${size / 2})">Psi (&psi;)</text>`;
     svg += `</svg>`;
     container.innerHTML = svg;
+    container.querySelectorAll("circle[data-rama]").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        const pt = points[Number(dot.dataset.rama)];
+        if (!pt) return;
+        if (typeof window.__hfSelectResidue === "function") window.__hfSelectResidue(pt.resseq, pt.chain);
+        window.dispatchEvent(new CustomEvent("hf:residue", { detail: pt }));
+      });
+    });
   }
 
   /* 11. Virtual Agarose Gel (Authentic UV Transilluminator) */
@@ -797,7 +868,7 @@ const BioViz = (() => {
       const a = (2 * Math.PI * i) / Math.max(n, 1);
       pos.set(nd, { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) });
     });
-    let svg = `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:${h}px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2A6F6F"/></marker></defs>`;
+    let svg = `<svg width="100%" viewBox="0 0 ${w} ${h}" style="max-height:${h}px"><defs><marker id="arrow" viewBox="0 0 10 10" refX="14" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--teal)"/></marker></defs>`;
     for (const e of edges) {
       const p1 = pos.get(e.from), p2 = pos.get(e.to);
       if (!p1 || !p2) continue;
@@ -934,7 +1005,7 @@ const BioViz = (() => {
     });
     if (opts.refX !== undefined && opts.refX >= minX && opts.refX <= maxX) {
       const rx = padL + ((opts.refX - minX) / spanX) * innerW;
-      svg += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + innerH}" stroke="#C1652F" stroke-width="2" stroke-dasharray="4 3"/>`;
+      svg += `<line x1="${rx.toFixed(1)}" y1="${padT}" x2="${rx.toFixed(1)}" y2="${padT + innerH}" stroke="var(--rust)" stroke-width="2" stroke-dasharray="4 3"/>`;
     }
     svg += `<text x="${padL}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5">${minX.toFixed(2)}</text>`;
     svg += `<text x="${w - padR}" y="${h - 10}" fill="var(--plot-text)" font-family="var(--mono)" font-size="9.5" text-anchor="end">${maxX.toFixed(2)}</text>`;

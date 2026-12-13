@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-tests:
+    name: Python ${{ matrix.python-version }} unit tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Engine tests
+        run: python -u -m unittest tests.test_helixforge.TestBioEngines -v
+
+      - name: API tests
+        run: python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
+
+  js-verification:
+    name: JavaScript syntax and standalone smoke check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check all frontend modules
+        run: |
+          for f in standalone/engine_core.js standalone/engine_bio2.js \
+                   static/js/viz.js static/js/hmm_workbench.js static/js/course.js static/js/app.js; do
+            echo "node --check $f"
+            node --check "$f"
+          done
+
+      - name: Rebuild the standalone bundle and verify markers
+        run: |
+          python scripts/build_standalone.py
+          python - <<'PY'
+          from pathlib import Path
+
+          html = Path("helixforge-standalone.html").read_text(encoding="utf-8")
+          required = [
+              "HelixForge",
+              "mod-course",
+              "course.js",
+              "HelixCourseIndex",
+              "Substitution Matrix Explorer",
+              "Karlin",
+              "Phase Plane",
+              "helixforge-standalone",
+          ]
+          # The build inlines scripts, so source filenames become HTML comments.
+          missing = [m for m in required if m not in html]
+          assert not missing, f"Standalone bundle is missing: {missing}"
+          assert '<script src="/static/js/' not in html, "Standalone build still references external scripts"
+          assert "/static/css/styles.css" not in html, "Standalone build still references external CSS"
+          print(f"Standalone bundle OK ({len(html):,} characters)")
+          PY
+
+      - name: Check that the built bundle is committed and current
+        run: |
+          python scripts/build_standalone.py
+          git diff --exit-code -- helixforge-standalone.html
