@@ -11,7 +11,7 @@ tags:
   - open courseware
 authors:
   - name: Alphalite07
-    orcid: 0000-0000-0000-0000
+    orcid: 0009-0009-1770-7700
     corresponding: true
     affiliation: 1
 affiliations:
