@@ -81,7 +81,7 @@ def main() -> int:
     for token in ("TODO", "TBD", "your-org", "example.com", "XXX", "[your"):
         if token in citation:
             errors.append(f"CITATION.cff contains placeholder token: {token!r}")
-    for required in ("cff-version:", "version: 1.0.0", "license: MIT", "abstract:", "keywords:", "authors:"):
+    for required in ("cff-version:", "version: 1.2.0", "license: MIT", "abstract:", "keywords:", "authors:"):
         if required not in citation:
             errors.append(f"CITATION.cff missing: {required}")
 

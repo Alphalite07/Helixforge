@@ -339,7 +339,14 @@
           <span class="badge badge-neutral">${pct.toFixed(0)}%</span>
         </div>
         <div class="progress-track"><div class="progress-fill" style="width:${pct.toFixed(1)}%"></div></div>
-        <div class="course-progress-note">Progress is stored in this browser only. <button class="link-btn" id="course-reset">Reset progress</button></div>
+        <div class="course-progress-note">
+          Progress is stored locally in this browser.
+          <button class="link-btn" id="course-export-md">Export Portfolio (MD)</button> ·
+          <button class="link-btn" id="course-export-json">Export Progress (JSON)</button> ·
+          <button class="link-btn" id="course-import-json">Import Progress (JSON)</button> ·
+          <button class="link-btn" id="course-reset">Reset progress</button>
+          <input type="file" id="course-import-file" accept=".json,application/json" style="display:none" />
+        </div>
       </div>` +
       TRACKS.map((track, ti) => {
         const tDone = track.units.filter((_, ui) => done[`${track.id}:${ui}`]).length;
@@ -426,10 +433,99 @@
         }, 180);
       });
     });
+    $("course-export-md")?.addEventListener("click", exportCoursePortfolioMarkdown);
+    $("course-export-json")?.addEventListener("click", exportCourseProgressJson);
+    $("course-import-json")?.addEventListener("click", () => $("course-import-file")?.click());
+    $("course-import-file")?.addEventListener("change", (ev) => {
+      const f = ev.target.files?.[0];
+      if (f) importCourseProgressJson(f);
+      ev.target.value = "";
+    });
     $("course-reset")?.addEventListener("click", () => {
       saveJSON(LS_DONE, {});
       renderCourseTracks();
     });
+  }
+
+  function exportCoursePortfolioMarkdown() {
+    const done = loadJSON(LS_DONE, {});
+    const chal = loadJSON(LS_CHAL, {});
+    const totalUnits = TRACKS.reduce((n, t) => n + t.units.length, 0);
+    const completedUnits = Object.values(done).filter(Boolean).length;
+    const chalKeys = Object.keys(CHALLENGES);
+    const passedChals = chalKeys.filter((k) => chal[k]?.pass).length;
+    const lines = [
+      "# HelixForge v1.2 — Student Course Portfolio",
+      "",
+      `- **Generated (UTC):** ${new Date().toISOString()}`,
+      `- **Engine Mode:** ${isStandalone() ? "Standalone Offline JS" : "Python / Tornado Server"}`,
+      `- **Course Units Completed:** ${completedUnits} / ${totalUnits} (${totalUnits ? Math.round((completedUnits / totalUnits) * 100) : 0}%)`,
+      `- **Practice Challenges Passed:** ${passedChals} / ${chalKeys.length}`,
+      "",
+      "## 1. Study Track Completion",
+      "",
+    ];
+    TRACKS.forEach((track) => {
+      lines.push(`### ${track.title}`);
+      track.units.forEach((u, ui) => {
+        const mark = done[`${track.id}:${ui}`] ? "x" : " ";
+        lines.push(`- [${mark}] **${u.title}** (\`${u.mod}\`, ~${u.minutes} min)`);
+      });
+      lines.push("");
+    });
+    lines.push("## 2. Practice Challenge Scores", "", "| Module | Challenge | Best Score | Status |", "|---|---|---|---|");
+    chalKeys.forEach((k) => {
+      const c = CHALLENGES[k];
+      const rec = chal[k];
+      const scoreStr = rec ? `${rec.points}/${rec.max}` : "Not attempted";
+      const statusStr = rec ? (rec.pass ? "Passed" : "In progress") : "—";
+      lines.push(`| \`${k}\` | ${c.title} | ${scoreStr} | ${statusStr} |`);
+    });
+    lines.push("");
+    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "helixforge-course-portfolio.md";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Course Portfolio exported as Markdown.");
+  }
+
+  function exportCourseProgressJson() {
+    const payload = {
+      schema: "helixforge.course.v1.2",
+      version: "1.2.0",
+      engine_mode: isStandalone() ? "standalone_js" : "python_tornado",
+      exported_at_utc: new Date().toISOString(),
+      done: loadJSON(LS_DONE, {}),
+      challenges: loadJSON(LS_CHAL, {}),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "helixforge-course-progress.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Course progress exported as JSON.");
+  }
+
+  function importCourseProgressJson(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || "{}"));
+        if (!data || typeof data !== "object" || (!data.done && !data.challenges)) {
+          throw new Error("Invalid HelixForge progress JSON.");
+        }
+        if (data.done && typeof data.done === "object") saveJSON(LS_DONE, data.done);
+        if (data.challenges && typeof data.challenges === "object") saveJSON(LS_CHAL, data.challenges);
+        renderCourseTracks();
+        toast("Course progress restored from JSON.");
+      } catch (e) {
+        toast(`Import failed: ${e.message}`);
+      }
+    };
+    reader.readAsText(file);
   }
 
   function openModule(modId) {
@@ -1410,8 +1506,8 @@
   function downloadJsonReport() {
     const rep = collectReport();
     const payload = {
-      schema: "helixforge.run.v1",
-      version: "1.0.0",
+      schema: "helixforge.run.v1.2",
+      version: "1.2.0",
       engine_mode: window.HelixForgeLocalEngine ? "standalone_js" : "python_tornado",
       exported_at_utc: new Date().toISOString(),
       ...rep,
@@ -2024,5 +2120,15 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  window.HelixCourse = { toast, openModule, openTab, downloadReport, downloadJsonReport, printReport, copyShareLink };
+  window.HelixCourse = {
+    toast,
+    openModule,
+    openTab,
+    downloadReport,
+    downloadJsonReport,
+    exportCoursePortfolioMarkdown,
+    exportCourseProgressJson,
+    printReport,
+    copyShareLink,
+  };
 })();

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430">
+  <defs>
+    <style>
+      .bg { fill: #FAF9F4; }
+      .card { fill: #FFFFFF; stroke: #C9C2B3; stroke-width: 1.4; rx: 10; }
+      .teal-card { fill: #E7F0EF; stroke: #2A6F6F; stroke-width: 1.6; rx: 10; }
+      .rust-card { fill: #FBEAE0; stroke: #C1652F; stroke-width: 1.6; rx: 10; }
+      .title { font-family: Georgia, serif; font-size: 18px; font-weight: 700; fill: #1C2321; }
+      .h2 { font-family: -apple-system, Inter, sans-serif; font-size: 13.5px; font-weight: 700; fill: #1D4E4E; }
+      .h2-rust { font-family: -apple-system, Inter, sans-serif; font-size: 13.5px; font-weight: 700; fill: #8F421A; }
+      .body { font-family: -apple-system, Inter, sans-serif; font-size: 11.5px; fill: #4B5450; }
+      .mono { font-family: monospace; font-size: 10.5px; fill: #1C2321; }
+      .arrow { stroke: #2A6F6F; stroke-width: 2; fill: none; }
+      .arrow-dashed { stroke: #C1652F; stroke-width: 1.8; stroke-dasharray: 5 4; fill: none; }
+    </style>
+    <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2A6F6F"/>
+    </marker>
+    <marker id="ah-rust" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#C1652F"/>
+    </marker>
+  </defs>
+  <rect class="bg" width="920" height="430" rx="12"/>
+  <text x="460" y="34" text-anchor="middle" class="title">HelixForge v1.2 — Dual-Engine Scientific &amp; Courseware Architecture</text>
+
+  <!-- Top Layer: Editorial UI & Courseware -->
+  <rect class="teal-card" x="36" y="54" width="848" height="92"/>
+  <text x="56" y="79" class="h2">Editorial Web Workbench &amp; Courseware Layer (static/)</text>
+  <text x="56" y="99" class="body">15 Scientific Workspaces  ·  Paper / Dark Theme  ·  SVG / 2× PNG Figure Export  ·  Markdown &amp; JSON Run Export</text>
+  <text x="56" y="118" class="body">4 Course Tracks  ·  14-Week Syllabus  ·  8 Graded Practice Challenges  ·  Step-by-Step Playback  ·  Deep-Link Sharing</text>
+  <text x="56" y="135" class="mono">index.html  +  styles.css  +  viz.js  +  hmm_workbench.js  +  course.js  +  app.js</text>
+
+  <!-- Arrows down to Dual Engines -->
+  <line x1="250" y1="146" x2="250" y2="184" class="arrow" marker-end="url(#ah)"/>
+  <line x1="670" y1="146" x2="670" y2="184" class="arrow" marker-end="url(#ah)"/>
+  <text x="262" y="170" class="mono">REST JSON (/api/*)</text>
+  <text x="682" y="170" class="mono">window.HelixForgeLocalEngine</text>
+
+  <!-- Left Engine: Python Backend -->
+  <rect class="card" x="36" y="188" width="400" height="122"/>
+  <text x="56" y="213" class="h2">Python Standard-Library Backend (engine/ + server.py)</text>
+  <text x="56" y="233" class="body">• 17 pure-stdlib modules (Alignment, BLAST, HMM, Gibbs, MC/REMC,</text>
+  <text x="66" y="249" class="body">AlphaFold 3, Kabsch 3D, NGS/GWAS, FBA, RK4, Phylo K2P, BWT, A*)</text>
+  <text x="56" y="268" class="body">• Installable CLI (helixforge) &amp; Python companion notebook</text>
+  <text x="56" y="287" class="mono">pip install -e .   |   python server.py   |   labs/*.ipynb</text>
+
+  <!-- Right Engine: Standalone JS -->
+  <rect class="card" x="484" y="188" width="400" height="122"/>
+  <text x="504" y="213" class="h2">Pure Client-Side Engine (standalone/ + Single-File HTML)</text>
+  <text x="504" y="233" class="body">• Full JavaScript mirror of all 50+ algorithms &amp; API routes</text>
+  <text x="504" y="251" class="body">• Zero installation: GitHub Pages Live Demo &amp; offline file:// HTML</text>
+  <text x="504" y="269" class="body">• Compiled automatically via scripts/build_standalone.py</text>
+  <text x="504" y="287" class="mono">engine_core.js + engine_bio2.js → helixforge-standalone.html</text>
+
+  <!-- Parity Bridge -->
+  <line x1="436" y1="248" x2="484" y2="248" class="arrow-dashed" marker-end="url(#ah-rust)"/>
+  <line x1="484" y1="248" x2="436" y2="248" class="arrow-dashed" marker-end="url(#ah-rust)"/>
+
+  <!-- Bottom Layer: Verification & Course Kit -->
+  <rect class="rust-card" x="36" y="334" width="848" height="74"/>
+  <text x="56" y="358" class="h2-rust">Continuous Scientific Verification &amp; Course Distribution (CI / Zenodo / JOSS)</text>
+  <text x="56" y="378" class="body">TestBioEngines  ·  TestHelixForgeAPI  ·  TestScientificValidation  ·  TestPythonJSParity (30 endpoints)</text>
+  <text x="56" y="396" class="body">scripts/verify_labs.py (INSTRUCTOR_KEY.md)  ·  scripts/audit_links.py  ·  Curated Datasets (data/)  ·  CITATION.cff &amp; .zenodo.json</text>
+
+  <line x1="250" y1="310" x2="250" y2="334" class="arrow-dashed" marker-end="url(#ah-rust)"/>
+  <line x1="670" y1="310" x2="670" y2="334" class="arrow-dashed" marker-end="url(#ah-rust)"/>
+</svg>

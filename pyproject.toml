@@ -4,16 +4,39 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "helixforge"
-version = "1.0.0"
-description = "Unified bioinformatics, structural biology, systems biology, and interactive algorithm workbench."
+version = "1.2.0"
+description = "Interactive dual-engine computational biology workbench and research course (15 modules, 50+ algorithms)."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
+authors = [
+    {name = "Alphalite07"}
+]
+keywords = ["bioinformatics", "computational-biology", "education", "hmm", "bwt", "monte-carlo", "structural-biology"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Education",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
 dependencies = [
     "tornado>=6.0",
 ]
+
+[project.scripts]
+helixforge = "server:main"
 
 [project.urls]
 Homepage = "https://alphalite07.github.io/Helixforge/"
 Repository = "https://github.com/Alphalite07/Helixforge"
 Documentation = "https://github.com/Alphalite07/Helixforge/blob/main/DOCS.md"
+Issues = "https://github.com/Alphalite07/Helixforge/issues"
+
+[tool.setuptools]
+packages = ["engine"]
+py-modules = ["server"]

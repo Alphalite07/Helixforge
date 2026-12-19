@@ -1,6 +1,6 @@
 # Lab 3 — Structure Prediction, AlphaFold Confidence & Ramachandran Analysis
 
-**Course:** HelixForge `v1` · **Track 3** · **Estimated time:** 90–120 minutes
+**Course:** HelixForge `v1.2` · **Track 3** · **Estimated time:** 90–120 minutes
 **Live Demo:** <https://alphalite07.github.io/Helixforge/>
 
 ## Learning objectives

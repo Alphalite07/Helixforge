@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use HelixForge in teaching, coursework or research, please cite it as below."
-title: "HelixForge: an interactive course platform for bioinformatics, structural biology, systems biology and computational algorithms"
-version: 1.0.0
-date-released: 2026-12-13
+title: "HelixForge: An Interactive Dual-Engine Computational Biology Workbench and Research Course"
+version: 1.2.0
+date-released: 2026-12-19
 license: MIT
 type: software
 repository-code: "https://github.com/Alphalite07/Helixforge"
@@ -35,8 +35,8 @@ authors:
   - name: "Alphalite07"
 preferred-citation:
   type: software
-  title: "HelixForge v1"
+  title: "HelixForge v1.2"
   year: 2026
-  version: 1.0.0
+  version: 1.2.0
   license: MIT
-  url: "https://alphalite07.github.io/Helixforge/"
+  url: "https://github.com/Alphalite07/Helixforge"

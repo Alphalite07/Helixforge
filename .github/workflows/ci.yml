@@ -36,6 +36,9 @@ jobs:
       - name: API tests
         run: python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
 
+      - name: Analytical scientific validation tests
+        run: python -u -m unittest tests.test_scientific_validation -v
+
       - name: Verify lab answer key and audit deep links
         run: |
           python scripts/verify_labs.py

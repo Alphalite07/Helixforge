@@ -1,6 +1,6 @@
 # Lab 4 — Omics, Phylogenetics & Systems Biology
 
-**Course:** HelixForge `v1` · **Track 4** · **Estimated time:** 120 minutes
+**Course:** HelixForge `v1.2` · **Track 4** · **Estimated time:** 120 minutes
 **Live Demo:** <https://alphalite07.github.io/Helixforge/>
 
 ## Learning objectives

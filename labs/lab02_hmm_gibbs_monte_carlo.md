@@ -1,6 +1,6 @@
 # Lab 2 — Hidden Markov Models, Gibbs Sampling & Monte Carlo
 
-**Course:** HelixForge `v1` · **Track 2** · **Estimated time:** 120–150 minutes
+**Course:** HelixForge `v1.2` · **Track 2** · **Estimated time:** 120–150 minutes
 **Live Demo:** <https://alphalite07.github.io/Helixforge/>
 
 ## Learning objectives

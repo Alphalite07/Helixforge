@@ -1,4 +1,4 @@
-# HelixForge Course Guide (`v1`)
+# HelixForge Course Guide (`v1.2`)
 
 This guide turns HelixForge into a one-semester course, a workshop series or a self-study plan. Every activity runs in the browser with no installation.
 

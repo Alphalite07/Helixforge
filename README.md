@@ -1,18 +1,19 @@
-# HelixForge `v1`
+# HelixForge `v1.2`
 
-**An interactive, classroom-ready course platform for bioinformatics, structural biology, systems biology and computational algorithms.**
+**An interactive, classroom-ready course platform and dual-engine research workbench for bioinformatics, structural biology, systems biology and computational algorithms.**
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-open%20in%20browser-2A6F6F)](https://alphalite07.github.io/Helixforge/)
 [![CI](https://github.com/Alphalite07/Helixforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Alphalite07/Helixforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C1652F)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v1-1D4E4E)](https://github.com/Alphalite07/Helixforge/releases)
+[![Version](https://img.shields.io/badge/version-v1.2-1D4E4E)](https://github.com/Alphalite07/Helixforge/releases)
 [![Zero Install](https://img.shields.io/badge/Zero--Install-Standalone%20HTML-D99B26)](helixforge-standalone.html)
+[![JOSS Draft](https://img.shields.io/badge/JOSS-paper%20ready-2A6F6F)](paper/paper.md)
 
 **[Try the Live Demo →](https://alphalite07.github.io/Helixforge/)** — nothing to install, everything runs in your browser.
 
 HelixForge is an editorial workbench in a warm **Paper / Dark** style. Every module has interactive visualizers, step-by-step arithmetic inspectors, the governing equations, primary literature references and both **biological and non-biological playgrounds**.
 
-For the full manual, equations, worked examples and the REST API, read **[DOCS.md](DOCS.md)**. For teaching material, read **[COURSE_GUIDE.md](COURSE_GUIDE.md)** and the four ready-to-assign worksheets in **[`labs/`](labs/)**.
+For the full manual, equations, worked examples and the REST API, read **[DOCS.md](DOCS.md)**. For university course delivery, read **[SYLLABUS.md](SYLLABUS.md)**, **[COURSE_GUIDE.md](COURSE_GUIDE.md)**, and the four ready-to-assign worksheets in **[`labs/`](labs/)**. For the software manuscript prepared for the Journal of Open Source Software, see **[`paper/paper.md`](paper/paper.md)**.
 
 ---
 
@@ -26,16 +27,17 @@ For the full manual, equations, worked examples and the REST API, read **[DOCS.m
 python scripts/build_standalone.py
 ```
 
-**Option C — Local Python server.**
+**Option C — Installable CLI or local Python server.**
 
 ```bash
 git clone https://github.com/Alphalite07/Helixforge.git
 cd Helixforge
-pip install -r requirements.txt
-python server.py
+pip install -e .
+helixforge --port 8765
+# Or run directly without installing: python server.py --port 8765
 ```
 
-Open `http://127.0.0.1:8765`. Set `HELIXFORGE_PORT` to change the port.
+Open `http://127.0.0.1:8765`. Use `helixforge --version` to verify your installed version (`HelixForge v1.2 (1.2.0)`), or set `HELIXFORGE_PORT`.
 
 ---
 
@@ -47,13 +49,14 @@ Open `http://127.0.0.1:8765`. Set `HELIXFORGE_PORT` to change the port.
 4. Use the **Playback** panel to play, pause and step through dynamic programming fills, Viterbi trellis rows, Gibbs iterations, stochastic trajectories, Ising sweeps and A* exploration.
 5. Hover any chart, tree, matrix or sequence logo and click **SVG** or **PNG** to export a publication-ready figure.
 6. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>Cmd</kbd>+<kbd>K</kbd>) to jump to any module, algorithm, track or glossary term, or to export a reproducible **JSON run bundle**. Press <kbd>?</kbd> for all shortcuts.
-7. Click **Export Lab Report** to download a Markdown report of the current module, inputs, metrics, equations and challenge score.
+7. Click **Export Lab Report** to download a Markdown report of the current module, or open **Course Tracks** to **Export Portfolio (MD)** / **Export & Import Progress (JSON)** across devices.
 
-Ready-to-run worksheets & datasets: [`labs/lab01_sequence_alignment_bwt.md`](labs/lab01_sequence_alignment_bwt.md), [`lab02_hmm_gibbs_monte_carlo.md`](labs/lab02_hmm_gibbs_monte_carlo.md), [`lab03_structure_alphafold_ramachandran.md`](labs/lab03_structure_alphafold_ramachandran.md), [`lab04_omics_phylogenetics_systems.md`](labs/lab04_omics_phylogenetics_systems.md), [`labs/helixforge_python_companion.ipynb`](labs/helixforge_python_companion.ipynb), and [`data/`](data/).
+Ready-to-run worksheets & datasets: [`SYLLABUS.md`](SYLLABUS.md), [`labs/lab01_sequence_alignment_bwt.md`](labs/lab01_sequence_alignment_bwt.md), [`lab02_hmm_gibbs_monte_carlo.md`](labs/lab02_hmm_gibbs_monte_carlo.md), [`lab03_structure_alphafold_ramachandran.md`](labs/lab03_structure_alphafold_ramachandran.md), [`lab04_omics_phylogenetics_systems.md`](labs/lab04_omics_phylogenetics_systems.md), [`labs/helixforge_python_companion.ipynb`](labs/helixforge_python_companion.ipynb), and [`data/`](data/).
 
 ## For Instructors
 
-- **[COURSE_GUIDE.md](COURSE_GUIDE.md)** gives a 14-week semester plan, track outcomes, assessment ideas and marking guidance.
+- **[SYLLABUS.md](SYLLABUS.md)** provides a turnkey 14-week university syllabus (learning outcomes, grading rubric, LMS access policy, and reproducibility guidelines).
+- **[COURSE_GUIDE.md](COURSE_GUIDE.md)** gives track breakdowns, assessment ideas and marking guidance.
 - **[`labs/INSTRUCTOR_KEY.md`](labs/INSTRUCTOR_KEY.md)** provides engine-verified numerical solutions for all four labs (checked automatically in CI via `scripts/verify_labs.py`).
 - **[`labs/`](labs/)** holds four assignable lab worksheets and a runnable Python companion notebook; **[`data/`](data/)** provides curated FASTA, FASTQ and CSV benchmark datasets.
 - **Share Link** in the header copies a deep link that restores the module, tab, preset and inputs. Paste it into slides, a syllabus or an LMS so students land on the exact demonstration.
@@ -96,11 +99,12 @@ Ready-to-run worksheets & datasets: [`labs/lab01_sequence_alignment_bwt.md`](lab
 python -u -m unittest tests.test_helixforge.TestBioEngines -v
 python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
 python -u -m unittest tests.test_parity -v
+python -u -m unittest tests.test_scientific_validation -v
 python scripts/verify_labs.py
 python scripts/audit_links.py --offline
 ```
 
-CI runs all Python engine tests, live API tests, **30-endpoint Python ↔ Standalone JS numerical parity tests**, lab answer-key verification, deep-link audits, JavaScript syntax checks, and standalone-bundle freshness checks on every push and pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
+CI runs all Python engine tests, live API tests, **30-endpoint Python ↔ Standalone JS numerical parity tests**, **analytical scientific validation tests** (metric axioms, HMM probability conservation, BWT lossless bijection, Karlin–Altschul scaling, Kabsch rigid-body invariance, FBA stoichiometry, Monte Carlo variance reduction/diffusion, and A* optimality), lab answer-key verification, deep-link audits, JavaScript syntax checks, and standalone-bundle freshness checks on every push and pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
@@ -108,13 +112,13 @@ CI runs all Python engine tests, live API tests, **30-endpoint Python ↔ Standa
 
 ```bibtex
 @software{helixforge2026,
-  title   = {HelixForge: an interactive course platform for bioinformatics, structural biology, systems biology and computational algorithms},
+  title   = {HelixForge: An Interactive Dual-Engine Computational Biology Workbench and Research Course},
   author  = {{Alphalite07}},
   year    = {2026},
-  version = {1.0.0},
+  version = {1.2.0},
   license = {MIT},
-  url     = {https://alphalite07.github.io/Helixforge/}
+  url     = {https://github.com/Alphalite07/Helixforge}
 }
 ```
 
-Machine-readable metadata: [`CITATION.cff`](CITATION.cff). Released under the [MIT License](LICENSE).
+Machine-readable citation and archive metadata: [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). JOSS manuscript: [`paper/paper.md`](paper/paper.md). Released under the [MIT License](LICENSE).

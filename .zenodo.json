@@ -1,0 +1,37 @@
+{
+  "title": "HelixForge: An Interactive Dual-Engine Computational Biology Workbench and Research Course",
+  "version": "1.2.0",
+  "upload_type": "software",
+  "license": "MIT",
+  "description": "HelixForge v1.2 is an interactive, zero-dependency, dual-engine (Python stdlib + offline standalone JavaScript) computational biology workbench and turnkey university course spanning 15 interactive modules and 50+ algorithms—covering sequence alignment, BWT/FM-Index, HMMs, Gibbs motif discovery, RNA MFE folding, De Bruijn assembly, protein 3D geometry and AlphaFold-style structural analysis, Markov/Monte Carlo/REMC/MCMC simulations, phylogenetics, single-cell omics, flux balance analysis, and computational drug discovery—verified by automated numerical parity and analytical scientific validation suites.",
+  "creators": [
+    {
+      "name": "Alphalite07",
+      "affiliation": "HelixForge Project"
+    }
+  ],
+  "keywords": [
+    "computational biology",
+    "bioinformatics",
+    "interactive education",
+    "sequence alignment",
+    "Burrows-Wheeler Transform",
+    "Hidden Markov Models",
+    "Gibbs sampling",
+    "Monte Carlo simulation",
+    "protein structure",
+    "phylogenetics",
+    "flux balance analysis",
+    "single-cell omics",
+    "Python",
+    "JavaScript"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/Alphalite07/Helixforge",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "access_right": "open"
+}

@@ -1300,7 +1300,7 @@
   async function handle(url, b = {}) {
     switch (url) {
       case "/api/health":
-        return { service: "HelixForge Standalone — Pure Client-Side Workbench", version: "1.0.0", modules: ["alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc", "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms", "inverse_folding", "molecular_dynamics", "genomics", "scrnaseq_pca", "volcano_de", "ngs_variants", "gwas", "chipseq", "fba_metabolism", "ode_rk4", "aho_corasick", "pathfinding", "phylogenetics", "rna_folding", "assembly", "bwt", "popgen", "cheminformatics"] };
+        return { service: "HelixForge Standalone — Pure Client-Side Workbench", version: "1.2.0", modules: ["alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc", "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms", "inverse_folding", "molecular_dynamics", "genomics", "scrnaseq_pca", "volcano_de", "ngs_variants", "gwas", "chipseq", "fba_metabolism", "ode_rk4", "aho_corasick", "pathfinding", "phylogenetics", "rna_folding", "assembly", "bwt", "popgen", "cheminformatics"] };
       case "/api/samples": {
         const s = getSampleStructures();
         return { structures: Object.entries(s).map(([id, v]) => ({ id, name: v.name, source: v.source })), hmm_presets: HMM_PRESETS };

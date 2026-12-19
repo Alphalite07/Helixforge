@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import sys
 import traceback
 from pathlib import Path
 from typing import Any, Callable
+
+__version__ = "1.2.0"
 
 import tornado.ioloop
 import tornado.web
@@ -158,7 +161,7 @@ class HealthHandler(BaseApiHandler):
     def get(self) -> None:
         self.send_ok({
             "service": "HelixForge — Bioinformatics & Algorithm Workbench",
-            "version": "1.0.0",
+            "version": __version__,
             "modules": [
                 "alignment", "msa", "blast", "hmm", "motif", "montecarlo", "sandbox_mc",
                 "alphafold3", "chimerax_3d", "matchmaker", "pockets_docking", "dms",
@@ -660,11 +663,20 @@ def make_app() -> tornado.web.Application:
     return tornado.web.Application(routes)
 
 
-def main() -> None:
-    port = int(os.environ.get("HELIXFORGE_PORT", os.environ.get("BIOOMNI_PORT", "8765")))
+def main(argv: list[str] | None = None) -> None:
+    default_port = int(os.environ.get("HELIXFORGE_PORT", os.environ.get("BIOOMNI_PORT", "8765")))
+    parser = argparse.ArgumentParser(
+        prog="helixforge",
+        description="HelixForge v1.2 — Interactive Computational Biology Workbench & Research Course.",
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="Bind address (default: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=default_port, help=f"TCP port (default: {default_port})")
+    parser.add_argument("--version", action="version", version=f"HelixForge v1.2 ({__version__})")
+    args = parser.parse_args(argv)
+
     app = make_app()
-    app.listen(port, address="127.0.0.1")
-    print(f"HelixForge running at http://127.0.0.1:{port}", flush=True)
+    app.listen(args.port, address=args.host)
+    print(f"HelixForge v1.2 ({__version__}) running at http://{args.host}:{args.port}", flush=True)
     tornado.ioloop.IOLoop.current().start()
 
 

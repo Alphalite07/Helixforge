@@ -1,4 +1,4 @@
-# HelixForge Instructor Solutions & Grading Key (`v1`)
+# HelixForge Instructor Solutions & Grading Key (`v1.2`)
 
 This reference key accompanies the four assignable lab worksheets in [`labs/`](.) and [`COURSE_GUIDE.md`](../COURSE_GUIDE.md). Every numerical value below is automatically verified against the Python engine on every push via [`scripts/verify_labs.py`](../scripts/verify_labs.py).
 
