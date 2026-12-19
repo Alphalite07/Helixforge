@@ -699,6 +699,100 @@
         };
       },
     },
+    "mod-mc": {
+      title: "Challenge 7 — MCMC diagnostics and stochastic bursting",
+      brief:
+        "A researcher runs 4 parallel MCMC chains and an exact Gillespie Telegraph gene-expression simulation. Interpret the convergence and bursting diagnostics accurately.",
+      fields: [
+        {
+          key: "rhat",
+          label: "Split-chain Gelman–Rubin R-hat = 1.24 across 4 chains means:",
+          type: "choice",
+          choices: [
+            "The chains have converged cleanly to the stationary posterior",
+            "The chains have NOT converged; between-chain variance still exceeds within-chain variance",
+            "The effective sample size is guaranteed to exceed 1000",
+          ],
+        },
+        {
+          key: "ess",
+          label: "High lag-k autocorrelation ρ(k) in an MCMC trace causes Geyer's ESS to:",
+          type: "choice",
+          choices: [
+            "Increase above the raw sample count N",
+            "Decrease below the raw sample count N because consecutive draws are redundant",
+            "Stay fixed at N / 2 regardless of mixing",
+          ],
+        },
+        {
+          key: "fano",
+          label: "An mRNA Fano factor (σ² / μ) of 4.5 in the Telegraph circuit indicates:",
+          type: "choice",
+          choices: [
+            "Super-Poissonian transcriptional bursting driven by promoter ON/OFF switching",
+            "Sub-Poissonian noise suppression below a pure birth–death process",
+            "Exact deterministic steady-state kinetics",
+          ],
+        },
+      ],
+      hints: [
+        "Split-chain R-hat compares between-chain variance B against within-chain variance W; convergence requires R-hat < 1.05.",
+        "Geyer's ESS divides M·N by τ_int = 1 + 2·Σρ_k; strong autocorrelation inflates τ_int.",
+        "A pure Poisson birth–death process has Fano factor σ²/μ = 1; promoter telegraph switching adds variance so σ²/μ > 1.",
+      ],
+      explain:
+        "R-hat < 1.05 verifies multi-chain stationarity, ESS = MN / (1 + 2Σρ_k) discounts autocorrelated draws, and Fano = σ²/μ > 1 quantifies transcriptional bursting.",
+      check(v) {
+        const answers = {
+          rhat: "The chains have NOT converged; between-chain variance still exceeds within-chain variance",
+          ess: "Decrease below the raw sample count N because consecutive draws are redundant",
+          fano: "Super-Poissonian transcriptional bursting driven by promoter ON/OFF switching",
+        };
+        let points = 0;
+        Object.entries(answers).forEach(([k, truth]) => {
+          if (same(v[k], truth)) points++;
+        });
+        return {
+          points,
+          max: 3,
+          pass: points === 3,
+          detail:
+            "R-hat = 1.24 (> 1.05) flags non-convergence; high autocorrelation reduces ESS; Fano = 4.5 (> 1) indicates super-Poissonian bursting. " +
+            `Score ${points}/3.`,
+        };
+      },
+    },
+    "mod-systems": {
+      title: "Challenge 8 — Flux Balance Analysis (FBA) stoichiometry",
+      brief:
+        "Under steady-state stoichiometry S·v = 0 with Max Glucose Uptake = 10 mmol/gDW/h, predict the ATP yield per glucose in anaerobic fermentation (O₂ = 0) and the total ATP flux when O₂ = 20.",
+      fields: [
+        { key: "anaerobic_atp_per_glc", label: "Anaerobic ATP yield per glucose (O₂ = 0)", placeholder: "2" },
+        { key: "aerobic_atp_flux", label: "Total ATP flux at Glucose = 10, O₂ = 20 (within ±2)", placeholder: "126.7" },
+      ],
+      hints: [
+        "Without oxygen, oxidative phosphorylation cannot run; glycolysis yields 2 net ATP per glucose and secretes lactate.",
+        "With Glucose = 10 and O₂ = 20, oxygen limits respiration to 20/6 = 3.333 mmol/gDW/h glucose aerobically, while the remaining glucose ferments anaerobically.",
+        "Run FBA with O₂ = 0 and O₂ = 20 in the left panel to verify both regimes.",
+      ],
+      explain:
+        "Aerobic respiration yields ~34 ATP/glucose (6 O₂ per glucose) whereas anaerobic glycolysis yields 2 ATP/glucose. When O₂ = 20 and Glucose = 10, 3.333 glucose respire (~113.3 ATP) and 6.667 ferment (~13.3 ATP) for ~126.7 total ATP flux.",
+      async check(v) {
+        const ana = await post("/api/systems/fba", { glucose_max: 10, oxygen_max: 0 });
+        const aer = await post("/api/systems/fba", { glucose_max: 10, oxygen_max: 20 });
+        const ok1 = Math.abs(Number(v.anaerobic_atp_per_glc) - Number(ana.atp_per_glucose)) <= 0.15;
+        const ok2 = Math.abs(Number(v.aerobic_atp_flux) - Number(aer.atp_flux)) <= 2.0;
+        const points = (ok1 ? 1 : 0) + (ok2 ? 1 : 0);
+        return {
+          points,
+          max: 2,
+          pass: points === 2,
+          detail:
+            `Anaerobic ATP/glucose = <b>${ana.atp_per_glucose}</b> (${ok1 ? "correct" : "differs"}); ` +
+            `Total ATP flux at Glc=10, O₂=20 = <b>${aer.atp_flux}</b> (${ok2 ? "correct" : "differs"}).`,
+        };
+      },
+    },
   };
 
   function challengeScoreStore() {
@@ -1313,6 +1407,130 @@
     toast("Lab report downloaded as Markdown.");
   }
 
+  function downloadJsonReport() {
+    const rep = collectReport();
+    const payload = {
+      schema: "helixforge.run.v1",
+      version: "1.0.0",
+      engine_mode: window.HelixForgeLocalEngine ? "standalone_js" : "python_tornado",
+      exported_at_utc: new Date().toISOString(),
+      ...rep,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `helixforge-run-${rep.mod.replace("mod-", "")}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Reproducible run bundle downloaded as JSON.");
+  }
+
+  function resolveSvgForExport(svgEl) {
+    const clone = svgEl.cloneNode(true);
+    const rootStyle = getComputedStyle(document.documentElement);
+    const bgColor = rootStyle.getPropertyValue("--bg-plot").trim() || rootStyle.getPropertyValue("--panel").trim() || "#FFFFFF";
+    const resolveVars = (str) =>
+      String(str || "").replace(/var\((--[a-zA-Z0-9-]+)\)/g, (_, name) => rootStyle.getPropertyValue(name).trim() || "#1C2321");
+
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const vb = (clone.getAttribute("viewBox") || "").trim().split(/\s+/).map(Number);
+    const rect = svgEl.getBoundingClientRect();
+    const w = (vb.length === 4 && vb[2] > 0) ? vb[2] : Math.max(320, Math.round(rect.width || 600));
+    const h = (vb.length === 4 && vb[3] > 0) ? vb[3] : Math.max(220, Math.round(rect.height || 320));
+    clone.setAttribute("width", String(w));
+    clone.setAttribute("height", String(h));
+
+    const bgRect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bgRect.setAttribute("x", "0");
+    bgRect.setAttribute("y", "0");
+    bgRect.setAttribute("width", String(w));
+    bgRect.setAttribute("height", String(h));
+    bgRect.setAttribute("fill", bgColor);
+    clone.insertBefore(bgRect, clone.firstChild);
+
+    clone.querySelectorAll("*").forEach((node) => {
+      ["fill", "stroke", "color", "style"].forEach((attr) => {
+        const val = node.getAttribute(attr);
+        if (val && val.includes("var(")) node.setAttribute(attr, resolveVars(val));
+      });
+    });
+    const xml = new XMLSerializer().serializeToString(clone);
+    return { xml, w, h, bgColor };
+  }
+
+  function exportVizFigure(wrap, fmt) {
+    const svgEl = wrap.querySelector("svg");
+    if (!svgEl) {
+      toast("Run the analysis first to generate a figure.");
+      return;
+    }
+    const baseName = `helixforge-${wrap.id || "figure"}`;
+    const { xml, w, h, bgColor } = resolveSvgForExport(svgEl);
+    if (fmt === "svg") {
+      const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${baseName}.svg`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast(`Exported vector figure ${baseName}.svg`);
+      return;
+    }
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    const ctx = canvas.getContext("2d");
+    const img = new Image();
+    const svgBlob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+    img.onload = () => {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      const a = document.createElement("a");
+      a.href = canvas.toDataURL("image/png");
+      a.download = `${baseName}.png`;
+      a.click();
+      toast(`Exported 2× retina PNG ${baseName}.png`);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      toast("PNG render failed; exported SVG instead.");
+      exportVizFigure(wrap, "svg");
+    };
+    img.src = url;
+  }
+
+  function attachVizExportBar(wrap) {
+    if (!wrap || !wrap.querySelector("svg") || wrap.querySelector(".viz-export-bar")) return;
+    const bar = document.createElement("div");
+    bar.className = "viz-export-bar";
+    bar.innerHTML = `<button type="button" class="viz-exp-btn" data-fmt="svg" title="Download publication-ready vector SVG">SVG</button><button type="button" class="viz-exp-btn" data-fmt="png" title="Download 2× high-DPI PNG">PNG</button>`;
+    bar.addEventListener("click", (e) => {
+      const btn = e.target.closest(".viz-exp-btn");
+      if (!btn) return;
+      e.stopPropagation();
+      exportVizFigure(wrap, btn.dataset.fmt);
+    });
+    wrap.appendChild(bar);
+  }
+
+  function mountVizExporters() {
+    document.querySelectorAll(".viz-wrap").forEach(attachVizExportBar);
+    const ws = document.querySelector(".workspace");
+    if (!ws || typeof MutationObserver === "undefined") return;
+    const obs = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        const target = m.target && m.target.closest ? m.target.closest(".viz-wrap") : null;
+        if (target) attachVizExportBar(target);
+      }
+    });
+    obs.observe(ws, { childList: true, subtree: true });
+  }
+
   function printReport() {
     const rep = collectReport();
     const md = reportMarkdown(rep);
@@ -1443,6 +1661,7 @@
     });
     items.push({ title: "Copy shareable link", sub: "Workspace", action: copyShareLink });
     items.push({ title: "Export lab report (Markdown)", sub: "Workspace", action: downloadReport });
+    items.push({ title: "Export reproducible run bundle (JSON)", sub: "Workspace", action: downloadJsonReport });
     items.push({ title: "Print lab report", sub: "Workspace", action: printReport });
     items.push({ title: "Course Tracks hub", sub: "Course mode", action: () => openModule("mod-course") });
     items.push({ title: "Keyboard shortcuts", sub: "Help", action: openShortcuts });
@@ -1788,6 +2007,7 @@
     mountMatrixExplorer();
     mountKarlinAltschul();
     mountPhasePlane();
+    mountVizExporters();
     setupModeChrome();
     window.HelixCourseIndex = buildPaletteIndex();
 
@@ -1804,5 +2024,5 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
 
-  window.HelixCourse = { toast, openModule, openTab, downloadReport, printReport, copyShareLink };
+  window.HelixCourse = { toast, openModule, openTab, downloadReport, downloadJsonReport, printReport, copyShareLink };
 })();

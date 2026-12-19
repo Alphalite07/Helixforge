@@ -36,6 +36,11 @@ jobs:
       - name: API tests
         run: python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
 
+      - name: Verify lab answer key and audit deep links
+        run: |
+          python scripts/verify_labs.py
+          python scripts/audit_links.py --offline
+
   js-verification:
     name: JavaScript syntax and standalone smoke check
     runs-on: ubuntu-latest
@@ -60,6 +65,9 @@ jobs:
             echo "node --check $f"
             node --check "$f"
           done
+
+      - name: Cross-engine Python vs Standalone JS numerical parity tests
+        run: python -u -m unittest tests.test_parity -v
 
       - name: Rebuild the standalone bundle and verify markers
         run: |

@@ -43,17 +43,19 @@ Open `http://127.0.0.1:8765`. Set `HELIXFORGE_PORT` to change the port.
 
 1. Open **Course Tracks** in the sidebar. Four tracks organise all 15 modules into a university-style syllabus.
 2. Each unit lists learning objectives, an estimated duration and a recommended preset. Tick **Complete** to save progress in your browser.
-3. Open a module and try its **Practice** panel. Six flagship modules have graded challenges with hints and worked explanations.
+3. Open a module and try its **Practice** panel. Eight modules (two per track) have graded challenges with hints and worked explanations.
 4. Use the **Playback** panel to play, pause and step through dynamic programming fills, Viterbi trellis rows, Gibbs iterations, stochastic trajectories, Ising sweeps and A* exploration.
-5. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>Cmd</kbd>+<kbd>K</kbd>) to jump to any module, algorithm, track or glossary term. Press <kbd>?</kbd> for all shortcuts.
-6. Click **Export Lab Report** to download a Markdown report of the current module, inputs, metrics, equations and challenge score.
+5. Hover any chart, tree, matrix or sequence logo and click **SVG** or **PNG** to export a publication-ready figure.
+6. Press <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>Cmd</kbd>+<kbd>K</kbd>) to jump to any module, algorithm, track or glossary term, or to export a reproducible **JSON run bundle**. Press <kbd>?</kbd> for all shortcuts.
+7. Click **Export Lab Report** to download a Markdown report of the current module, inputs, metrics, equations and challenge score.
 
-Ready-to-run worksheets: [`labs/lab01_sequence_alignment_bwt.md`](labs/lab01_sequence_alignment_bwt.md), [`lab02_hmm_gibbs_monte_carlo.md`](labs/lab02_hmm_gibbs_monte_carlo.md), [`lab03_structure_alphafold_ramachandran.md`](labs/lab03_structure_alphafold_ramachandran.md), [`lab04_omics_phylogenetics_systems.md`](labs/lab04_omics_phylogenetics_systems.md).
+Ready-to-run worksheets & datasets: [`labs/lab01_sequence_alignment_bwt.md`](labs/lab01_sequence_alignment_bwt.md), [`lab02_hmm_gibbs_monte_carlo.md`](labs/lab02_hmm_gibbs_monte_carlo.md), [`lab03_structure_alphafold_ramachandran.md`](labs/lab03_structure_alphafold_ramachandran.md), [`lab04_omics_phylogenetics_systems.md`](labs/lab04_omics_phylogenetics_systems.md), [`labs/helixforge_python_companion.ipynb`](labs/helixforge_python_companion.ipynb), and [`data/`](data/).
 
 ## For Instructors
 
-- **[COURSE_GUIDE.md](COURSE_GUIDE.md)** gives a semester plan, track outcomes, assessment ideas and marking guidance.
-- **[`labs/`](labs/)** holds four assignable lab worksheets. Each one contains pre-built deep links, tasks and reflection questions.
+- **[COURSE_GUIDE.md](COURSE_GUIDE.md)** gives a 14-week semester plan, track outcomes, assessment ideas and marking guidance.
+- **[`labs/INSTRUCTOR_KEY.md`](labs/INSTRUCTOR_KEY.md)** provides engine-verified numerical solutions for all four labs (checked automatically in CI via `scripts/verify_labs.py`).
+- **[`labs/`](labs/)** holds four assignable lab worksheets and a runnable Python companion notebook; **[`data/`](data/)** provides curated FASTA, FASTQ and CSV benchmark datasets.
 - **Share Link** in the header copies a deep link that restores the module, tab, preset and inputs. Paste it into slides, a syllabus or an LMS so students land on the exact demonstration.
 - **Print lab report** gives a clean white-paper view for submission or grading.
 - Every module has *How it works & math*, *Help & tips* and *References* drawers, so the equations and citations are in the same place as the tool.
@@ -88,14 +90,17 @@ Ready-to-run worksheets: [`labs/lab01_sequence_alignment_bwt.md`](labs/lab01_seq
 
 ---
 
-## Tests
+## Tests & Verification
 
 ```bash
 python -u -m unittest tests.test_helixforge.TestBioEngines -v
 python -u -m unittest tests.test_helixforge.TestHelixForgeAPI -v
+python -u -m unittest tests.test_parity -v
+python scripts/verify_labs.py
+python scripts/audit_links.py --offline
 ```
 
-CI runs these on every push and pull request, plus JavaScript syntax checks and a standalone-bundle smoke test.
+CI runs all Python engine tests, live API tests, **30-endpoint Python ↔ Standalone JS numerical parity tests**, lab answer-key verification, deep-link audits, JavaScript syntax checks, and standalone-bundle freshness checks on every push and pull request. See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 

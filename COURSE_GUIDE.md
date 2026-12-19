@@ -4,7 +4,8 @@ This guide turns HelixForge into a one-semester course, a workshop series or a s
 
 - **Live Demo:** <https://alphalite07.github.io/Helixforge/>
 - **Offline copy:** download `helixforge-standalone.html` from the Live Demo header button *Download Offline*.
-- **Worksheets:** [`labs/`](labs/) holds four ready-to-assign labs.
+- **Worksheets & Answer Key:** [`labs/`](labs/) holds four ready-to-assign labs, an engine-verified [`INSTRUCTOR_KEY.md`](labs/INSTRUCTOR_KEY.md), and a runnable Python companion notebook ([`helixforge_python_companion.ipynb`](labs/helixforge_python_companion.ipynb)).
+- **Benchmark Datasets:** [`data/`](data/) provides curated FASTA, FASTQ, and CSV files ready to paste into the workbench or load from Python.
 
 ---
 
@@ -63,22 +64,24 @@ A short workshop can use Track 1 plus one lab in a single 90-minute session.
 
 ## 4. Assessment ideas
 
-1. **Challenge scores.** Six modules have graded practice panels. Each records the best score in the browser. Ask students to export the lab report, which includes the challenge score.
+1. **Challenge scores.** Eight modules (two per track) have graded practice panels. Each records the best score in the browser. Ask students to export the lab report, which includes the challenge score.
 2. **Prediction first.** Require a written prediction before the run: a DP cell value, a Viterbi state, a merge height, an E-value direction. Then compare with the tool.
-3. **Parameter sweeps.** Ask for one figure per sweep, for example E-value against database size, or magnetization against temperature.
+3. **Parameter sweeps & publication figures.** Ask for one figure per sweep (exported directly as vector **SVG** or 2× **PNG** from any visualization card), for example E-value against database size, or magnetization against temperature.
 4. **Error analysis.** Give a deliberately wrong statement, such as "pLDDT 90 proves the complex orientation", and ask for the correction with the module equation.
-5. **Lab report export.** Students press **Export Lab Report** and submit the Markdown file plus their reflection answers.
+5. **Lab report & JSON export.** Students press **Export Lab Report** (Markdown) or **Export run bundle (JSON)** via `Ctrl+K` and submit with their reflection answers.
 
 ### Marking guidance for the challenges
 
 | Challenge | Points | Full credit needs |
 |---|---|---|
-| DP cell and traceback | 2 | correct score and correct move |
-| Masked Viterbi | 2 | correct state at t = 3 and log-probability within 0.06 |
-| Planted motif recovery | 100 | at least 70% positional agreement with the recovered consensus |
-| LF-mapping and backward search | 3 | correct BWT, primary index and match count |
-| UPGMA merge step | 2 | correct pair and merge height |
-| PAE and pLDDT interpretation | 3 | all three multiple-choice answers correct |
+| DP cell and traceback (`mod-align`) | 2 | correct score and correct move |
+| Masked Viterbi (`mod-hmm`) | 2 | correct state at t = 3 and log-probability within 0.06 |
+| Planted motif recovery (`mod-motif`) | 100 | at least 70% positional agreement with the recovered consensus |
+| LF-mapping and backward search (`mod-rna-asm`) | 3 | correct BWT, primary index and match count |
+| UPGMA merge step (`mod-phylo`) | 2 | correct pair and merge height |
+| PAE and pLDDT interpretation (`mod-alphafold`) | 3 | all three multiple-choice answers correct |
+| MCMC diagnostics and bursting (`mod-mc`) | 3 | correct reading of Split R-hat, Geyer ESS and Fano factor |
+| FBA stoichiometry (`mod-systems`) | 2 | correct anaerobic ATP/glucose (2.0) and aerobic ATP flux (~126.7) |
 
 ---
 
