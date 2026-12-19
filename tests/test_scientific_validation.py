@@ -23,7 +23,7 @@ from engine.hmm import HMM_PRESETS, forward_backward, viterbi_decode
 from engine.rna_assembly import bwt_decode, bwt_fm_search
 from engine.sandbox_mc import mc_applications
 from engine.structural_pro import kabsch_align_structures
-from engine.systems_bio import solve_fba_central_carbon
+from engine.systems_bio import phase_plane, solve_fba_central_carbon
 
 
 class TestScientificValidation(unittest.TestCase):
@@ -175,6 +175,25 @@ class TestScientificValidation(unittest.TestCase):
         # Admissible Manhattan heuristic guarantees A* finds the exact shortest path length
         self.assertEqual(astar["path_length"], dijk["path_length"])
         self.assertLessEqual(astar["nodes_explored"], dijk["nodes_explored"])
+
+    def test_toggle_switch_exact_equilibria_and_jacobian(self) -> None:
+        # Gardner-Cantor-Collins toggle switch with alpha1=alpha2=6, hill_n=3 has 3 exact equilibria:
+        # 2 stable nodes and 1 symmetric unstable saddle satisfying u*(1 + u^3) = 6 (u* ~= 1.463).
+        pp = phase_plane(model="genetic_toggle_switch", params={"alpha1": 6.0, "alpha2": 6.0, "hill_n": 3.0})
+        eqs = pp["equilibria"]
+        self.assertEqual(len(eqs), 3)
+        stables = [e for e in eqs if e["stability"] == "stable"]
+        saddles = [e for e in eqs if "unstable" in e["stability"]]
+        self.assertEqual(len(stables), 2)
+        self.assertEqual(len(saddles), 1)
+        for e in eqs:
+            u, v = e["u"], e["v"]
+            du = 6.0 / (1.0 + v ** 3) - u
+            dv = 6.0 / (1.0 + u ** 3) - v
+            self.assertLess(abs(du), 1e-2, f"Equilibrium ({u}, {v}) not on du/dt=0 nullcline")
+            self.assertLess(abs(dv), 1e-2, f"Equilibrium ({u}, {v}) not on dv/dt=0 nullcline")
+        self.assertAlmostEqual(saddles[0]["u"], 1.463, delta=0.005)
+        self.assertAlmostEqual(saddles[0]["v"], 1.463, delta=0.005)
 
 
 if __name__ == "__main__":

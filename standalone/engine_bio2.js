@@ -761,7 +761,8 @@
       species = ["Repressor_U", "Repressor_V"]; y = [+(p.u0 ?? 0.2), +(p.v0 ?? 5.5)];
       const alpha1 = +(p.alpha1 ?? 6), alpha2 = +(p.alpha2 ?? 6), hill = +(p.hill_n ?? 3);
       rhs = (_, st) => { const u = Math.max(0, st[0]), v = Math.max(0, st[1]); return [alpha1 / (1 + Math.pow(v, hill)) - u, alpha2 / (1 + Math.pow(u, hill)) - v]; };
-      extra = { alpha1, alpha2, hill_n: hill, bistable: true, fixed_points: [{ u: roundN(alpha1, 2), v: 0, type: "stable (U high / V low)" }, { u: 0, v: roundN(alpha2, 2), type: "stable (U low / V high)" }, { u: 1, v: 1, type: "unstable saddle (separatrix)" }] };
+      const eqs = HF.toggleSwitchEquilibria(alpha1, alpha2, hill);
+      extra = { alpha1, alpha2, hill_n: hill, bistable: eqs.length >= 3, fixed_points: eqs.map((e) => ({ u: roundN(e.u, 3), v: roundN(e.v, 3), type: e.stability })) };
     } else {
       species = ["LacI", "TetR", "cI"]; y = [2, 0.5, 0.2, 1, 0.2, 0.2];
       const alpha = +(p.alpha ?? 25), alpha0 = 0.02, beta = +(p.beta ?? 0.4), n = +(p.hill_n ?? 2.5);

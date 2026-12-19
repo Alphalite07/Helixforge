@@ -2027,11 +2027,13 @@
       d.equilibria.forEach((eq) => {
         const x = eq.u ?? eq.x ?? 0;
         const y = eq.v ?? eq.y ?? 0;
-        svg += `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="4.5" fill="${String(eq.stability).includes("stable") ? "var(--teal)" : "var(--muted)"}" stroke="var(--panel)" stroke-width="1.5"/>`;
+        const stab = String(eq.stability || "").toLowerCase();
+        const isStable = stab.includes("stable") && !stab.includes("unstable");
+        svg += `<circle cx="${sx(x).toFixed(1)}" cy="${sy(y).toFixed(1)}" r="4.8" fill="${isStable ? "var(--teal)" : "var(--panel)"}" stroke="${isStable ? "var(--panel)" : "var(--rust)"}" stroke-width="${isStable ? "1.5" : "2.0"}"/>`;
       });
       svg += `<text x="${w / 2}" y="${h - 8}" text-anchor="middle" font-size="10" fill="var(--plot-text)">${esc(d.axes.x)}</text>`;
       svg += `<text x="12" y="${h / 2}" text-anchor="middle" font-size="10" fill="var(--plot-text)" transform="rotate(-90 12 ${h / 2})">${esc(d.axes.y)}</text>`;
-      svg += `<text x="${pad + 8}" y="34" font-size="9.5" fill="var(--plot-text)">orange = dx/dt = 0 · blue = dy/dt = 0 · filled dot = stable</text>`;
+      svg += `<text x="${pad + 8}" y="34" font-size="9.5" fill="var(--plot-text)">orange = dx/dt = 0 · blue = dy/dt = 0 · filled = stable · hollow = unstable/neutral</text>`;
       svg += `</svg>`;
       $("phase-viz").innerHTML = svg;
       $("phase-out").innerHTML =

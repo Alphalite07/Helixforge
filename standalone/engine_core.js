@@ -265,6 +265,40 @@
   }
 
   /* ---------------- Phase Plane & Nullclines ---------------- */
+  function toggleSwitchEquilibria(alpha1 = 6, alpha2 = 6, hillN = 3) {
+    const g = (u) => {
+      const v = alpha2 / (1 + Math.pow(Math.max(u, 0), hillN));
+      return alpha1 / (1 + Math.pow(v, hillN)) - u;
+    };
+    const samples = 400, lo = 0, hi = Math.max(alpha1, 1e-3);
+    const roots = [];
+    let prevU = lo, prevG = g(prevU);
+    for (let k = 1; k <= samples; k++) {
+      const u = lo + ((hi - lo) * k) / samples;
+      const gu = g(u);
+      if (Math.abs(gu) < 1e-12) roots.push(u);
+      else if (prevG * gu < 0) {
+        let a = prevU, b = u, ga = prevG;
+        for (let it = 0; it < 50; it++) {
+          const mid = 0.5 * (a + b), gm = g(mid);
+          if (ga * gm <= 0) b = mid;
+          else { a = mid; ga = gm; }
+        }
+        roots.push(0.5 * (a + b));
+      }
+      prevU = u; prevG = gu;
+    }
+    const dedup = [];
+    for (const r of roots) if (!dedup.length || Math.abs(r - dedup[dedup.length - 1]) > 1e-4) dedup.push(r);
+    return dedup.map((uStar) => {
+      const vStar = alpha2 / (1 + Math.pow(Math.max(uStar, 0), hillN));
+      const dfDv = (-alpha1 * hillN * Math.pow(Math.max(vStar, 1e-12), hillN - 1)) / Math.pow(1 + Math.pow(vStar, hillN), 2);
+      const dgDu = (-alpha2 * hillN * Math.pow(Math.max(uStar, 1e-12), hillN - 1)) / Math.pow(1 + Math.pow(uStar, hillN), 2);
+      const detJ = 1 - dfDv * dgDu;
+      return { u: roundN(uStar, 3), v: roundN(vStar, 3), stability: detJ > 0 ? "stable" : "unstable saddle" };
+    });
+  }
+
   function phasePlane(model = "genetic_toggle_switch", grid = 21, xMax = null, yMax = null, params = {}) {
     const p = params || {};
     let names, rhs;
@@ -303,7 +337,7 @@
       }
     }
     const equilibria = model === "genetic_toggle_switch"
-      ? [{ u: roundN(+(p.alpha1 ?? 6), 3), v: 0, stability: "stable" }, { u: 0, v: roundN(+(p.alpha2 ?? 6), 3), stability: "stable" }, { u: 1, v: 1, stability: "unstable saddle" }]
+      ? toggleSwitchEquilibria(+(p.alpha1 ?? 6), +(p.alpha2 ?? 6), +(p.hill_n ?? 3))
       : [{ x: roundN(+(p.gamma ?? 0.6) / +(p.delta ?? 0.025), 3), y: roundN(+(p.alpha ?? 0.9) / +(p.beta ?? 0.05), 3), stability: "neutral centre" }, { x: 0, y: 0, stability: "unstable saddle" }];
     return { model, species: names, x_max: roundN(xm, 3), y_max: roundN(ym, 3), grid: n, field, x_nullcline: xNull, y_nullcline: yNull, equilibria, axes: { x: names[0], y: names[1] } };
   }
@@ -2151,7 +2185,7 @@
   Object.assign(HF, {
     createRng, roundN, parseSequencesPayload, CODON_TABLE, AA_1_TO_3, AA_3_TO_1, AA_WEIGHTS,
     KYTE_DOOLITTLE, CHOU_FASMAN, BLOSUM62_ORDER, BLOSUM62, PAM250, scorePair, erfcApprox,
-    AA_BACKGROUND_FREQ, substitutionMatrixExplorer, karlinAltschulStats, phasePlane,
+    AA_BACKGROUND_FREQ, substitutionMatrixExplorer, karlinAltschulStats, toggleSwitchEquilibria, phasePlane,
     needlemanWunsch, smithWaterman, dotPlot, multipleSequenceAlignment, runBlast,
     HMM_PRESETS, viterbiDecode, forwardBackward, baumWelchTrain, buildProfileHmm,
     generatePlantedMotifBenchmark, gibbsMotifSampler, emMotifFinder, computeMcDiagnostics, offLatticeProteinRemc, bayesianPhyloK2pMcmc, hpLatticeFoldingMc, gillespieSsa, mcmcJukesCantor,

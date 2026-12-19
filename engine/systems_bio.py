@@ -125,15 +125,15 @@ def simulate_ode_rk4(model: str = "repressilator", t_max: float = 40.0, params: 
                 alpha2 / (1.0 + u ** beta_hill) - v,
             ]
 
+        eqs = _toggle_switch_equilibria(alpha1, alpha2, beta_hill)
         extra = {
             "alpha1": alpha1,
             "alpha2": alpha2,
             "hill_n": beta_hill,
-            "bistable": True,
+            "bistable": len(eqs) >= 3,
             "fixed_points": [
-                {"u": round(alpha1, 2), "v": 0.0, "type": "stable (U high / V low)"},
-                {"u": 0.0, "v": round(alpha2, 2), "type": "stable (U low / V high)"},
-                {"u": 1.0, "v": 1.0, "type": "unstable saddle (separatrix)"},
+                {"u": round(e["u"], 3), "v": round(e["v"], 3), "type": e["stability"]}
+                for e in eqs
             ],
         }
     else:
@@ -171,6 +171,51 @@ def simulate_ode_rk4(model: str = "repressilator", t_max: float = 40.0, params: 
         t += dt
 
     return {"model": model, "species": species, "t_max": t_max, "extra": extra, "trajectory": traj}
+
+
+def _toggle_switch_equilibria(alpha1: float, alpha2: float, hill_n: float) -> list[dict[str, Any]]:
+    """Numerically solve all exact equilibria of du/dt = a1/(1+v^n)-u, dv/dt = a2/(1+u^n)-v and classify via Jacobian."""
+    def g(u: float) -> float:
+        v = alpha2 / (1.0 + max(u, 0.0) ** hill_n)
+        return alpha1 / (1.0 + v ** hill_n) - u
+
+    samples = 400
+    lo_bound, hi_bound = 0.0, max(alpha1, 1e-3)
+    roots: list[float] = []
+    prev_u = lo_bound
+    prev_g = g(prev_u)
+    for k in range(1, samples + 1):
+        u = lo_bound + (hi_bound - lo_bound) * k / samples
+        gu = g(u)
+        if abs(gu) < 1e-12:
+            roots.append(u)
+        elif prev_g * gu < 0.0:
+            a, b, ga = prev_u, u, prev_g
+            for _ in range(50):
+                mid = 0.5 * (a + b)
+                gm = g(mid)
+                if ga * gm <= 0.0:
+                    b = mid
+                else:
+                    a, ga = mid, gm
+            roots.append(0.5 * (a + b))
+        prev_u, prev_g = u, gu
+
+    # Deduplicate roots and classify stability via det(J) = 1 - f_v * g_u (since tr(J) = -2 < 0)
+    dedup: list[float] = []
+    for r in roots:
+        if not dedup or abs(r - dedup[-1]) > 1e-4:
+            dedup.append(r)
+
+    equilibria: list[dict[str, Any]] = []
+    for u_star in dedup:
+        v_star = alpha2 / (1.0 + max(u_star, 0.0) ** hill_n)
+        df_dv = -alpha1 * hill_n * (max(v_star, 1e-12) ** (hill_n - 1.0)) / ((1.0 + v_star ** hill_n) ** 2)
+        dg_du = -alpha2 * hill_n * (max(u_star, 1e-12) ** (hill_n - 1.0)) / ((1.0 + u_star ** hill_n) ** 2)
+        det_j = 1.0 - df_dv * dg_du
+        stability = "stable" if det_j > 0.0 else "unstable saddle"
+        equilibria.append({"u": round(u_star, 3), "v": round(v_star, 3), "stability": stability})
+    return equilibria
 
 
 def _phase_rhs(model: str, params: dict[str, float]) -> tuple[list[str], Any]:
@@ -249,11 +294,8 @@ def phase_plane(model: str = "genetic_toggle_switch", grid: int = 21, x_max: flo
     if model == "genetic_toggle_switch":
         alpha1 = float(p.get("alpha1", 6.0))
         alpha2 = float(p.get("alpha2", 6.0))
-        equilibria = [
-            {"u": round(alpha1, 3), "v": 0.0, "stability": "stable"},
-            {"u": 0.0, "v": round(alpha2, 3), "stability": "stable"},
-            {"u": 1.0, "v": 1.0, "stability": "unstable saddle"},
-        ]
+        hill = float(p.get("hill_n", 3.0))
+        equilibria = _toggle_switch_equilibria(alpha1, alpha2, hill)
     else:
         eq_prey = float(p.get("gamma", 0.6)) / float(p.get("delta", 0.025))
         eq_pred = float(p.get("alpha", 0.9)) / float(p.get("beta", 0.05))
