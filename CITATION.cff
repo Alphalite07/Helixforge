@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use HelixForge in teaching, coursework or research, please cite it as below."
 title: "HelixForge: An Interactive Dual-Engine Computational Biology Workbench and Research Course"
 version: 1.2.0
+doi: 10.5281/zenodo.25418955
 date-released: 2026-12-19
 license: MIT
 type: software
@@ -39,5 +40,6 @@ preferred-citation:
   title: "HelixForge v1.2"
   year: 2026
   version: 1.2.0
+  doi: 10.5281/zenodo.25418955
   license: MIT
-  url: "https://github.com/Alphalite07/Helixforge"
+  url: "https://doi.org/10.5281/zenodo.25418955"

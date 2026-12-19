@@ -6,6 +6,7 @@
 [![CI](https://github.com/Alphalite07/Helixforge/actions/workflows/ci.yml/badge.svg)](https://github.com/Alphalite07/Helixforge/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-C1652F)](LICENSE)
 [![Version](https://img.shields.io/badge/version-v1.2-1D4E4E)](https://github.com/Alphalite07/Helixforge/releases)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25418955.svg)](https://doi.org/10.5281/zenodo.25418955)
 [![Zero Install](https://img.shields.io/badge/Zero--Install-Standalone%20HTML-D99B26)](helixforge-standalone.html)
 [![JOSS Draft](https://img.shields.io/badge/JOSS-paper%20ready-2A6F6F)](paper/paper.md)
 
@@ -116,8 +117,9 @@ CI runs all Python engine tests, live API tests, **30-endpoint Python ↔ Standa
   author  = {{Alphalite07}},
   year    = {2026},
   version = {1.2.0},
+  doi     = {10.5281/zenodo.25418955},
   license = {MIT},
-  url     = {https://github.com/Alphalite07/Helixforge}
+  url     = {https://doi.org/10.5281/zenodo.25418955}
 }
 ```
 

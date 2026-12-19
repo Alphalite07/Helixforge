@@ -53,7 +53,9 @@ HelixForge ships as a complete 14-week university course package (`SYLLABUS.md`,
 - **Four assignable lab worksheets** (`labs/lab01..04.md`) with deep links that pre-load exact modules, tabs, and parameters.
 - **Eight graded practice challenges** (two per track) with progressive hints, instant automated grading, and browser-saved best scores.
 - **Curated benchmark datasets** (`data/`), an **engine-verified instructor answer key** (`labs/INSTRUCTOR_KEY.md`), and a **runnable Python companion notebook** (`labs/helixforge_python_companion.ipynb`) guiding students from browser exploration to scripted research workflows.
-- **LMS-ready deliverables**: One-click Markdown lab reports, reproducible JSON run bundles (`schema: helixforge.run.v1`), full course completion portfolios (exportable/importable across devices), and publication-grade SVG/PNG figures.
+- **LMS-ready deliverables**: One-click Markdown lab reports, reproducible JSON run bundles (`schema: helixforge.run.v1.2`), full course completion portfolios (exportable/importable across devices), and publication-grade SVG/PNG figures.
+
+HelixForge `v1.2` is archived on Zenodo under DOI `10.5281/zenodo.25418955` and distributed under the MIT License.
 
 # Acknowledgements
 

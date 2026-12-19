@@ -1,6 +1,6 @@
 # Computational Biology & Bioinformatics — 14-Week Course Syllabus
 
-**Course Platform:** HelixForge v1.2 (`https://github.com/Alphalite07/Helixforge`)  
+**Course Platform:** HelixForge v1.2 (`https://github.com/Alphalite07/Helixforge` · DOI: [10.5281/zenodo.25418955](https://doi.org/10.5281/zenodo.25418955))  
 **Level:** Upper-Division Undergraduate / First-Year Graduate  
 **Format:** Lecture + Interactive Workbench Lab (Zero-Install Offline HTML or Python CLI)  
 **Prerequisites:** Introductory Python (or basic scripting), Introductory Molecular Biology, and Probability / Linear Algebra fundamentals.
